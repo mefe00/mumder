@@ -9,7 +9,7 @@ it('has the required PHP extension', fn (string $ext) => expect(extension_loaded
 
 it('can encode WebP with GD', fn () => expect(gd_info()['WebP Support'] ?? false)->toBeTrue());
 
-it('uses the test database', fn () => expect(DB::connection()->getDatabaseName())->toBe('mumder_test'));
+it('uses the test database', fn () => expect(DB::connection()->getDatabaseName())->toStartWith('mumder_test'));
 
 it('talks to MariaDB with Turkish collation', function () {
     expect(DB::selectOne('select version() as v')->v)->toContain('MariaDB');

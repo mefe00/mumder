@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Fixtures\FixtureTables;
 use Tests\TestCase;
 
 /*
@@ -17,3 +18,9 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
+
+pest()->extend(TestCase::class)
+    ->in('Unit');
+
+pest()->beforeEach(fn () => FixtureTables::ensure())
+    ->in('Feature/Foundation');

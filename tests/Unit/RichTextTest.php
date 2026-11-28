@@ -1,0 +1,45 @@
+<?php
+
+use App\Support\RichText;
+
+it('keeps Filament RichEditor formatting', function () {
+    $html = '<h2>Başlık</h2><p><strong>Kalın</strong> <em>eğik</em> <a href="https://mumder.org.tr">bağlantı</a></p><ul><li>bir</li></ul>';
+    expect(RichText::clean($html))->toBe($html);
+});
+
+it('keeps Turkish letters as literal UTF-8', function () {
+    $html = '<p>İstanbul ışık ğüşöç ŞÖĞÜÇ</p>';
+    expect(RichText::clean($html))->toBe($html);
+});
+
+it('drops scripts, handlers and javascript links', function () {
+    expect(RichText::clean('<p onclick="x()">a</p><script>x()</script><a href="javascript:alert(1)">b</a>'))
+        ->toBe('<p>a</p><a>b</a>');
+});
+
+it('adds rel to new-tab links', function () {
+    expect(RichText::clean('<a href="https://x.co" target="_blank">x</a>'))
+        ->toBe('<a href="https://x.co" target="_blank" rel="noopener noreferrer">x</a>');
+});
+
+it('accepts mailto and tel links', function () {
+    $html = '<p><a href="mailto:a@b.co">m</a><a href="tel:+902120000000">t</a></p>';
+    // The sanitizer encodes '@' and '+' as numeric entities; browsers decode them back.
+    expect(html_entity_decode(RichText::clean($html)))->toBe($html);
+});
+
+it('only keeps target=_blank', function () {
+    expect(RichText::clean('<a href="https://x.co" target="_top">x</a>'))->toBe('<a href="https://x.co">x</a>');
+});
+
+it('returns an empty string for null', fn () => expect(RichText::clean(null))->toBe(''));
+
+it('drops disallowed elements but keeps their text', function () {
+    expect(RichText::clean('<p>a<img src="x" onerror="y()"><iframe src="https://x.co"></iframe></p>'))->toBe('<p>a</p>');
+});
+
+it('does not truncate large bodies', function () {
+    $html = str_repeat('<p>Şişli ığdır çalışma İstanbul güneş</p>', 1500);
+    expect(strlen($html))->toBeGreaterThan(50_000)
+        ->and(RichText::clean($html))->toBe($html);
+});
