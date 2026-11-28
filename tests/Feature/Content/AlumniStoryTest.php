@@ -89,6 +89,7 @@ it('never stores script tags from the rich text body', function () {
 
 it('requires alt text with a cover and stores the focal point', function () {
     Storage::fake('public');
+    Storage::fake('local');
     Queue::fake();
 
     Livewire::actingAs(userWithRole('editor'))->test(CreateAlumniStory::class)

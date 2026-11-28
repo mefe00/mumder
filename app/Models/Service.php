@@ -3,13 +3,13 @@
 namespace App\Models;
 
 use App\Casts\SafeUrlCast;
+use App\Models\Concerns\HasResponsiveImages;
 use App\Models\Concerns\LogsChanges;
 use App\Models\Concerns\Sortable;
 use Database\Factories\ServiceFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -25,10 +25,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class Service extends Model implements HasMedia
 {
     /** @use HasFactory<ServiceFactory> */
-    use HasFactory, InteractsWithMedia, LogsChanges, SoftDeletes, Sortable;
-
-    /** @var list<int> */
-    public const IMAGE_WIDTHS = [480, 960, 1440];
+    use HasFactory, HasResponsiveImages, InteractsWithMedia, LogsChanges, SoftDeletes, Sortable;
 
     protected $fillable = ['title', 'description', 'image_alt', 'image_focal_x', 'image_focal_y', 'link'];
 
@@ -51,12 +48,7 @@ class Service extends Model implements HasMedia
 
     public function registerMediaConversions(?Media $media = null): void
     {
-        foreach (self::IMAGE_WIDTHS as $width) {
-            $this->addMediaConversion((string) $width)
-                ->performOnCollections('image')
-                ->fit(Fit::Max, $width, 10000)
-                ->format('webp');
-        }
+        $this->registerResponsiveConversions('image');
     }
 
     /**
@@ -64,14 +56,6 @@ class Service extends Model implements HasMedia
      */
     public function imageUrl(string $conversion = '960'): ?string
     {
-        $media = $this->getFirstMedia('image');
-
-        if ($media === null) {
-            return null;
-        }
-
-        return $media->hasGeneratedConversion($conversion)
-            ? $media->getUrl($conversion)
-            : $media->getUrl();
+        return $this->responsiveImageUrl('image', $conversion);
     }
 }

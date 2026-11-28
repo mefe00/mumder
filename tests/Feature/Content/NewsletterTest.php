@@ -57,6 +57,7 @@ it('validates the required newsletter fields', function () {
 
 it('creates a newsletter with its PDF', function () {
     Storage::fake('public');
+    Storage::fake('local');
 
     Livewire::actingAs(userWithRole('editor'))->test(CreateNewsletter::class)
         ->fillForm(validNewsletterData())

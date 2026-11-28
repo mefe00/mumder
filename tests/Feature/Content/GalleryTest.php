@@ -72,6 +72,7 @@ it('refuses a gallery item without alt text in the form', function () {
 
 it('creates a gallery with ordered items and their images', function () {
     Storage::fake('public');
+    Storage::fake('local');
 
     Livewire::actingAs(userWithRole('editor'))->test(CreateGallery::class)
         ->fillForm([

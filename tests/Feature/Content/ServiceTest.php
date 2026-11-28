@@ -86,6 +86,7 @@ it('drops an unsafe link at the model level', function () {
 
 it('keeps the image optional but requires alt text with an image', function () {
     Storage::fake('public');
+    Storage::fake('local');
     Queue::fake();
 
     Livewire::actingAs(userWithRole('editor'))->test(CreateService::class)
