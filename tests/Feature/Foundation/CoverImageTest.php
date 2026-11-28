@@ -1,9 +1,11 @@
 <?php
 
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Spatie\MediaLibrary\Conversions\Jobs\PerformConversionsJob;
 use Tests\Fixtures\Article;
 
-it('generates WebP conversions for the cover and falls back to the original', function () {
+it('generates WebP conversions for the cover', function () {
     Storage::fake('public');
 
     $path = sys_get_temp_dir().'/cover-'.uniqid().'.png';
@@ -17,6 +19,32 @@ it('generates WebP conversions for the cover and falls back to the original', fu
         ->and($article->coverUrl())->toEndWith('conversions/'.pathinfo($media->file_name, PATHINFO_FILENAME).'-960.webp')
         ->and($article->coverUrl('1440'))->toEndWith('-1440.webp')
         ->and($article->ogImageUrl())->toBe($article->coverUrl());
+
+    @unlink($path);
+});
+
+it('falls back to the original image while the WebP conversions are still queued', function () {
+    Storage::fake('public');
+    Queue::fake();
+    config(['media-library.queue_conversions_by_default' => true]);
+
+    $path = sys_get_temp_dir().'/cover-'.uniqid().'.png';
+    $image = imagecreatetruecolor(1600, 900);
+    imagepng($image, $path);
+
+    $article = Article::create(['title' => 'Kuyrukta']);
+    $media = $article->addMedia($path)->toMediaCollection('cover');
+
+    Queue::assertPushed(PerformConversionsJob::class);
+
+    $original = $media->getUrl();
+
+    expect($media->fresh()->hasGeneratedConversion('960'))->toBeFalse()
+        ->and($original)->not->toContain('conversions/')
+        ->and($original)->not->toEndWith('.webp')
+        ->and($article->coverUrl())->toBe($original)
+        ->and($article->coverUrl('1440'))->toBe($original)
+        ->and($article->ogImageUrl())->toBe($original);
 
     @unlink($path);
 });
