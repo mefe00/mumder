@@ -51,7 +51,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
 | 1 | Karşılama alanı kayan haber/duyuru (fotoğraf/video yok) | F2 (`is_featured`) · F4 (kayan alan) · F5 | — | Sürüyor (F2 altyapısı hazır) | c964623 |
-| 2 | Sayılarla MÜMDER, duyuru bandının altında | F2 (`stats`) · F5 | ★ Rakamlar | Bekliyor | |
+| 2 | Sayılarla MÜMDER, duyuru bandının altında | F2 (`stats`) · F5 | ★ Rakamlar | Sürüyor (F2 altyapısı hazır) | c9fc03d |
 | 3 | Kamu yararı bilgisi sade kurumsal şerit (metin aynı) | F2 (ayar) · F4 · F5 | — | Sürüyor (F2 altyapısı hazır) | d39aa28 |
 | 4 | Başkan mesajı kalsın, fotoğraf küçülsün | F2 (ayar) · F5 | ★ Başkanın yeni fotoğrafı | Sürüyor (F2 altyapısı hazır) | d39aa28 |
 | 5 | Instagram bölümü silinsin | F5 | — | Bekliyor | |
@@ -103,7 +103,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
 | 1 | Ana sayfa sırası (SPEC §4) | F5 | — | Bekliyor | |
-| 2 | Geçmiş etkinlikler otomatik "Geçmiş Etkinlikler"e | F2 (sorgu kapsamı + test) · F5 | — | Bekliyor | |
+| 2 | Geçmiş etkinlikler otomatik "Geçmiş Etkinlikler"e | F2 (sorgu kapsamı + test) · F5 | — | Sürüyor (F2 altyapısı hazır: `upcoming()`/`past()` testli) | 81a04b8 |
 | 3 | Son Haberler kartları eşit ve tamamen tıklanır | F4 | — | Bekliyor | |
 | 4 | "Neler Sunuyoruz" düzeni (son satır, boş görsel) | F4 · F5 | — | Bekliyor | |
 
@@ -135,7 +135,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| — | Bağış aydınlatma metni + onay kutusu, burs KVKK veri sorumlusu bilgisi, çerez politikası | F2 (`consent_texts`) · F6 | ★ KVKK metinleri, saklama süreleri | Bekliyor | |
+| — | Bağış aydınlatma metni + onay kutusu, burs KVKK veri sorumlusu bilgisi, çerez politikası | F2 (`consent_texts`) · F6 | ★ KVKK metinleri, saklama süreleri | Sürüyor (F2 altyapısı hazır: sürümlü, yayımlanınca değişmez) | e82255e |
 
 ### Teknik ve arama motoru
 
@@ -152,7 +152,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 |---|---|---|---|---|---|
 | 1 | Online bağış sayfası | v2 | ★ Ödeme sağlayıcı kararı | Kapsam dışı | |
 | 2 | Mezun Hikâyeleri | F2 (`alumni_stories`) · F5 (altyapı v1'de) | İçerik kurumdan | Bekliyor | |
-| 3 | Bülten arşivi | F2 (`newsletters`) · F5 (altyapı v1'de) | İçerik kurumdan | Bekliyor | |
+| 3 | Bülten arşivi | F2 (`newsletters`) · F5 (altyapı v1'de) | İçerik kurumdan | Sürüyor (F2 altyapısı hazır) | c9fc03d |
 
 ### İçerik düzeltmeleri (admin paneli, medya ekibi)
 
