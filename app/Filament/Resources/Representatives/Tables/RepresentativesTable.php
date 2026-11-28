@@ -40,7 +40,7 @@ class RepresentativesTable
                     ->placeholder('-'),
             ])
             ->reorderable('sort_order')
-            ->defaultSort('sort_order')
+            ->defaultSort(fn (Builder $query) => $query->orderBy('scope')->orderBy('sort_order'))
             ->filters([
                 SelectFilter::make('scope')
                     ->label('Kapsam')

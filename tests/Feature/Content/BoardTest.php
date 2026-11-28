@@ -208,3 +208,17 @@ it('cascades membership removal when a board is hard deleted', function () {
 
     expect(BoardMember::query()->count())->toBe(0);
 });
+
+it('keeps showing the name of a trashed person when editing a membership', function () {
+    $board = Board::factory()->create();
+    $person = Person::factory()->create(['name' => 'Silinmiş Kişi']);
+    $member = BoardMember::factory()->create(['board_id' => $board->id, 'person_id' => $person->id]);
+    $person->delete();
+
+    Livewire::actingAs(userWithRole('editor'))->test(MembersRelationManager::class, [
+        'ownerRecord' => $board,
+        'pageClass' => EditBoard::class,
+    ])
+        ->mountAction(TestAction::make('edit')->table($member))
+        ->assertSchemaComponentExists('person_id', 'mountedActionSchema0', fn ($field) => $field->getOptionLabel() === 'Silinmiş Kişi');
+});

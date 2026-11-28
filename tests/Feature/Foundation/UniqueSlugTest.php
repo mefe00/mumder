@@ -22,3 +22,16 @@ it('does not change slug when the title changes', function () {
 });
 
 it('keeps a slug that was provided', fn () => expect(Article::create(['title' => 'x', 'slug' => 'ozel'])->slug)->toBe('ozel'));
+
+it('keeps a numbered slug within the 100 character column', function () {
+    $title = str_repeat('a', 100);
+    $first = Article::create(['title' => $title]);
+    $second = Article::create(['title' => $title]);
+    $third = Article::create(['title' => $title]);
+
+    expect(mb_strlen($first->slug))->toBe(100)
+        ->and(mb_strlen($second->fresh()->slug))->toBeLessThanOrEqual(100)
+        ->and(mb_strlen($third->fresh()->slug))->toBeLessThanOrEqual(100)
+        ->and(collect([$first->slug, $second->slug, $third->slug])->unique())->toHaveCount(3)
+        ->and($second->slug)->toEndWith('-2');
+});

@@ -30,7 +30,10 @@ trait HasSeo
             return $explicit;
         }
 
-        $text = html_entity_decode(preg_replace('/<[^>]*>/', ' ', (string) $this->seoDescriptionSource()) ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $html = (string) $this->seoDescriptionSource();
+        // Block-level tags separate words; inline tags (<b>, <em>, <a>...) must not split one.
+        $html = preg_replace('/<\/?(?:address|article|aside|blockquote|br|dd|details|div|dl|dt|figcaption|figure|footer|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|summary|table|tbody|td|tfoot|th|thead|tr|ul)\b[^>]*>/i', ' ', $html) ?? '';
+        $text = html_entity_decode(preg_replace('/<[^>]*>/', '', $html) ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $text = trim(preg_replace('/\s+/u', ' ', $text) ?? '');
 
         if (mb_strlen($text) <= self::SEO_DESCRIPTION_LENGTH) {

@@ -128,3 +128,15 @@ it('still lists a representative whose person was soft deleted', function () {
     Livewire::actingAs(userWithRole('editor'))->test(ListRepresentatives::class)
         ->assertCanSeeTableRecords([$representative]);
 });
+
+it('lists by scope first and then by sort order within the scope', function () {
+    $country = Representative::factory()->country()->create();
+    $provinceB = Representative::factory()->create();
+    $provinceA = Representative::factory()->create();
+    $country->update(['sort_order' => 1]);
+    $provinceA->update(['sort_order' => 8]);
+    $provinceB->update(['sort_order' => 9]);
+
+    Livewire::actingAs(userWithRole('editor'))->test(ListRepresentatives::class)
+        ->assertCanSeeTableRecords([$provinceA, $provinceB, $country], inOrder: true);
+});

@@ -47,7 +47,8 @@ trait HasUniqueSlug
         $suffix = 2;
 
         while ($this->slugExists($slug)) {
-            $slug = $base.'-'.$suffix++;
+            $tail = '-'.$suffix++;
+            $slug = rtrim(mb_substr($base, 0, self::SLUG_MAX_LENGTH - mb_strlen($tail)), '-').$tail;
         }
 
         return $slug;

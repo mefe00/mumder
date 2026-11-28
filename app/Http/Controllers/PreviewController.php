@@ -38,7 +38,9 @@ class PreviewController extends Controller
                 'title' => (string) ($record->getAttribute('title') ?? $record->getAttribute('name') ?? ''),
                 'body' => RichText::clean((string) $record->getAttribute('body')),
             ])
-            ->header('X-Robots-Tag', 'noindex, nofollow');
+            ->header('X-Robots-Tag', 'noindex, nofollow')
+            ->header('Referrer-Policy', 'no-referrer')
+            ->header('Cache-Control', 'private, no-store');
     }
 
     private static function encodeType(string $class): string

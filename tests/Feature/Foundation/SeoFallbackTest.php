@@ -16,3 +16,10 @@ it('prefers explicit SEO fields', function () {
 it('returns an empty description without a body', fn () => expect(Article::create(['title' => 'x'])->seoDescription())->toBe(''));
 
 it('has no OG image without media', fn () => expect(Article::create(['title' => 'x'])->ogImageUrl())->toBeNull());
+
+it('does not split a word at inline tags', fn () => expect(Article::create(['title' => 'x', 'body' => '<p>Mer<b>ha</b>ba <em>dünya</em></p>'])->seoDescription())->toBe('Merhaba dünya'));
+
+it('puts a single space between block elements', function () {
+    $a = Article::create(['title' => 'x', 'body' => '<p>Birinci</p><p>İkinci</p><ul><li>Üç</li><li>Dört</li></ul>Beş<br>Altı']);
+    expect($a->seoDescription())->toBe('Birinci İkinci Üç Dört Beş Altı');
+});
