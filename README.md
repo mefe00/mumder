@@ -1,58 +1,66 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MÜMDER
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+MÜMDER web sitesi ve yönetim paneli. Laravel 13, Filament 5, MariaDB 10.11, Tailwind. Tüm geliştirme Docker içinde yapılır.
 
-## About Laravel
+## Gereksinimler
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Docker
+- Docker Compose (v2)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+PHP, Composer ve Node'u makineye kurmak gerekmez; hepsi konteynerlerde çalışır.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## İlk kurulum
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+cp .env.example .env
+# .env içinde DB_PASSWORD ve DB_ROOT_PASSWORD değerlerini doldurun
+docker compose up -d --build
+docker compose exec app composer install
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate
+docker compose exec node npm install
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Ardından uygulama `http://127.0.0.1:8090`, panel `http://127.0.0.1:8090/panel` adresindedir.
 
-## Contributing
+## Günlük komutlar
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+# Kalite kontrolü: Pint (biçim) + Larastan (statik analiz) + Pest (testler)
+docker compose exec app composer check
 
-## Code of Conduct
+# Tek tek
+docker compose exec app composer lint      # biçim denetimi (düzeltmek için: vendor/bin/pint)
+docker compose exec app composer analyse   # Larastan, seviye 6
+docker compose exec app composer test      # Pest
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# Ön yüz geliştirme sunucusu (node servisi compose ile zaten çalışır)
+docker compose up -d node
 
-## Security Vulnerabilities
+# Panel kullanıcısı açma
+docker compose exec app php artisan make:filament-user
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+GitHub Actions aynı `composer check` komutunu PHP 8.3 ve 8.4 üzerinde çalıştırır.
 
-## License
+## Portlar
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Servis | Adres | Not |
+| --- | --- | --- |
+| Uygulama | `127.0.0.1:8090` | `php artisan serve` |
+| Vite | `127.0.0.1:5173` | geliştirme sunucusu |
+| MariaDB | yalnız Docker ağı | dışarıya açılmaz |
+
+## Eski yığınla birlikte çalışma
+
+Eski site Docker yığını `8080` portunda çalışır; bu proje `8090` kullanır. İki yığının Compose proje adı farklıdır (bu projede `mumder-v2`), bu yüzden konteyner, ağ ve veritabanı hacimleri birbirine karışmaz. İkisi aynı anda açık olabilir.
+
+## React karşılıkları
+
+| Laravel / Filament | React dünyasındaki karşılığı |
+| --- | --- |
+| Route (`routes/web.php`) | Next.js route (dosya tabanlı sayfa yolu) |
+| Blade bileşeni | React bileşeni |
+| Livewire | Sunucuda state tutan bileşen |
+| Migration | Şema dosyası (versiyonlu veritabanı değişikliği) |
+| Eloquent model | ORM modeli |
