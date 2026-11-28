@@ -2,6 +2,7 @@
 
 namespace App\Filament\Exports;
 
+use App\Filament\Exports\Concerns\NeutralisesFormulas;
 use App\Models\FormSubmission;
 use Filament\Actions\Exports\ExportColumn;
 use Filament\Actions\Exports\Exporter;
@@ -14,6 +15,8 @@ use Illuminate\Support\Number;
  */
 class FormSubmissionExporter extends Exporter
 {
+    use NeutralisesFormulas;
+
     protected static ?string $model = FormSubmission::class;
 
     /**
@@ -64,15 +67,5 @@ class FormSubmissionExporter extends Exporter
         return ExportColumn::make("data_{$key}")
             ->label($label)
             ->state(fn (FormSubmission $record): string => self::safe(data_get($record->data, $key)));
-    }
-
-    /**
-     * A cell that starts with = + - @ (or a control character) would run as a formula in a spreadsheet.
-     */
-    private static function safe(mixed $value): string
-    {
-        $text = is_scalar($value) ? (string) $value : '';
-
-        return preg_match('/^[=+\-@\t\r]/', $text) === 1 ? "'".$text : $text;
     }
 }

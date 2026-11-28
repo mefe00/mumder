@@ -98,10 +98,21 @@ trait IsApplication
         return static::query()->whereNotNull('retention_until')->where('retention_until', '<', today());
     }
 
+    /**
+     * Attributes written to the activity log. Never an applicant-data field; a model may add handling
+     * fields of its own (membership: approval date and member number).
+     *
+     * @return array<int, string>
+     */
+    protected function loggedAttributes(): array
+    {
+        return ['status', 'assigned_to', 'internal_note'];
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['status', 'assigned_to', 'internal_note'])
+            ->logOnly($this->loggedAttributes())
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }
