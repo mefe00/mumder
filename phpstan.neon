@@ -6,7 +6,7 @@ parameters:
         - app/
     level: 6
     ignoreErrors:
-        # Shared model traits are only used by test fixtures until the models land (remove after phase 2).
+        # HasSeo probes optional members with method_exists(); models that use HasCoverImage always have them.
         -
-            identifier: trait.unused
-            path: app/Models/Concerns/*
+            identifier: function.alreadyNarrowedType
+            path: app/Models/Concerns/HasSeo.php
