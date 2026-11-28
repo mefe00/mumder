@@ -39,6 +39,7 @@ jobs:
             -e MARIADB_USER=mumder \
             -e MARIADB_PASSWORD="$DB_PASSWORD" \
             -e MARIADB_RANDOM_ROOT_PASSWORD=1 \
+            -v "$GITHUB_WORKSPACE/docker/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro" \
             --health-cmd="healthcheck.sh --connect --innodb_initialized" \
             --health-interval=5s --health-timeout=5s --health-retries=20 \
             mariadb:10.11 \
