@@ -171,6 +171,7 @@ it('suggests the existing categories in the form', function () {
 
 it('keeps the logo optional but requires alt text with a logo', function () {
     Storage::fake('public');
+    Storage::fake('local');
     Queue::fake();
 
     Livewire::actingAs(userWithRole('editor'))->test(CreatePartnerInstitution::class)

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Casts\SafeUrlCast;
+use App\Models\Concerns\HasResponsiveImages;
 use App\Models\Concerns\LogsChanges;
 use App\Models\Concerns\Sortable;
 use Database\Factories\PartnerInstitutionFactory;
@@ -11,7 +12,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
-use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -29,10 +29,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class PartnerInstitution extends Model implements HasMedia
 {
     /** @use HasFactory<PartnerInstitutionFactory> */
-    use HasFactory, InteractsWithMedia, LogsChanges, SoftDeletes, Sortable;
-
-    /** @var list<int> */
-    public const LOGO_WIDTHS = [480, 960, 1440];
+    use HasFactory, HasResponsiveImages, InteractsWithMedia, LogsChanges, SoftDeletes, Sortable;
 
     /** SVG is deliberately not accepted: it can carry scripts. */
     public const LOGO_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -64,12 +61,7 @@ class PartnerInstitution extends Model implements HasMedia
 
     public function registerMediaConversions(?Media $media = null): void
     {
-        foreach (self::LOGO_WIDTHS as $width) {
-            $this->addMediaConversion((string) $width)
-                ->performOnCollections('logo')
-                ->fit(Fit::Max, $width, 10000)
-                ->format('webp');
-        }
+        $this->registerResponsiveConversions('logo');
     }
 
     /**
@@ -77,15 +69,7 @@ class PartnerInstitution extends Model implements HasMedia
      */
     public function logoUrl(string $conversion = '960'): ?string
     {
-        $media = $this->getFirstMedia('logo');
-
-        if ($media === null) {
-            return null;
-        }
-
-        return $media->hasGeneratedConversion($conversion)
-            ? $media->getUrl($conversion)
-            : $media->getUrl();
+        return $this->responsiveImageUrl('logo', $conversion);
     }
 
     /**

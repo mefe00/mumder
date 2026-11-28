@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Casts\CleanHtml;
 use App\Casts\SafeUrlCast;
+use App\Models\Concerns\HasResponsiveImages;
 use App\Models\Concerns\HasUniqueSlug;
 use App\Models\Concerns\LogsChanges;
 use Database\Factories\PersonFactory;
@@ -13,7 +14,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -27,10 +27,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class Person extends Model implements HasMedia
 {
     /** @use HasFactory<PersonFactory> */
-    use HasFactory, HasUniqueSlug, InteractsWithMedia, LogsChanges, SoftDeletes;
-
-    /** @var list<int> */
-    public const PHOTO_WIDTHS = [480, 960, 1440];
+    use HasFactory, HasResponsiveImages, HasUniqueSlug, InteractsWithMedia, LogsChanges, SoftDeletes;
 
     protected $table = 'people';
 
@@ -68,28 +65,15 @@ class Person extends Model implements HasMedia
 
     public function registerMediaConversions(?Media $media = null): void
     {
-        foreach (self::PHOTO_WIDTHS as $width) {
-            $this->addMediaConversion((string) $width)
-                ->performOnCollections('photo')
-                ->fit(Fit::Max, $width, 10000)
-                ->format('webp');
-        }
+        $this->registerResponsiveConversions('photo');
     }
 
     /**
-     * Same rule as a cover: the WebP conversion, or the original while it is not generated yet.
+     * WebP conversion URL, or the original while the conversion is not generated yet.
      */
     public function photoUrl(string $conversion = '960'): ?string
     {
-        $media = $this->getFirstMedia('photo');
-
-        if ($media === null) {
-            return null;
-        }
-
-        return $media->hasGeneratedConversion($conversion)
-            ? $media->getUrl($conversion)
-            : $media->getUrl();
+        return $this->responsiveImageUrl('photo', $conversion);
     }
 
     /**

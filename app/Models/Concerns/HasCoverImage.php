@@ -3,7 +3,6 @@
 namespace App\Models\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
-use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -16,10 +15,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  */
 trait HasCoverImage
 {
-    use InteractsWithMedia;
-
-    /** @var list<int> */
-    public const COVER_WIDTHS = [480, 960, 1440];
+    use HasResponsiveImages, InteractsWithMedia;
 
     public function registerMediaCollections(): void
     {
@@ -29,24 +25,16 @@ trait HasCoverImage
 
     public function registerMediaConversions(?Media $media = null): void
     {
-        foreach (self::COVER_WIDTHS as $width) {
-            $this->addMediaConversion((string) $width)
-                ->performOnCollections('cover')
-                ->fit(Fit::Max, $width, 10000)
-                ->format('webp');
-        }
+        $this->registerResponsiveConversions('cover');
     }
 
     public function coverUrl(string $conversion = '960'): ?string
     {
-        $media = $this->getFirstMedia('cover');
+        return $this->responsiveImageUrl('cover', $conversion);
+    }
 
-        if ($media === null) {
-            return null;
-        }
-
-        return $media->hasGeneratedConversion($conversion)
-            ? $media->getUrl($conversion)
-            : $media->getUrl();
+    public function coverSrcset(): ?string
+    {
+        return $this->responsiveSrcset('cover');
     }
 }

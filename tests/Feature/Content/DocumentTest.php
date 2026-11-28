@@ -81,6 +81,7 @@ it('has the category labels from the specification', function () {
 
 it('creates a document with a PDF and with a ZIP file', function () {
     Storage::fake('public');
+    Storage::fake('local');
     $editor = userWithRole('editor');
 
     Livewire::actingAs($editor)->test(CreateDocument::class)
