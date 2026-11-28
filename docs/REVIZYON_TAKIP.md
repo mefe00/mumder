@@ -27,7 +27,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | 2 | İkonlar kaldırılsın (yalnız işlevsel ikon) | F4 | — | Bekliyor | |
 | 3 | Hareketli giriş videosu kaldırılsın | F4 | — | Bekliyor | |
 | 4 | Referans site İlim Yayma | F4 | — | Bekliyor | |
-| 5 | Yeni logo: menü, footer, favicon | F2 (ayar alanı) · F4 | ★ Logo (SVG) ve favicon | Bekliyor | |
+| 5 | Yeni logo: menü, footer, favicon | F2 (ayar alanı) · F4 | ★ Logo (SVG) ve favicon | Sürüyor (F2 altyapısı hazır) | d39aa28 |
 
 ### Üst menü
 
@@ -43,28 +43,28 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
 | 1 | İki kademeli yeni yapı (6 madde) | F2 · F4 (mega menü) · F5 | — | Bekliyor | |
-| 2 | Kurumsal Kimlik footer'a "Logo ve Basın Kiti" olarak; Rektörlerimiz "Marmara Üniversitesi ve MÜMDER" içine (karar: kalıyor, SPEC §2) | F2 (`boards` liste) · F5 | — | Bekliyor | |
-| 3 | Yeni sayfalar: Komisyonlar; Tüzük ve Raporlar | F2 (boards, documents) · F5 | ★ Komisyon içerikleri, tüzük ve rapor dosyaları | Bekliyor | |
+| 2 | Kurumsal Kimlik footer'a "Logo ve Basın Kiti" olarak; Rektörlerimiz "Marmara Üniversitesi ve MÜMDER" içine (karar: kalıyor, SPEC §2) | F2 (`boards` liste) · F5 | — | Sürüyor (F2 altyapısı hazır) | 8454b7f |
+| 3 | Yeni sayfalar: Komisyonlar; Tüzük ve Raporlar | F2 (boards, documents) · F5 | ★ Komisyon içerikleri, tüzük ve rapor dosyaları | Sürüyor (F2 altyapısı hazır) | 8454b7f |
 
 ### Ana sayfa
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | Karşılama alanı kayan haber/duyuru (fotoğraf/video yok) | F2 (`is_featured`) · F4 (kayan alan) · F5 | — | Bekliyor | |
+| 1 | Karşılama alanı kayan haber/duyuru (fotoğraf/video yok) | F2 (`is_featured`) · F4 (kayan alan) · F5 | — | Sürüyor (F2 altyapısı hazır) | c964623 |
 | 2 | Sayılarla MÜMDER, duyuru bandının altında | F2 (`stats`) · F5 | ★ Rakamlar | Bekliyor | |
-| 3 | Kamu yararı bilgisi sade kurumsal şerit (metin aynı) | F2 (ayar) · F4 · F5 | — | Bekliyor | |
-| 4 | Başkan mesajı kalsın, fotoğraf küçülsün | F2 (ayar) · F5 | ★ Başkanın yeni fotoğrafı | Bekliyor | |
+| 3 | Kamu yararı bilgisi sade kurumsal şerit (metin aynı) | F2 (ayar) · F4 · F5 | — | Sürüyor (F2 altyapısı hazır) | d39aa28 |
+| 4 | Başkan mesajı kalsın, fotoğraf küçülsün | F2 (ayar) · F5 | ★ Başkanın yeni fotoğrafı | Sürüyor (F2 altyapısı hazır) | d39aa28 |
 | 5 | Instagram bölümü silinsin | F5 | — | Bekliyor | |
 | 6 | "Neler Sunuyoruz" revize (stok görsel, dengesiz satır, okunmayan yazı) | F2 (`services`) · F4 · F5 | — | Bekliyor | |
 | 7 | "Faaliyetlerimize Destek Olabilirsiniz" butonu kalksın | F5 | — | Bekliyor | |
-| 8 | Son Haberler yukarı ve daha zarif | F4 (kart) · F5 | — | Bekliyor | |
+| 8 | Son Haberler yukarı ve daha zarif | F4 (kart) · F5 | — | Sürüyor (F2 altyapısı hazır) | c964623 |
 
 ### Burs sayfası
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
 | 1 | Görseller ve ikonlar sadeleşsin, sıkı düzen | F5 | — | Bekliyor | |
-| 2 | Burs Ver ayrı sayfa (taahhüt formu + hesap bilgileri); Burs Al kendi sayfasında | F5 · F6 (form) | — | Bekliyor | |
+| 2 | Burs Ver ayrı sayfa (taahhüt formu + hesap bilgileri); Burs Al kendi sayfasında | F5 · F6 (form) | — | Sürüyor (F2 altyapısı hazır) | d39aa28 |
 
 ### Projeler sayfası
 
@@ -76,8 +76,8 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | NSosyal eklensin | F2 (ayar) · F4 | ★ NSosyal hesap linki | Bekliyor | |
-| 2 | LinkedIn: linkedin.com/in/mumderorgtr | F2 (ayar) · F4 | — | Bekliyor | |
+| 1 | NSosyal eklensin | F2 (ayar) · F4 | ★ NSosyal hesap linki | Sürüyor (F2 altyapısı hazır) | d39aa28 |
+| 2 | LinkedIn: linkedin.com/in/mumderorgtr | F2 (ayar) · F4 | — | Sürüyor (F2 altyapısı hazır) | d39aa28 |
 
 ---
 
@@ -120,7 +120,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
 | 1 | Rektör fotoğrafı 404 (`emin-okur.webp`) | F3 (import eksik medya raporu) · F5 | ★ Fotoğraf dosyası | Bekliyor | |
-| 2 | "Kaynağa Git" butonu çalışmıyor | F2 (`source_url`, URL doğrulama) · F5 | — | Bekliyor | |
+| 2 | "Kaynağa Git" butonu çalışmıyor | F2 (`source_url`, URL doğrulama) · F5 | — | Sürüyor (F2 altyapısı hazır) | c964623 |
 | 3 | Formlar gerçekten mail gönderiyor mu (EmailJS) | F6 (sunucu tarafı form + SMTP; EmailJS kalkar) | ★ SMTP bilgileri | Bekliyor | |
 
 ### Görsel ve sayfa düzeni
@@ -129,7 +129,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 |---|---|---|---|---|---|
 | 1 | Projeler'deki İngilizce yazılı stok görseller, istockphoto lisansı | F5 | ★ Proje fotoğrafları | Bekliyor | |
 | 2 | Başkan'dan Mesaj sayfası (tek blok metin, çift isim, fazla tırnak, bulanıklaşma) | F5 · İçerik | ★ Sabit sayfa metni | Bekliyor | |
-| 3 | Footer: otomatik © yılı, tam adres | F2 (ayar) · F4 | ★ Derneğin tam adresi | Bekliyor | |
+| 3 | Footer: otomatik © yılı, tam adres | F2 (ayar) · F4 | ★ Derneğin tam adresi | Sürüyor (F2 altyapısı hazır) | d39aa28 |
 
 ### Gizlilik ve KVKK (numarasız paragraf)
 
@@ -158,10 +158,10 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | Yönetim kurulunda eski unvanlar, eksik isimler | İçerik (F2 paneli hazır olunca) | Medya ekibi | Bekliyor | |
-| 2 | Boş biyografiler, taslak fotoğraflar | F3 (eksikler raporlanır) · İçerik | Medya ekibi | Bekliyor | |
-| 3 | Rektör adı "Mehmet Emin Okur" | F3 (import düzeltme listesi) | — | Bekliyor | |
-| 4 | Tekrar eden iftar ve burs haberleri | F3 (işaretlenir, silinmez) · İçerik (silme kararı editörde) | Editör | Bekliyor | |
+| 1 | Yönetim kurulunda eski unvanlar, eksik isimler | İçerik (F2 paneli hazır olunca) | Medya ekibi | Sürüyor (F2 altyapısı hazır) | 8454b7f |
+| 2 | Boş biyografiler, taslak fotoğraflar | F3 (eksikler raporlanır) · İçerik | Medya ekibi | Sürüyor (F2 altyapısı hazır) | 8454b7f |
+| 3 | Rektör adı "Mehmet Emin Okur" | F3 (import düzeltme listesi) | — | Sürüyor (F2 altyapısı hazır) | 8454b7f |
+| 4 | Tekrar eden iftar ve burs haberleri | F3 (işaretlenir, silinmez) · İçerik (silme kararı editörde) | Editör | Sürüyor (F2 altyapısı hazır) | c964623 |
 | 5 | "Olağın" yazım hatası | F3 (import düzeltme listesi) | — | Bekliyor | |
 | 6 | Kamu yararı yılı 2018 → 2019 (Başkan'dan Mesaj) | F5 · İçerik | — | Bekliyor | |
 | 7 | THY haberi: görsel ve metin çelişkisi | İçerik | Editör hangisinin doğru olduğuna karar verir | Bekliyor | |
@@ -194,7 +194,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
 | 1 | Üyelik bandı; sitede üyelik sayfası | F5 · F6 (form) | — | Bekliyor | |
-| 2 | Aynı duyuru iki kez çıkmasın | F2 (tek kayıt modeli) · F3 (mükerrer işareti) · F5 | — | Bekliyor | |
+| 2 | Aynı duyuru iki kez çıkmasın | F2 (tek kayıt modeli) · F3 (mükerrer işareti) · F5 | — | Sürüyor (F2 altyapısı hazır) | c964623 |
 | 3 | Bağış eylemi tek isim, tek sayfa (`/destek-ol`) | F5 | — | Bekliyor | |
 
 ### İç sayfalar
