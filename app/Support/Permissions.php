@@ -24,6 +24,12 @@ final class Permissions
     /** Resources whose records may only be deleted by the super admin. */
     private const SUPER_ADMIN_ONLY_RESOURCES = ['form_submissions', 'membership_applications', 'scholarship_applications'];
 
+    /** Resources whose every permission stays with the super admin (never assignable to a role). */
+    private const SUPER_ADMIN_ONLY_AREAS = ['consent_texts', 'users', 'roles', 'activity_log', 'settings'];
+
+    /** Applicant-data resources: whoever may list or open them must use MFA. */
+    private const APPLICANT_DATA_RESOURCES = ['form_submissions', 'membership_applications', 'scholarship_applications'];
+
     /**
      * @return array<int, string>
      */
@@ -66,12 +72,36 @@ final class Permissions
     }
 
     /**
-     * Permissions that may be assigned to roles.
+     * Permissions that may be assigned to roles: everything except the permanent-delete permissions
+     * and the whole of consent_texts, users, roles, activity_log and settings (SPEC §3: super admin only;
+     * a role that could edit users or roles could promote itself to super admin).
      *
      * @return array<int, string>
      */
     public static function assignable(): array
     {
-        return array_values(array_diff(self::all(), self::superAdminOnly()));
+        $areas = [];
+
+        foreach (self::SUPER_ADMIN_ONLY_AREAS as $resource) {
+            array_push($areas, ...self::for($resource));
+        }
+
+        return array_values(array_diff(self::all(), self::superAdminOnly(), $areas));
+    }
+
+    /**
+     * Permissions that expose applicant data; holding any of them makes MFA mandatory.
+     *
+     * @return array<int, string>
+     */
+    public static function applicantDataViewing(): array
+    {
+        $permissions = [];
+
+        foreach (self::APPLICANT_DATA_RESOURCES as $resource) {
+            array_push($permissions, "{$resource}.view_any", "{$resource}.view");
+        }
+
+        return $permissions;
     }
 }

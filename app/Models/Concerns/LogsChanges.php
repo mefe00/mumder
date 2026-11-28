@@ -36,7 +36,8 @@ trait LogsChanges
         $encrypted = [];
 
         foreach ($this->getCasts() as $attribute => $cast) {
-            if (! is_string($cast)) {
+            // Casts may be objects at runtime even though getCasts() is documented as strings.
+            if (! is_string($cast)) { // @phpstan-ignore function.alreadyNarrowedType
                 continue;
             }
 

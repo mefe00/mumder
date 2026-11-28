@@ -20,3 +20,19 @@ it('lists super-admin-only permissions that nobody can be assigned', function ()
     expect(Permissions::assignable())->not->toContain('form_submissions.delete')
         ->toContain('form_submissions.view_any');
 });
+
+it('never offers super-admin-only areas for assignment', function () {
+    foreach (['consent_texts', 'users', 'roles', 'activity_log', 'settings'] as $resource) {
+        expect(array_intersect(Permissions::for($resource), Permissions::assignable()))->toBe([]);
+    }
+
+    expect(Permissions::assignable())->toContain('posts.update', 'pages.update_scholarship', 'form_submissions.view_any');
+});
+
+it('lists the permissions that expose applicant data', function () {
+    expect(Permissions::applicantDataViewing())->toBe([
+        'form_submissions.view_any', 'form_submissions.view',
+        'membership_applications.view_any', 'membership_applications.view',
+        'scholarship_applications.view_any', 'scholarship_applications.view',
+    ]);
+});

@@ -2,8 +2,16 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use App\Policies\ActivityPolicy;
+use App\Policies\RolePolicy;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Activitylog\Models\Activity;
+use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,6 +29,31 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerBlueprintMacros();
+        $this->registerAuthorization();
+        $this->recordLastLogin();
+    }
+
+    /**
+     * The super admin passes every check. Gate::before never returns false, so all
+     * other users fall through to their policies (and thus to role permissions).
+     */
+    private function registerAuthorization(): void
+    {
+        Gate::before(fn (User $user): ?bool => $user->isSuperAdmin() ? true : null);
+
+        // Models from vendor packages are not discovered in App\Policies.
+        Gate::policy(Role::class, RolePolicy::class);
+        Gate::policy(Activity::class, ActivityPolicy::class);
+    }
+
+    private function recordLastLogin(): void
+    {
+        Event::listen(Login::class, function (Login $event): void {
+            if ($event->user instanceof User) {
+                // Quietly: a login must not show up as a change in the activity log.
+                $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
+            }
+        });
     }
 
     /**

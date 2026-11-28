@@ -1,6 +1,9 @@
 <?php
 
+use App\Models\User;
+use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Role;
 use Tests\Fixtures\FixtureTables;
 use Tests\TestCase;
 
@@ -24,3 +27,27 @@ pest()->extend(TestCase::class)
 
 pest()->beforeEach(fn () => FixtureTables::ensure())
     ->in('Feature/Foundation');
+
+/*
+|--------------------------------------------------------------------------
+| Helpers
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * Create a user holding the given role. Seeds the roles first when they are missing,
+ * so tests never depend on execution order. $mfa writes a fake app authentication secret.
+ *
+ * @param  array<string, mixed>  $attrs
+ */
+function userWithRole(string $role, array $attrs = [], bool $mfa = false): User
+{
+    if (! Role::query()->where('name', $role)->where('guard_name', 'web')->exists()) {
+        app(RolesSeeder::class)->run();
+    }
+
+    $user = User::factory()->create($mfa ? ['app_authentication_secret' => 'JBSWY3DPEHPK3PXP', ...$attrs] : $attrs);
+    $user->assignRole($role);
+
+    return $user;
+}
