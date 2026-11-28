@@ -1,0 +1,16 @@
+# Gitleaks config: default rules plus one narrow, rule-scoped allowlist.
+[extend]
+useDefault = true
+
+# Tests use throwaway placeholder passwords ('password' => 'yeni-parola-12345').
+# Only the generic-api-key rule ignores `password => ...` matches inside tests/;
+# every other rule (GitHub tokens, AWS keys, ...) still scans tests/.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Placeholder passwords in tests"
+condition = "AND"
+paths = ['''^tests/''']
+regexTarget = "match"
+regexes = ['''^password['"]\s*=>''']
