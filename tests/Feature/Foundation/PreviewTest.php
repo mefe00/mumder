@@ -35,3 +35,20 @@ it('is marked noindex', function () {
     $a = Article::create(['title' => 'x']);
     $this->get($a->previewUrl())->assertHeader('X-Robots-Tag', 'noindex, nofollow');
 });
+
+it('sends privacy and cache headers with the preview', function () {
+    $a = Article::create(['title' => 'x']);
+    $response = $this->get($a->previewUrl())->assertOk();
+
+    $response->assertHeader('Referrer-Policy', 'no-referrer')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+    expect($response->headers->get('Cache-Control'))->toContain('private')->toContain('no-store');
+});
+
+it('rejects an expired preview signature', function () {
+    $a = Article::create(['title' => 'x']);
+    $url = $a->previewUrl();
+
+    $this->travel(31)->minutes();
+
+    $this->get($url)->assertForbidden();
+});

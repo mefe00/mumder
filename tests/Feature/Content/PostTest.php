@@ -236,3 +236,32 @@ it('edits an existing post', function () {
 
     expect($post->fresh()->title)->toBe('Yeni başlık');
 });
+
+it('leaves trashed records alone and keeps the date of an already published post in bulk actions', function () {
+    $draft = Post::factory()->create(['status' => PublishStatus::Draft]);
+    $published = Post::factory()->create(['status' => PublishStatus::Published, 'published_at' => now()->subYear()->startOfSecond()]);
+    $trashedDraft = Post::factory()->create(['status' => PublishStatus::Draft]);
+    $trashedDraft->delete();
+    $trashedPublished = Post::factory()->create(['status' => PublishStatus::Published, 'published_at' => now()->subDay()]);
+    $trashedPublished->delete();
+    $originalDate = $published->fresh()->published_at;
+
+    $all = [$draft->id, $published->id, $trashedDraft->id, $trashedPublished->id];
+
+    Livewire::actingAs(userWithRole('editor'))->test(ListPosts::class)
+        ->filterTable('trashed', 1)
+        ->selectTableRecords($all)
+        ->callAction(TestAction::make('publish')->table()->bulk());
+
+    expect($draft->fresh()->status)->toBe(PublishStatus::Published)
+        ->and($published->fresh()->published_at->equalTo($originalDate))->toBeTrue()
+        ->and($trashedDraft->fresh()->status)->toBe(PublishStatus::Draft);
+
+    Livewire::actingAs(userWithRole('editor'))->test(ListPosts::class)
+        ->filterTable('trashed', 1)
+        ->selectTableRecords($all)
+        ->callAction(TestAction::make('unpublish')->table()->bulk());
+
+    expect($trashedPublished->fresh()->status)->toBe(PublishStatus::Published)
+        ->and($draft->fresh()->status)->toBe(PublishStatus::Draft);
+});

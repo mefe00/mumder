@@ -60,9 +60,7 @@ final class PublishTableTools
                 ->requiresConfirmation()
                 ->visible($canPublish)
                 ->authorizeIndividualRecords('publish')
-                ->action(fn (Collection $records) => $records->each(
-                    fn (Model $record) => $record->update(['status' => PublishStatus::Published]),
-                ))
+                ->action(fn (Collection $records) => self::setStatus($records, PublishStatus::Published))
                 ->deselectRecordsAfterCompletion(),
             BulkAction::make('unpublish')
                 ->label('Taslağa al')
@@ -71,10 +69,22 @@ final class PublishTableTools
                 ->requiresConfirmation()
                 ->visible($canPublish)
                 ->authorizeIndividualRecords('publish')
-                ->action(fn (Collection $records) => $records->each(
-                    fn (Model $record) => $record->update(['status' => PublishStatus::Draft]),
-                ))
+                ->action(fn (Collection $records) => self::setStatus($records, PublishStatus::Draft))
                 ->deselectRecordsAfterCompletion(),
         ];
+    }
+
+    /**
+     * Trashed records are never touched, and records already in the target status are left as they are
+     * (so re-publishing keeps the original publication date).
+     *
+     * @param  Collection<int, Model>  $records
+     */
+    private static function setStatus(Collection $records, PublishStatus $status): void
+    {
+        $records
+            ->reject(fn (Model $record): bool => (method_exists($record, 'trashed') && $record->trashed())
+                || $record->getAttribute('status') === $status)
+            ->each(fn (Model $record) => $record->update(['status' => $status]));
     }
 }

@@ -29,11 +29,13 @@ class PruneExports extends Command
 
         Export::query()
             ->where('created_at', '<', now()->subDays($days))
-            ->each(function (Export $export) use (&$count): void {
-                $export->deleteFileDirectory();
-                $export->delete();
+            ->chunkById(500, function ($exports) use (&$count): void {
+                foreach ($exports as $export) {
+                    $export->deleteFileDirectory();
+                    $export->delete();
 
-                $count++;
+                    $count++;
+                }
             });
 
         $this->info("{$count} dışa aktarım silindi.");

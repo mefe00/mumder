@@ -138,3 +138,18 @@ it('lets the setup page itself keep working without MFA', function () {
 
     livewireUpdateFromPage($page)->assertOk();
 });
+
+it('does not query again for the MFA requirement on the same user instance', function () {
+    $user = userWithRole('izleyici')->fresh();
+
+    // Spatie keeps the loaded roles and permissions on the instance, so only the first call queries.
+    $first = $user->requiresMultiFactor();
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    expect($user->requiresMultiFactor())->toBe($first)
+        ->and(DB::getQueryLog())->toBeEmpty();
+
+    DB::disableQueryLog();
+});

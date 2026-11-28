@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Boards\RelationManagers;
 
 use App\Filament\Resources\Boards\Schemas\MembershipFields;
+use App\Models\Person;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -35,6 +36,7 @@ class MembersRelationManager extends RelationManager
             Select::make('person_id')
                 ->label('Kişi')
                 ->relationship('person', 'name', fn (Builder $query) => $query->whereNull('people.deleted_at'))
+                ->getOptionLabelUsing(fn (mixed $value): ?string => $value === null ? null : Person::withTrashed()->whereKey($value)->value('name'))
                 ->searchable()
                 ->preload()
                 ->required()
