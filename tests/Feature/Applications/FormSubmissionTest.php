@@ -436,3 +436,18 @@ it('rejects the export action called directly by roles without the export permis
             ->and(Activity::query()->where('description', 'exported')->exists())->toBeFalse();
     }
 });
+
+it('logs exactly one view when the edit page opens, and none on a failed save', function () {
+    $submission = FormSubmission::factory()->create();
+    $staff = submissionStaff(['view_any', 'view', 'update']);
+
+    $component = Livewire::actingAs($staff)->test(EditFormSubmission::class, ['record' => $submission->getKey()]);
+
+    expect(Activity::query()->where('description', 'viewed')->count())->toBe(1);
+
+    $component->fillForm(['status' => null])->call('save')->assertHasFormErrors(['status']);
+
+    $log = Activity::query()->where('description', 'viewed')->sole();
+
+    expect($log->subject?->is($submission))->toBeTrue()->and($log->causer?->is($staff))->toBeTrue();
+});

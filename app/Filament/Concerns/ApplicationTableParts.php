@@ -11,6 +11,7 @@ use Filament\Actions\Exports\Exporter;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Grid;
 use Filament\Support\Icons\Heroicon;
@@ -19,9 +20,11 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\HtmlString;
 
 /**
  * Columns, filters and actions shared by every applicant-data table (form submissions,
@@ -30,6 +33,9 @@ use Illuminate\Support\Facades\Auth;
  */
 final class ApplicationTableParts
 {
+    /** Shown instead of an encrypted value everywhere except inside the logged "Göster" modal. */
+    public const MASK = '••••';
+
     /**
      * Status badge, assignee, date and retention end.
      *
@@ -202,6 +208,80 @@ final class ApplicationTableParts
 
                 self::logExported($resource, $rows, $user);
             });
+    }
+
+    /**
+     * A read-only entry showing a stored value; also usable inside an edit form, where the value
+     * must come from the record and not from the form state.
+     */
+    public static function entry(string $name, string $label): TextEntry
+    {
+        return TextEntry::make($name)
+            ->label($label)
+            ->state(fn (Model $record): mixed => data_get($record, $name))
+            ->placeholder('-');
+    }
+
+    /**
+     * An encrypted value, shown as the mask only. The decrypted value never reaches the page.
+     */
+    public static function maskedEntry(string $name, string $label): TextEntry
+    {
+        return TextEntry::make($name)
+            ->label($label)
+            ->state(fn (Model $record): ?string => filled($record->getAttribute($name)) ? self::MASK : null)
+            ->placeholder('-');
+    }
+
+    /**
+     * "Göster": one action per record that shows every masked field in a modal. Opening it is written
+     * to the activity log with the field names only, never the values. Needs the policy's "reveal".
+     *
+     * @param  array<string, string>  $fields  attribute => label
+     */
+    public static function revealAction(array $fields): Action
+    {
+        return Action::make('reveal')
+            ->label('Göster')
+            ->icon(Heroicon::OutlinedEye)
+            ->authorize('reveal')
+            ->modalHeading('Gizli bilgiler')
+            ->modalDescription('Bu bilgilere erişiminiz işlem kaydına yazılır.')
+            ->modalSubmitAction(false)
+            ->modalCancelActionLabel('Kapat')
+            ->mountUsing(fn (Model $record) => self::logRevealed($record, array_keys($fields)))
+            ->modalContent(fn (Model $record): Htmlable => self::revealedContent($record, $fields));
+    }
+
+    /**
+     * @param  array<int, string>  $fields
+     */
+    public static function logRevealed(Model $record, array $fields): void
+    {
+        activity()
+            ->performedOn($record)
+            ->causedBy(self::actor())
+            ->withProperties(['fields' => $fields])
+            ->event('revealed')
+            ->log('revealed');
+    }
+
+    /**
+     * @param  array<string, string>  $fields  attribute => label
+     */
+    private static function revealedContent(Model $record, array $fields): Htmlable
+    {
+        $rows = '';
+
+        foreach ($fields as $attribute => $label) {
+            $value = $record->getAttribute($attribute);
+            $text = is_scalar($value) && filled($value) ? (string) $value : '-';
+
+            $rows .= '<div><dt style="font-size:.875rem;font-weight:500;opacity:.7">'.e($label).'</dt>'
+                .'<dd style="margin-top:.25rem;white-space:pre-line">'.e($text).'</dd></div>';
+        }
+
+        return new HtmlString('<dl style="display:grid;gap:1rem;padding:1rem 0">'.$rows.'</dl>');
     }
 
     public static function logViewed(Model $record): void
