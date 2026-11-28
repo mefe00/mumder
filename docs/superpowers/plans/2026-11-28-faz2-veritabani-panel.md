@@ -96,7 +96,7 @@
 
 ---
 
-## Görev 1: Temel — paketler, ortak yapı taşları, paralel çalışma altyapısı
+### Task 1: Temel — paketler, ortak yapı taşları, paralel çalışma altyapısı
 
 **Files:**
 - Modify: `composer.json`, `composer.lock`, `docker/db/init.sql`, `tests/Feature/EnvironmentTest.php`, `app/Providers/AppServiceProvider.php`, `routes/console.php`, `database/seeders/DatabaseSeeder.php`
@@ -265,7 +265,7 @@ it('allows the app user to create per-worktree test databases', function () {
 
 ---
 
-## Görev 2: Kullanıcılar, roller, güvenlik
+### Task 2: Kullanıcılar, roller, güvenlik
 
 **Files:**
 - Modify: `app/Models/User.php`, `app/Providers/Filament/PanelPanelProvider.php`, `app/Providers/AppServiceProvider.php` (Gate::before)
@@ -390,7 +390,7 @@ Her tablo için aşağıdaki kurallar geçerlidir, görev metninde tekrar edilme
 
 ---
 
-## Görev 3: Haberler/duyurular ve galeriler
+### Task 3: Haberler/duyurular ve galeriler
 
 **Files:**
 - Create: migration'lar (`galleries`, `gallery_items`, `posts`), `app/Models/{Gallery,GalleryItem,Post}.php`, `app/Enums/PostType.php`, policy'ler, factory'ler, `app/Filament/Resources/{Posts,Galleries}/…` (galeri öğeleri `GalleryResource` içinde Repeater/relation manager)
@@ -429,7 +429,7 @@ Her tablo için aşağıdaki kurallar geçerlidir, görev metninde tekrar edilme
 
 ---
 
-## Görev 4: Etkinlikler ve projeler
+### Task 4: Etkinlikler ve projeler
 
 **Files:** migration'lar (`events`, `projects`), `app/Models/{Event,Project}.php`, `app/Enums/ProjectStatus.php`, policy'ler, factory'ler, `app/Filament/Resources/{Events,Projects}/…`. Test: `tests/Feature/Content/{EventTest,ProjectTest}.php`
 
@@ -468,7 +468,7 @@ Her tablo için aşağıdaki kurallar geçerlidir, görev metninde tekrar edilme
 
 ---
 
-## Görev 5: Sabit sayfalar, menü ve yönlendirmeler
+### Task 5: Sabit sayfalar, menü ve yönlendirmeler
 
 **Files:**
 - Create:
@@ -542,7 +542,7 @@ Her tablo için aşağıdaki kurallar geçerlidir, görev metninde tekrar edilme
 
 ---
 
-## Görev 6: Kişiler, kurullar, temsilcilikler
+### Task 6: Kişiler, kurullar, temsilcilikler
 
 **Files:** migration'lar (`people`, `boards`, `board_members`, `representatives`), `app/Models/{Person,Board,BoardMember,Representative}.php`, `app/Enums/{BoardType,RepresentativeScope}.php`, policy'ler, factory'ler, `app/Filament/Resources/{People,Boards,Representatives}/…` (görevler için iki tarafta relation manager), `database/seeders/BoardsSeeder.php` (entegrasyon adımında `DatabaseSeeder`'a eklenir). Test: `tests/Feature/Content/{PersonTest,BoardTest,RepresentativeTest,BoardsSeederTest}.php`
 
@@ -594,7 +594,7 @@ Panelde "Fotoğrafı yok" ve "Biyografisi boş" filtreleri, medya ekibinin içer
 
 ---
 
-## Görev 7: Mezunlar, mezun hikâyeleri, anlaşmalı kurumlar
+### Task 7: Mezunlar, mezun hikâyeleri, anlaşmalı kurumlar
 
 **Files:** migration'lar (`alumni`, `alumni_stories`, `partner_institutions`), `app/Models/{Alumnus,AlumniStory,PartnerInstitution}.php`, policy'ler, factory'ler, `app/Filament/Resources/{Alumni,AlumniStories,PartnerInstitutions}/…`. Test: `tests/Feature/Content/{AlumnusTest,AlumniStoryTest,PartnerInstitutionTest}.php`
 
@@ -626,7 +626,7 @@ Panelde "Fotoğrafı yok" ve "Biyografisi boş" filtreleri, medya ekibinin içer
 
 ---
 
-## Görev 8: Bülten, belgeler, SSS, hizmetler, istatistikler
+### Task 8: Bülten, belgeler, SSS, hizmetler, istatistikler
 
 **Files:** migration'lar (`newsletters`, `documents`, `faqs`, `services`, `stats`), modeller, `app/Enums/{DocumentCategory,FaqCategory}.php`, policy'ler (FaqPolicy burs kapsamıyla), factory'ler, `app/Filament/Resources/{Newsletters,Documents,Faqs,Services,Stats}/…`. Test: `tests/Feature/Content/{NewsletterTest,DocumentTest,FaqTest,ServiceTest,StatTest}.php`
 
@@ -665,7 +665,7 @@ Panelde "Fotoğrafı yok" ve "Biyografisi boş" filtreleri, medya ekibinin içer
 
 ---
 
-## Görev 9: Site ayarları
+### Task 9: Site ayarları
 
 **Files:**
 - `app/Settings/{GeneralSettings,SocialSettings,DonationSettings,HomepageSettings,FooterSettings,SeoSettings}.php`
@@ -704,7 +704,7 @@ Test: `tests/Feature/Settings/{SettingsAccessTest,IbanRuleTest,SettingsDefaultsT
 
 ---
 
-## Görev 10: KVKK metinleri, form gönderimleri ve ortak başvuru altyapısı
+### Task 10: KVKK metinleri, form gönderimleri ve ortak başvuru altyapısı
 
 **Files:**
 - `app/Models/{ConsentText,FormSubmission}.php`
@@ -774,7 +774,7 @@ Test: `tests/Feature/Applications/{ConsentTextTest,FormSubmissionTest,Applicatio
 
 ---
 
-## Görev 11: Üyelik ve burs başvuruları
+### Task 11: Üyelik ve burs başvuruları
 
 **Files:** migration'lar (`membership_applications`, `scholarship_periods`, `scholarship_applications`), modeller, policy'ler, factory'ler, `app/Filament/Resources/{MembershipApplications,ScholarshipPeriods,ScholarshipApplications}/…`, exporter'lar. Test: `tests/Feature/Applications/{MembershipApplicationTest,ScholarshipPeriodTest,ScholarshipApplicationTest,ApplicationAccessTest,RetentionPruneTest}.php`
 
@@ -840,7 +840,7 @@ Alan listesi taslaktır. Burs süreci bilgileri gelince (SPEC §9) F6'da migrati
 
 ---
 
-## Görev 12: Gösterge paneli ve kapanış
+### Task 12: Gösterge paneli ve kapanış
 
 **Files:**
 - `app/Filament/Widgets/{NewApplicationsWidget,UpcomingEventsWidget,DraftsWidget,LatestActivityWidget}.php`
