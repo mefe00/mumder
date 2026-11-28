@@ -224,3 +224,6 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 
 1. **Rektörler.** Kapandı (2026-11-28): kalıyor. `boards` içinde `type = liste` olan "Rektörlerimiz" kaydı + `board_members`; liste "Marmara Üniversitesi ve MÜMDER" sayfasında (SPEC §2).
 2. **Üyelik ve burs formları.** 2026-11-27 kararı "Google Forms'ta kalır" idi. SPEC §2 ve F6 site içi form kuruyor. Yeni karar SPEC'tir.
+| Sunucu PHP yükleme sınırları: `upload_max_filesize` ve `post_max_size` en az 64M (bülten PDF'i 20 MB, belge 50 MB; panelin geçici yükleme sınırı F2'de 50 MB'a çıkarıldı). cPanel "MultiPHP INI Editor" ya da `.user.ini` ile | Faz 2 Görev 8 raporu (2026-11-28) | F7 yayın kontrol listesine eklenecek | — |
+| Zamanlanmış işler: `model:prune` (saklama süresi dolan başvurular) ve `mumder:prune-exports` (7 günden eski dışa aktarım dosyaları; başvuru verisi içerir) günlük çalışır; cPanel'de `schedule:run` cron'u her dakika | Faz 2 Görev 10 (2026-11-28) | F7 yayın planına eklenecek (kuyruk cron'uyla birlikte) | — |
+| KVKK metni, saklama süresi girilmeden yayımlanamasın (`{{KVKK_SAKLAMA_SURESI}}` yer tutucusu dolmadan "Yayınla" kapalı) | FORMS_PLAN §5 · Faz 2 Görev 10 | F6'da form açılışıyla yapılacak | — |

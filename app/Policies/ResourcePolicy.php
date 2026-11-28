@@ -74,6 +74,15 @@ abstract class ResourcePolicy
         return $this->allows($user, 'export');
     }
 
+    /**
+     * Drag-and-drop ordering rewrites sort_order, so it needs the update permission.
+     * Filament allows ordering when a policy has no "reorder" method, hence it is declared here.
+     */
+    public function reorder(User $user): bool
+    {
+        return $this->allows($user, 'update');
+    }
+
     private function allows(User $user, string $ability): bool
     {
         return $user->can("{$this->resource}.{$ability}");

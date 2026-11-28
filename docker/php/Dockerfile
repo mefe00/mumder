@@ -10,6 +10,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+# Panel uploads go up to 50 MB (documents), so PHP must accept more than its 2M/8M defaults.
+COPY conf.d/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
+
 ARG UID=1000
 ARG GID=1000
 RUN groupadd --gid "${GID}" app \
