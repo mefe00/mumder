@@ -15,5 +15,6 @@ class EditUser extends EditRecord
     protected function beforeSave(): void
     {
         $this->assertCanAssignSelectedRoles();
+        $this->assertKeepsLastSuperAdmin($this->getRecord());
     }
 }

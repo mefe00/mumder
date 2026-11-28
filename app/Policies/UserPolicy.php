@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\User;
+use App\Support\SuperAdminGuard;
 use Illuminate\Database\Eloquent\Model;
 
 class UserPolicy extends ResourcePolicy
@@ -27,6 +28,19 @@ class UserPolicy extends ResourcePolicy
             return false;
         }
 
+        if ($record instanceof User && SuperAdminGuard::isLastActiveSuperAdmin($record)) {
+            return false;
+        }
+
         return parent::delete($user, $record);
+    }
+
+    public function forceDelete(User $user, Model $record): bool
+    {
+        if ($record instanceof User && SuperAdminGuard::isLastActiveSuperAdmin($record)) {
+            return false;
+        }
+
+        return parent::forceDelete($user, $record);
     }
 }
