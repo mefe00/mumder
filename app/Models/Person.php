@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
@@ -108,6 +109,14 @@ class Person extends Model implements HasMedia
     }
 
     /**
+     * @return HasOne<Alumnus, $this>
+     */
+    public function alumnus(): HasOne
+    {
+        return $this->hasOne(Alumnus::class);
+    }
+
+    /**
      * @param  Builder<static>  $query
      */
     public function scopeFounders(Builder $query): void
@@ -116,10 +125,13 @@ class Person extends Model implements HasMedia
     }
 
     /**
-     * Whether the person is still referenced by a membership or a representation.
+     * Whether the person is still referenced by a membership, a representation or an alumni record
+     * (trashed alumni and representations count: they still hold the foreign key).
      */
     public function isReferenced(): bool
     {
-        return $this->memberships()->exists() || $this->representatives()->withTrashed()->exists();
+        return $this->memberships()->exists()
+            || $this->representatives()->withTrashed()->exists()
+            || $this->alumnus()->withTrashed()->exists();
     }
 }
