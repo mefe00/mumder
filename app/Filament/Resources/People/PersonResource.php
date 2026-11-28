@@ -73,7 +73,7 @@ class PersonResource extends Resource
 
     /**
      * Permanent delete that refuses, with a clear message, people still referenced by a
-     * board membership or a representation (the database restricts it anyway).
+     * board membership, a representation or an alumni record (the database restricts it anyway).
      */
     public static function forceDeleteAction(): ForceDeleteAction
     {
@@ -109,7 +109,7 @@ class PersonResource extends Resource
         Notification::make()
             ->danger()
             ->title('Kalıcı silme yapılamadı')
-            ->body(implode(', ', $names).' kurul görevi veya temsilcilikte yer aldığı için kalıcı olarak silinemez. Önce görevleri kaldırın; kişiyi çöp kutusunda bırakabilirsiniz.')
+            ->body(implode(', ', $names).' kurul görevi, temsilcilik veya mezun kaydında yer aldığı için kalıcı olarak silinemez. Önce bu kayıtları kaldırın; kişiyi çöp kutusunda bırakabilirsiniz.')
             ->persistent()
             ->send();
     }
