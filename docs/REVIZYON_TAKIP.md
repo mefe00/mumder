@@ -33,16 +33,16 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | "Kurumsal" → "Hakkımızda" | F2 (menü verisi) · F4 | — | Bekliyor | |
-| 2 | Gereksiz başlıklar kalksın; Kurumlar → Mezunlar, Projeler → Faaliyetler | F2 · F4 | — | Bekliyor | |
-| 3 | Alt menüler (Burs, Faaliyetler, Mezunlar, Medya) | F2 · F4 | — | Bekliyor | |
+| 1 | "Kurumsal" → "Hakkımızda" | F2 (menü verisi) · F4 | — | Sürüyor (F2 altyapısı hazır) | fe7391a |
+| 2 | Gereksiz başlıklar kalksın; Kurumlar → Mezunlar, Projeler → Faaliyetler | F2 · F4 | — | Sürüyor (F2 altyapısı hazır) | fe7391a |
+| 3 | Alt menüler (Burs, Faaliyetler, Mezunlar, Medya) | F2 · F4 | — | Sürüyor (F2 altyapısı hazır) | fe7391a |
 | 4 | Sağda iki buton: Üye Ol çerçeveli, Destek Ol dolu; Destek Ol → bağış sayfası, ilk seçenek Burs Ver | F4 · F5 | — | Bekliyor | |
 
 ### Hakkımızda alt menüsü
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | İki kademeli yeni yapı (6 madde) | F2 · F4 (mega menü) · F5 | — | Bekliyor | |
+| 1 | İki kademeli yeni yapı (6 madde) | F2 · F4 (mega menü) · F5 | — | Sürüyor (F2 altyapısı hazır) | fe7391a |
 | 2 | Kurumsal Kimlik footer'a "Logo ve Basın Kiti" olarak; Rektörlerimiz "Marmara Üniversitesi ve MÜMDER" içine (karar: kalıyor, SPEC §2) | F2 (`boards` liste) · F5 | — | Sürüyor (F2 altyapısı hazır) | 8454b7f |
 | 3 | Yeni sayfalar: Komisyonlar; Tüzük ve Raporlar | F2 (boards, documents) · F5 | ★ Komisyon içerikleri, tüzük ve rapor dosyaları | Sürüyor (F2 altyapısı hazır) | 8454b7f |
 
@@ -95,7 +95,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 |---|---|---|---|---|---|
 | 1 | ~1024 px'te menü taşması | F4 · F7 (görsel test) | — | Bekliyor | |
 | 2 | Menü her sayfada olsun | F4 (ortak yerleşim) | — | Bekliyor | |
-| 3 | Logo seti .zip ya da PDF | F2 (`documents`: basın kiti) · F5 | ★ Logo seti dosyası | Bekliyor | |
+| 3 | Logo seti .zip ya da PDF | F2 (`documents`: basın kiti) · F5 | ★ Logo seti dosyası | Sürüyor (F2 altyapısı hazır) | fe7391a |
 | 4 | Tarihçe'deki neon başlık (Orbitron) kalksın | F4 · F5 | — | Bekliyor | |
 
 ### Ana sayfa
@@ -151,7 +151,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
 | 1 | Online bağış sayfası | v2 | ★ Ödeme sağlayıcı kararı | Kapsam dışı | |
-| 2 | Mezun Hikâyeleri | F2 (`alumni_stories`) · F5 (altyapı v1'de) | İçerik kurumdan | Bekliyor | |
+| 2 | Mezun Hikâyeleri | F2 (`alumni_stories`) · F5 (altyapı v1'de) | İçerik kurumdan | Sürüyor (F2 altyapısı hazır) | 12037cd |
 | 3 | Bülten arşivi | F2 (`newsletters`) · F5 (altyapı v1'de) | İçerik kurumdan | Sürüyor (F2 altyapısı hazır) | c9fc03d |
 
 ### İçerik düzeltmeleri (admin paneli, medya ekibi)
@@ -201,7 +201,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | Burs sayfası iskeleti (şartlar, süre, takvim, süreç, yükümlülükler, SSS) | F2 (`pages`, `faqs`) · F5 | ★ Burs süreci bilgileri | Bekliyor | |
+| 1 | Burs sayfası iskeleti (şartlar, süre, takvim, süreç, yükümlülükler, SSS) | F2 (`pages`, `faqs`) · F5 | ★ Burs süreci bilgileri | Sürüyor (F2 altyapısı hazır) | fe7391a |
 | 2 | Burs dili sadeleşsin, sayı verilmesin | F5 · İçerik | — | Bekliyor | |
 | 3 | Projeler IBAN'la açılmasın | F5 | — | Bekliyor | |
 | 4 | Proje isimleri Türkçe; hâlâ yürüyor mu | F3 · İçerik | ★ Türkçe isimler, güncel durum | Bekliyor | |
