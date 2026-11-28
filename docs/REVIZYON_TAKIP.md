@@ -218,6 +218,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | Belge kökü yedek planı | SPEC Ek B | Tamam (`docs/STACK_DECISION_D_E.md` §3.5.1) | — |
 | Görsel odak noktası seçimi: F2'deki iki sayı alanı (0–100) "görselin üzerine tıklayarak seç" biçimine çevrilecek | Faz 2 planı onayı (2026-11-28) | F5'te yapılacak | — |
 | Kuyruk cron'u: cPanel'de her dakika `php artisan queue:work --stop-when-empty` (medya WebP dönüşümleri ve kuyruktaki diğer işler). **Ek şart:** bir görselin WebP dönüşümü henüz üretilmemişse ön yüz orijinal görseli gösterir, kırık görsel olmaz. Altyapı F2'de: `HasCoverImage::coverUrl()` üretilmemiş dönüşümde orijinale düşer (`CoverImageTest`). F4/F5 görsel bileşenleri URL'yi yalnız bu yöntemle alır; `srcset`'e yalnız üretilmiş genişlikler girer | Faz 2 Görev 1 raporu (2026-11-28) | F7 yayın planına eklenecek | — |
+| MFA sıfırlama ekranı: Süper Admin, cihazını kaybeden bir kullanıcının MFA'sını panelden sıfırlayabilsin (gizli anahtar ve kurtarma kodları silinir, kullanıcı bir sonraki girişte yeniden kurar; işlem kaydına yazılır, gizli değerler yazılmaz) | Faz 2 Görev 2 onayı (2026-11-28) | F7 güvenlik sertleştirmesine eklenecek | — |
 
 ## Açık noktalar
 
