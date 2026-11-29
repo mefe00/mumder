@@ -98,6 +98,11 @@
 @endphp
 
 <x-layouts::site title="Bileşen vitrini" description="MÜMDER tasarım sistemi: renkler, yazı ölçeği, boşluklar, ikonlar ve bileşenler." :noindex="true">
+    {{-- The real header, built from the real menu; draft pages are included here, the fixed pages are still drafts. --}}
+    <x-slot:header>
+        <x-site-header :menu="$headerMenu" current-path="hakkimizda/tarihcemiz" />
+    </x-slot:header>
+
     <x-section>
         <x-container>
             <p class="text-sm font-semibold text-navy-soft">Tasarım sistemi</p>
@@ -106,7 +111,7 @@
 
             <nav aria-label="Bu sayfadaki bölümler" class="mt-8">
                 <ul class="flex flex-wrap gap-x-6 gap-y-2">
-                    @foreach (['ornek-ana-sayfa' => 'Örnek ana sayfa', 'renkler' => 'Renkler', 'yazi-olcegi' => 'Yazı ölçeği', 'bosluk' => 'Boşluk ölçeği', 'yuzey' => 'Köşe ve gölge', 'ikonlar' => 'İkonlar', 'kartlar' => 'Kartlar', 'haber-listesi' => 'Haber listesi', 'kayan-alan' => 'Kayan alan', 'kisi-karti' => 'Kişi kartı', 'gorsel' => 'Görsel'] as $anchor => $label)
+                    @foreach (['ornek-ana-sayfa' => 'Örnek ana sayfa', 'renkler' => 'Renkler', 'yazi-olcegi' => 'Yazı ölçeği', 'bosluk' => 'Boşluk ölçeği', 'yuzey' => 'Köşe ve gölge', 'ikonlar' => 'İkonlar', 'kartlar' => 'Kartlar', 'haber-listesi' => 'Haber listesi', 'kayan-alan' => 'Kayan alan', 'kisi-karti' => 'Kişi kartı', 'gorsel' => 'Görsel', 'ust-menu' => 'Üst menü ve düğmeler'] as $anchor => $label)
                         <li>
                             <a href="#{{ $anchor }}" class="inline-flex min-h-11 items-center font-medium text-navy underline underline-offset-4 transition-colors hover:text-navy-dark">{{ $label }}</a>
                         </li>
@@ -120,7 +125,7 @@
         <x-container>
             <p class="text-sm font-semibold text-navy-soft">Bileşim</p>
             <h2 id="ornek-ana-sayfa-baslik" class="mt-2 max-w-3xl text-3xl tracking-tight text-navy">Örnek ana sayfa</h2>
-            <p class="mt-3 max-w-2xl text-lg text-ink-muted">Ana sayfanın haber bölümleri, sitenin gerçek haberleriyle: öne çıkan haberlerin kayan alanı ve dergi düzeninde Son Haberler.</p>
+            <p class="mt-3 max-w-2xl text-lg text-ink-muted">Sayfanın en üstündeki üst menü sitenin gerçek menüsüdür. Aşağıda ana sayfanın haber bölümleri, sitenin gerçek haberleriyle: öne çıkan haberlerin kayan alanı ve dergi düzeninde Son Haberler.</p>
 
             @if ($slides !== [])
                 <x-slider :slides="$slides" label="Öne çıkan haberler" :level="3" class="mt-8" />
@@ -481,6 +486,57 @@
             @else
                 <p class="mt-8 text-ink-muted">Görseli göstermek için kapak görseli olan bir haber gerekir.</p>
             @endif
+        </x-container>
+    </x-section>
+
+    <x-section id="ust-menu" labelledby="ust-menu-baslik">
+        <x-container>
+            <h2 id="ust-menu-baslik" class="text-3xl tracking-tight text-navy">Üst menü ve düğmeler</h2>
+            <p class="mt-3 max-w-2xl text-lg text-ink-muted">Üst menü, bu sayfanın en üstündeki gerçek menüdür ve yönetim panelindeki menüden kurulur. Hakkımızda altındaki "Tarihçemiz", geçerli sayfa olarak işaretlenmiştir.</p>
+
+            <h3 class="mt-10 text-xl text-navy">Düğme</h3>
+            <p class="mt-2 max-w-2xl text-ink-muted">Adresi varsa bağlantı, yoksa düğme olarak basılır. Üst menüde ve mobil menüde 44 piksel, formlarda ve çekmecede 48 piksel yüksekliktedir.</p>
+
+            <ul class="mt-6 divide-y divide-line border-y border-line">
+                @foreach ([['solid', 'Dolu', 'Ana eylem: Destek Ol, Gönder.'], ['outline', 'Çerçeveli', 'İkincil eylem: Üye Ol, Menü.'], ['text', 'Metin', 'Sayfa içi bağlantı gibi eylem: Tümünü gör.']] as [$variant, $name, $use])
+                    <li class="grid items-center gap-x-6 gap-y-4 py-5 md:grid-cols-3">
+                        <div>
+                            <p class="font-semibold text-ink">{{ $name }}</p>
+                            <p class="mt-1 text-sm text-ink-muted">{{ $use }}</p>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <x-button :variant="$variant" href="#ust-menu">{{ $name }}</x-button>
+                            <span class="text-sm text-ink-muted">Büyük, 48 px</span>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <x-button :variant="$variant" size="sm" href="#ust-menu">{{ $name }}</x-button>
+                            <span class="text-sm text-ink-muted">Küçük, 44 px</span>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+
+            <h3 class="mt-10 text-xl text-navy">Davranış</h3>
+            <dl class="mt-4 grid gap-x-10 gap-y-6 md:grid-cols-2">
+                @foreach ([
+                    ['Geniş ekran (1024 px ve üstü)', 'Logo, altı başlık ve sağda iki düğme tek satırdadır. Hakkımızda gibi iki kademeli başlık açılır panelde kolonlar halinde, diğerleri tek kolonlu listeyle açılır. Menü yönetim panelinde bir açıklama girilmişse panelin sağında tanıtım kutusu çıkar; açıklama yoksa kutu yoktur.'],
+                    ['Açma ve kapama', 'Tıklama, Enter ve Space ile açılır; fareyle gelinen cihazlarda üzerine gelince de açılır. Esc, menü dışına tıklama ve odağın menüden çıkması kapatır. Esc odağı açan düğmeye geri verir. Aynı anda tek menü açıktır.'],
+                    ['Dar ekran (1024 px altı)', 'Logo, "Menü" ve küçük "Destek Ol" görünür. "Menü" tam ekran çekmece açar: başlıklar akordeon, düğmeler en altta. Çekmece açıkken arkadaki sayfa kaymaz, odak çekmecenin içinde kalır; Esc ve "Kapat" onu kapatır.'],
+                    ['Geçerli sayfa', 'Bulunulan sayfanın bağlantısı ekran okuyuculara geçerli sayfa olarak bildirilir ve görsel olarak da işaretlenir. Altında geçerli sayfa bulunan başlığın altı lacivert çizgiyle çizilir.'],
+                ] as [$term, $text])
+                    <div class="border-t border-line pt-4">
+                        <dt class="font-serif text-lg font-semibold text-navy">{{ $term }}</dt>
+                        <dd class="mt-2 text-ink">{{ $text }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+
+            <p class="mt-8">
+                <x-button variant="outline" href="{{ route('onizleme.cerceve', ['genislik' => 375, 'yol' => '/_onizleme/bilesenler'], false) }}">
+                    Bu sayfayı 375 piksel genişlikte aç
+                    <x-icon name="arrow-right" class="size-4" />
+                </x-button>
+            </p>
         </x-container>
     </x-section>
 </x-layouts::site>
