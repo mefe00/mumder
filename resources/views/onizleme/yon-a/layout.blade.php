@@ -76,7 +76,7 @@
                             @endphp
                             @if ($node->children->isEmpty())
                                 <li class="flex items-center">
-                                    <a href="{{ $node->url }}" @if ($active) aria-current="page" @endif class="inline-flex h-11 items-center rounded-sm px-2 text-base font-medium text-ink transition-colors duration-150 hover:bg-surface-muted hover:text-navy">{{ $node->label }}</a>
+                                    <{{ $node->url ? 'a' : 'span' }} @if ($node->url) href="{{ $node->url }}" @endif @if ($active) aria-current="page" @endif class="inline-flex h-11 items-center rounded-sm px-2 text-base font-medium text-ink transition-colors duration-150 hover:bg-surface-muted hover:text-navy">{{ $node->label }}</{{ $node->url ? 'a' : 'span' }}>
                                 </li>
                             @else
                                 <li x-data="navItem" x-bind="root" @class(['flex items-center', 'relative' => ! $isMega])>
@@ -97,7 +97,7 @@
                                                         @foreach ($column as $child)
                                                             <li>
                                                                 @if ($child->url)
-                                                                    <a href="{{ $child->url }}" @if ($currentPath !== '' && $child->isCurrent($currentPath)) aria-current="page" @endif class="font-serif text-lg font-semibold text-navy hover:underline">{{ $child->label }}</a>
+                                                                    <{{ $child->url ? 'a' : 'span' }} @if ($child->url) href="{{ $child->url }}" @endif @if ($currentPath !== '' && $child->isCurrent($currentPath)) aria-current="page" @endif class="font-serif text-lg font-semibold text-navy hover:underline">{{ $child->label }}</{{ $child->url ? 'a' : 'span' }}>
                                                                 @else
                                                                     <span class="font-serif text-lg font-semibold text-navy">{{ $child->label }}</span>
                                                                 @endif
@@ -105,11 +105,11 @@
                                                                     <ul class="mt-2 space-y-1 border-l border-line pl-4">
                                                                         @foreach ($child->children as $grandchild)
                                                                             <li>
-                                                                                <a href="{{ $grandchild->url }}" @if ($currentPath !== '' && $grandchild->isCurrent($currentPath)) aria-current="page" @endif @class([
+                                                                                <{{ $grandchild->url ? 'a' : 'span' }} @if ($grandchild->url) href="{{ $grandchild->url }}" @endif @if ($currentPath !== '' && $grandchild->isCurrent($currentPath)) aria-current="page" @endif @class([
                                                                                     'inline-block py-1 text-base hover:text-navy hover:underline',
                                                                                     'font-semibold text-navy' => $currentPath !== '' && $grandchild->isCurrent($currentPath),
                                                                                     'text-ink' => ! ($currentPath !== '' && $grandchild->isCurrent($currentPath)),
-                                                                                ])>{{ $grandchild->label }}</a>
+                                                                                ])>{{ $grandchild->label }}</{{ $grandchild->url ? 'a' : 'span' }}>
                                                                             </li>
                                                                         @endforeach
                                                                     </ul>
@@ -124,7 +124,7 @@
                                         <ul id="{{ $panelId }}" x-bind="panel" x-cloak class="absolute left-0 top-full z-50 min-w-64 rounded-b-sm border border-t-0 border-line bg-white py-2">
                                             @foreach ($node->children as $child)
                                                 <li>
-                                                    <a href="{{ $child->url }}" @if ($currentPath !== '' && $child->isCurrent($currentPath)) aria-current="page" @endif class="block px-4 py-2 text-base text-ink hover:bg-surface-muted hover:text-navy">{{ $child->label }}</a>
+                                                    <{{ $child->url ? 'a' : 'span' }} @if ($child->url) href="{{ $child->url }}" @endif @if ($currentPath !== '' && $child->isCurrent($currentPath)) aria-current="page" @endif class="block px-4 py-2 text-base text-ink hover:bg-surface-muted hover:text-navy">{{ $child->label }}</{{ $child->url ? 'a' : 'span' }}>
                                                 </li>
                                             @endforeach
                                         </ul>
@@ -137,7 +137,7 @@
 
                 <div class="hidden shrink-0 items-center gap-2 lg:flex">
                     @foreach ($buttons as $node)
-                        <a href="{{ $node->url }}" class="inline-flex h-11 items-center whitespace-nowrap rounded-sm px-4 text-base font-semibold transition-colors duration-150 {{ $buttonClass($node) }}">{{ $node->label }}</a>
+                        <{{ $node->url ? 'a' : 'span' }} @if ($node->url) href="{{ $node->url }}" @endif class="inline-flex h-11 items-center whitespace-nowrap rounded-sm px-4 text-base font-semibold transition-colors duration-150 {{ $buttonClass($node) }}">{{ $node->label }}</{{ $node->url ? 'a' : 'span' }}>
                     @endforeach
                 </div>
 
@@ -163,7 +163,7 @@
                                     @foreach ($links as $node)
                                         <li>
                                             @if ($node->children->isEmpty())
-                                                <a href="{{ $node->url }}" class="flex h-14 items-center text-lg font-medium text-ink hover:text-navy">{{ $node->label }}</a>
+                                                <{{ $node->url ? 'a' : 'span' }} @if ($node->url) href="{{ $node->url }}" @endif class="flex h-14 items-center text-lg font-medium text-ink hover:text-navy">{{ $node->label }}</{{ $node->url ? 'a' : 'span' }}>
                                             @else
                                                 <details class="group" @if ($currentPath !== '' && $node->containsCurrent($currentPath)) open @endif>
                                                     <summary class="flex h-14 cursor-pointer list-none items-center justify-between text-lg font-medium text-ink hover:text-navy [&::-webkit-details-marker]:hidden">
@@ -173,11 +173,11 @@
                                                     <ul class="space-y-1 pb-4 pl-4">
                                                         @foreach ($node->children as $child)
                                                             <li>
-                                                                <a href="{{ $child->url }}" class="flex min-h-11 items-center text-base font-semibold text-navy hover:underline">{{ $child->label }}</a>
+                                                                <{{ $child->url ? 'a' : 'span' }} @if ($child->url) href="{{ $child->url }}" @endif class="flex min-h-11 items-center text-base font-semibold text-navy hover:underline">{{ $child->label }}</{{ $child->url ? 'a' : 'span' }}>
                                                                 @if ($child->children->isNotEmpty())
                                                                     <ul class="border-l border-line pl-4">
                                                                         @foreach ($child->children as $grandchild)
-                                                                            <li><a href="{{ $grandchild->url }}" class="flex min-h-11 items-center text-base text-ink hover:text-navy hover:underline">{{ $grandchild->label }}</a></li>
+                                                                            <li><{{ $grandchild->url ? 'a' : 'span' }} @if ($grandchild->url) href="{{ $grandchild->url }}" @endif class="flex min-h-11 items-center text-base text-ink hover:text-navy hover:underline">{{ $grandchild->label }}</{{ $grandchild->url ? 'a' : 'span' }}></li>
                                                                         @endforeach
                                                                     </ul>
                                                                 @endif
@@ -192,7 +192,7 @@
 
                                 <div class="mt-6 flex flex-col gap-3 sm:flex-row">
                                     @foreach ($buttons as $node)
-                                        <a href="{{ $node->url }}" class="inline-flex h-12 flex-1 items-center justify-center rounded-sm px-4 text-base font-semibold transition-colors duration-150 {{ $buttonClass($node) }}">{{ $node->label }}</a>
+                                        <{{ $node->url ? 'a' : 'span' }} @if ($node->url) href="{{ $node->url }}" @endif class="inline-flex h-12 flex-1 items-center justify-center rounded-sm px-4 text-base font-semibold transition-colors duration-150 {{ $buttonClass($node) }}">{{ $node->label }}</{{ $node->url ? 'a' : 'span' }}>
                                     @endforeach
                                 </div>
                             </nav>
@@ -200,7 +200,7 @@
                     </div>
 
                     @foreach ($buttons->filter(fn ($node) => $node->buttonStyle === \App\Enums\ButtonStyle::Solid) as $node)
-                        <a href="{{ $node->url }}" class="inline-flex h-11 items-center whitespace-nowrap rounded-sm px-3 text-base font-semibold transition-colors duration-150 {{ $buttonClass($node) }}">{{ $node->label }}</a>
+                        <{{ $node->url ? 'a' : 'span' }} @if ($node->url) href="{{ $node->url }}" @endif class="inline-flex h-11 items-center whitespace-nowrap rounded-sm px-3 text-base font-semibold transition-colors duration-150 {{ $buttonClass($node) }}">{{ $node->label }}</{{ $node->url ? 'a' : 'span' }}>
                     @endforeach
                 </div>
             </div>
@@ -272,7 +272,7 @@
                 <p>© {{ now('Europe/Istanbul')->year }} {{ $footer->copyright_holder }}@if (filled($footer->footer_text)) · {{ $footer->footer_text }}@endif</p>
                 <ul class="flex flex-wrap gap-x-6 gap-y-1">
                     @foreach ($legal as $node)
-                        <li><a href="{{ $node->url }}" class="inline-flex min-h-8 items-center hover:text-white hover:underline">{{ $node->label }}</a></li>
+                        <li><{{ $node->url ? 'a' : 'span' }} @if ($node->url) href="{{ $node->url }}" @endif class="inline-flex min-h-8 items-center hover:text-white hover:underline">{{ $node->label }}</{{ $node->url ? 'a' : 'span' }}></li>
                     @endforeach
                 </ul>
             </div>

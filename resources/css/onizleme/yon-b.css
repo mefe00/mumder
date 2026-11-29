@@ -4,8 +4,9 @@
 @import '../fonts.css';
 
 /*
- * Direction B (placeholder: same values as direction A until task 4). Values come from docs/tasarim/YONLER.md.
+ * Direction B, "Akademik Sade". Values come from docs/tasarim/YONLER.md.
  * The default palette, type scale, radii and shadows are switched off so only these tokens exist.
+ * The only shadow is the one of the open menu panels.
  */
 @theme {
     --color-*: initial;
@@ -13,9 +14,9 @@
     --color-current: currentColor;
     --color-white: #ffffff;
     --color-navy: #003366;
-    --color-navy-dark: #00264d;
-    --color-navy-tint: #e8eef5;
-    --color-navy-soft: #335c85;
+    --color-navy-dark: #002952;
+    --color-navy-tint: #eef3f8;
+    --color-navy-soft: #4d7099;
     --color-surface-muted: #f5f7fa;
     --color-ink: #1f2933;
     --color-ink-muted: #52606d;
@@ -39,9 +40,10 @@
     --text-3xl--line-height: 1.2;
 
     --radius-*: initial;
-    --radius-sm: 0.25rem;
+    --radius-sm: 0.375rem;
 
     --shadow-*: initial;
+    --shadow-panel: 0 4px 12px rgb(31 41 51 / 0.08);
     --inset-shadow-*: initial;
     --drop-shadow-*: initial;
 
@@ -68,7 +70,7 @@
         -webkit-font-smoothing: antialiased;
     }
 
-    /* Visible focus everywhere: 2 px navy ring, 2 px offset; white on navy surfaces. */
+    /* Visible focus everywhere: 2 px navy ring, 2 px offset (white on solid navy surfaces). */
     :focus-visible {
         outline: 2px solid var(--color-navy);
         outline-offset: 2px;

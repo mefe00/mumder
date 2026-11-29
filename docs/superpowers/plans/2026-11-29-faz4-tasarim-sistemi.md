@@ -613,7 +613,7 @@ Kaynak: `docs/REVIZYON_TAKIP.md` "Liste dışı işler", Faz 2 son incelemesinin
 ### Görev 12: Vitrin kontrolü, temizlik ve Faz 4 onayı (orkestratör + frontend-implementer)
 
 **Files:**
-- Delete (frontend-implementer): `resources/views/onizleme/yon-a/`, `resources/views/onizleme/yon-b/`, `resources/css/onizleme/`. `vite.config.js` girişlerinden ve `routes/onizleme.php`'den yön rotaları çıkarılır. `/_onizleme/bilesenler` ve `/_onizleme/cerceve/*` kalır; F5'te sayfalar da cerçeveyle kontrol edilir.
+- Delete (frontend-implementer): `resources/views/onizleme/yon-a/`, `resources/views/onizleme/yon-b/`, `resources/css/onizleme/`, `resources/js/components/preview-yon-a.js`, `resources/js/components/preview-yon-b.js`. `vite.config.js` girişlerinden ve `routes/onizleme.php`'den yön rotaları çıkarılır. `/_onizleme/bilesenler` ve `/_onizleme/cerceve/*` kalır; F5'te sayfalar da cerçeveyle kontrol edilir.
 - Modify: `tests/Feature/Preview/*`: yön testleri silinir, `PreviewAccessTest` vitrin ve cerçeve için kalır.
 - Create: `docs/tasarim/bilesenler/*.png`
 - Modify: `docs/tasarim/README.md`, `docs/REVIZYON_TAKIP.md`
