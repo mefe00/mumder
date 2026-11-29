@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Boards\RelationManagers;
 
+use App\Filament\Forms\RichBody;
 use App\Filament\Resources\Boards\Schemas\MembershipFields;
 use App\Models\Person;
 use Filament\Actions\BulkActionGroup;
@@ -9,7 +10,6 @@ use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -50,9 +50,8 @@ class MembersRelationManager extends RelationManager
                         ->maxLength(191),
                     Toggle::make('is_founder')
                         ->label('Kurucu'),
-                    RichEditor::make('bio')
-                        ->label('Biyografi')
-                        ->disableToolbarButtons(['codeBlock', 'attachFiles']),
+                    RichBody::make('bio')
+                        ->label('Biyografi'),
                 ]),
             ...MembershipFields::common(),
         ]);

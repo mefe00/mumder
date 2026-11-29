@@ -5,9 +5,9 @@ namespace App\Filament\Resources\Projects\Schemas;
 use App\Enums\ProjectStatus;
 use App\Filament\Forms\ImageWithAlt;
 use App\Filament\Forms\PublishSection;
+use App\Filament\Forms\RichBody;
 use App\Filament\Forms\SeoSection;
 use App\Models\Project;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -43,10 +43,9 @@ class ProjectForm
                             ->label('Özet')
                             ->rows(3)
                             ->maxLength(300),
-                        RichEditor::make('body')
+                        RichBody::make('body')
                             ->label('Gövde')
                             ->required()
-                            ->disableToolbarButtons(['codeBlock', 'attachFiles'])
                             ->columnSpanFull(),
                     ]),
                 Section::make('Medya')

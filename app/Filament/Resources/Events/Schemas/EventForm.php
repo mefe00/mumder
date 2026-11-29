@@ -4,11 +4,11 @@ namespace App\Filament\Resources\Events\Schemas;
 
 use App\Filament\Forms\ImageWithAlt;
 use App\Filament\Forms\PublishSection;
+use App\Filament\Forms\RichBody;
 use App\Filament\Forms\SeoSection;
 use App\Models\Event;
 use App\Rules\SafeUrlRule;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -37,10 +37,9 @@ class EventForm
                             ->label('Özet')
                             ->rows(3)
                             ->maxLength(300),
-                        RichEditor::make('body')
+                        RichBody::make('body')
                             ->label('Gövde')
                             ->required()
-                            ->disableToolbarButtons(['codeBlock', 'attachFiles'])
                             ->columnSpanFull(),
                     ]),
                 Section::make('Zaman ve yer')

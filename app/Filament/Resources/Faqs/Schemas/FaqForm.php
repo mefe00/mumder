@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Faqs\Schemas;
 
 use App\Enums\FaqCategory;
+use App\Filament\Forms\RichBody;
 use App\Filament\Resources\Faqs\FaqResource;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -36,10 +36,9 @@ class FaqForm
                             ->label('Soru')
                             ->required()
                             ->maxLength(255),
-                        RichEditor::make('answer')
+                        RichBody::make('answer')
                             ->label('Cevap')
                             ->required()
-                            ->disableToolbarButtons(['codeBlock', 'attachFiles'])
                             ->columnSpanFull(),
                     ]),
             ]);

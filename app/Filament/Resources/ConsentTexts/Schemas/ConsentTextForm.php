@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\ConsentTexts\Schemas;
 
 use App\Enums\ConsentType;
+use App\Filament\Forms\RichBody;
 use App\Models\ConsentText;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -33,10 +33,9 @@ class ConsentTextForm
                             ->disabled()
                             ->dehydrated(false)
                             ->visible(fn (?ConsentText $record): bool => $record !== null),
-                        RichEditor::make('body')
+                        RichBody::make('body')
                             ->label('Gövde')
                             ->required()
-                            ->disableToolbarButtons(['codeBlock', 'attachFiles'])
                             ->disabled(fn (?ConsentText $record): bool => $record?->isPublished() ?? false)
                             ->columnSpanFull(),
                     ]),

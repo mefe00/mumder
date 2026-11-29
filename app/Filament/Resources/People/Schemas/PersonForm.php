@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\People\Schemas;
 
 use App\Filament\Forms\ImageWithAlt;
+use App\Filament\Forms\RichBody;
 use App\Rules\SafeUrlRule;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -42,9 +42,8 @@ class PersonForm
                     ]),
                 Section::make('Biyografi')
                     ->schema([
-                        RichEditor::make('bio')
+                        RichBody::make('bio')
                             ->label('Biyografi')
-                            ->disableToolbarButtons(['codeBlock', 'attachFiles'])
                             ->columnSpanFull(),
                     ]),
                 Section::make('Sosyal medya')

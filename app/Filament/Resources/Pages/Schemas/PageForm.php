@@ -8,12 +8,12 @@ use App\Enums\PageFormType;
 use App\Enums\PageTemplate;
 use App\Enums\RepresentativeScope;
 use App\Filament\Forms\PublishSection;
+use App\Filament\Forms\RichBody;
 use App\Filament\Forms\SeoSection;
 use App\Filament\Resources\Pages\PageResource;
 use App\Models\Board;
 use App\Models\Page;
 use Closure;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -134,11 +134,10 @@ class PageForm
                             ->visible(fn (Get $get): bool => $template($get) === PageTemplate::Form->value)
                             ->disabled($locked)
                             ->dehydrated($written),
-                        RichEditor::make('body')
+                        RichBody::make('body')
                             ->label('Gövde')
                             ->required(fn (Get $get): bool => in_array($template($get), [null, PageTemplate::Default->value], true))
                             ->helperText('Özel şablonlarda bu metin listenin üstünde gösterilir.')
-                            ->disableToolbarButtons(['codeBlock', 'attachFiles'])
                             ->columnSpanFull(),
                     ]),
                 PublishSection::make('pages'),

@@ -4,10 +4,10 @@ namespace App\Filament\Resources\AlumniStories\Schemas;
 
 use App\Filament\Forms\ImageWithAlt;
 use App\Filament\Forms\PublishSection;
+use App\Filament\Forms\RichBody;
 use App\Filament\Forms\SeoSection;
 use App\Models\AlumniStory;
 use App\Models\Alumnus;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -57,10 +57,9 @@ class AlumniStoryForm
                             ->label('Özet')
                             ->rows(3)
                             ->maxLength(300),
-                        RichEditor::make('body')
+                        RichBody::make('body')
                             ->label('Gövde')
                             ->required()
-                            ->disableToolbarButtons(['codeBlock', 'attachFiles'])
                             ->columnSpanFull(),
                     ]),
                 Section::make('Kapak')
