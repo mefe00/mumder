@@ -44,7 +44,7 @@ Genel kurallar:
 ### İçerik
 - `posts` (haber/duyuru): type (haber|duyuru), title, slug, excerpt, body, cover, gallery, is_featured (ana sayfadaki kayan alanda gösterilir), featured_until, source_url, published_at, status, seo
 - `events`: title, slug, summary, body, starts_at, ends_at, location, map_url, registration_url, cover, status. Tarihi geçen etkinlik sorgu ile kendiliğinden "Geçmiş Etkinlikler"e düşer, elle taşınmaz.
-- `projects`: name (Türkçe), slug, summary, body, status (yürüyor|tamamlandı|askıda), cover, sort_order
+- `projects`: name (Türkçe), slug, summary, body, progress (yürüyor|tamamlandı|askıda), status + published_at (taslak/yayında, genel kural), cover, sort_order. Yayın durumu Efe kararıyla eklendi (2026-11-29): eski siteden gelen projeler taslak olarak aktarılır.
 - `pages` (sabit sayfalar): title, slug, parent_id, body, template (default|board|documents|faq|contact…), seo
 - `galleries` + medya
 - `newsletters`: title, issue_date, pdf, cover
