@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Projects\Schemas;
 
 use App\Enums\ProjectStatus;
 use App\Filament\Forms\ImageWithAlt;
+use App\Filament\Forms\PublishSection;
 use App\Filament\Forms\SeoSection;
 use App\Models\Project;
 use Filament\Forms\Components\RichEditor;
@@ -32,8 +33,8 @@ class ProjectForm
                             ->maxLength(255)
                             ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
                             ->unique(Project::class, 'slug', ignoreRecord: true),
-                        Select::make('status')
-                            ->label('Durum')
+                        Select::make('progress')
+                            ->label('Proje durumu')
                             ->options(ProjectStatus::class)
                             ->default(ProjectStatus::Running)
                             ->required()
@@ -52,6 +53,7 @@ class ProjectForm
                     ->schema([
                         ImageWithAlt::make(),
                     ]),
+                PublishSection::make('projects'),
                 SeoSection::make(),
             ]);
     }
