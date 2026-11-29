@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>Önizleme çerçevesi {{ $genislik }} | MÜMDER</title>
-    @vite(['resources/css/onizleme/yon-a.css', 'resources/js/site.js'])
+    @vite(['resources/css/app.css', 'resources/js/site.js'])
 </head>
 <body class="flex h-dvh flex-col bg-surface-muted font-sans text-base text-ink">
     <header class="border-b border-line bg-white">

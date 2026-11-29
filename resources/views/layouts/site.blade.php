@@ -1,0 +1,41 @@
+{{--
+    Page frame of every public page: <x-layouts::site title="…"> … </x-layouts::site>
+    (registered in AppServiceProvider as the "layouts" anonymous component namespace).
+
+    title        required. The tab reads "{title} | MÜMDER"; the home page passes "MÜMDER" and gets just that.
+    description  optional meta description.
+    noindex      adds <meta name="robots" content="noindex, nofollow"> (local previews).
+    header, footer slots: the site header and footer; nothing is printed when a slot is empty.
+--}}
+@props(['title', 'description' => null, 'noindex' => false])
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title === 'MÜMDER' ? 'MÜMDER' : $title.' | MÜMDER' }}</title>
+    @if (filled($description))
+        <meta name="description" content="{{ $description }}">
+    @endif
+    @if ($noindex)
+        <meta name="robots" content="noindex, nofollow">
+    @endif
+    @vite(['resources/css/app.css', 'resources/js/site.js'])
+</head>
+<body class="flex min-h-dvh flex-col">
+    <a href="#icerik" class="sr-only rounded-md bg-navy px-4 py-3 font-medium text-white focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50">İçeriğe atla</a>
+
+    @isset($header)
+        {{ $header }}
+    @endisset
+
+    <main id="icerik" tabindex="-1" class="flex-1 focus:outline-none">
+        {{ $slot }}
+    </main>
+
+    @isset($footer)
+        {{ $footer }}
+    @endisset
+</body>
+</html>
