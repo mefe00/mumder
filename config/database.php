@@ -84,6 +84,24 @@ return [
             ]) : [],
         ],
 
+        // Read-only copy of the old site's database (docker/legacy-db.sh load). The database user holds
+        // SELECT only. Host, port and credentials fall back to the DB_* values when the LEGACY_DB_* ones are empty.
+        'legacy' => [
+            'driver' => env('LEGACY_DB_DRIVER', 'mariadb'),
+            'host' => env('LEGACY_DB_HOST') ?: env('DB_HOST', '127.0.0.1'),
+            'port' => env('LEGACY_DB_PORT') ?: env('DB_PORT', '3306'),
+            'database' => env('LEGACY_DB_DATABASE') ?: 'mumder_legacy',
+            'username' => env('LEGACY_DB_USERNAME') ?: env('DB_USERNAME', 'root'),
+            'password' => env('LEGACY_DB_PASSWORD') ?: env('DB_PASSWORD', ''),
+            'unix_socket' => '',
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+        ],
+
         'pgsql' => [
             'driver' => 'pgsql',
             'url' => env('DB_URL'),

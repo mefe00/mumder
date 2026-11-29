@@ -9,6 +9,8 @@ services:
         GID: ${GID:-1000}
     volumes:
       - .:/app
+      # Old site's files (uploads/, image/, .html) for mumder:import; read-only.
+      - ${LEGACY_SITE_PATH:-./storage/legacy/site}:/legacy-site:ro
     working_dir: /app
     command: php artisan serve --host=0.0.0.0 --port=8000
     ports:
