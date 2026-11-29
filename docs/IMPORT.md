@@ -58,12 +58,20 @@ Rapor okunur (bkz. 3. bölüm). Sayılar beklendiği gibiyse gerçek çalıştı
 docker compose exec app php artisan mumder:import
 ```
 
-Komut önce şemayı denetler. Eski veritabanında beklenen bir tablo ya da kolon yoksa, ya da eşlemesi olmayan yeni bir tablo ya da kolon varsa hiçbir şey yazmadan durur ve farkı listeler.
+Komut önce önkontrolleri yapar. Biri geçmezse hiçbir şey yazmadan durur, farkı ekrana yazar. Bu durumda rapor dosyası oluşmaz. Önkontroller:
+
+- **Şema.** Eski veritabanında beklenen bir tablo ya da kolon yoksa, ya da eşlemesi olmayan yeni bir tablo ya da kolon varsa durur.
+- **Salt okunur bağlantı.** Eski veritabanı bağlantısının kullanıcısı o veritabanında yazma yetkisine (INSERT, UPDATE, DELETE, DROP ...) sahipse durur. Bu, `LEGACY_DB_*` boş bırakıldığında `DB_*` değerlerine düşen bağlantının eski veriye yazmasını engeller.
+- **Kaynak klasör.** `--source` klasörü yoksa durur.
+- **Kurullar.** Yeni veritabanında kurullar (yönetim, denetim, istişare, rektörler) yoksa durur; önce `php artisan db:seed` çalıştırılır.
 
 Çıkış kodu:
 
 - `0`: bütün satırlar aktarıldı, atlandı ya da zaten aktarılmıştı.
-- `1`: en az bir satır hata verdi. Hatalı satırlar raporda listelenir, diğer satırlar yine aktarılır. Hata giderildikten sonra komut tekrar çalıştırılabilir. Yalnız eksik kalan satırlar eklenir.
+- `1`: en az bir satır hata verdi, ya da bir adım çöktü.
+  - Hatalı satırlar raporda listelenir, diğer satırlar yine aktarılır.
+  - Bir adım bütünüyle çökerse (ör. veritabanı bağlantısı koptu) sonraki adımlar çalıştırılmaz, çünkü öncekilere dayanırlar. Neden raporun "Çöken adımlar" bölümündedir.
+  - Hata giderildikten sonra komut tekrar çalıştırılabilir. Yalnız eksik kalan satırlar eklenir.
 
 Aktarım sırasında kayıt başına etkinlik günlüğü yazılmaz. Gerçek çalıştırmanın sonunda tek bir özet kaydı yazılır.
 
@@ -84,6 +92,9 @@ Her çalıştırma `storage/app/private/import-reports/YYYYMMDD-HHMMSS[-dry-run]
 | Aktarılmayan statik içerik | Statik sayfalardan bilerek alınmayan parçalar | Bilgi |
 | Yönlendirilmeyen yollar | Yönlendirme yazılmayan eski adresler ve nedenleri | Bilgi |
 | Yetim dosyalar | `uploads/` altında eski veritabanının hiç anmadığı dosyalar (test yüklemeleri vb.). Aktarılmaz | Gerekirse elle incelenir |
+| Atlanan dosyalar | `uploads/` altında güvenlik nedeniyle okunmayan dosyalar (sembolik bağlantı, kaynak klasörün dışına çıkan yol) ve nedeni | Gerekirse elle incelenir |
+| Aktarılmayan tablo ve kolonlar | Eski veritabanında bilerek aktarılmayan tablo ve kolonlar, her biri nedeniyle; `admin_*` tablolarının satır sayıları. Her raporda aynıdır | Bilgi |
+| Çöken adımlar | Yalnız bir adım bütünüyle durursa görünür: adımın adı ve hata | Hata giderilip komut tekrar çalıştırılır |
 
 ## 4. Ne nereye gider
 
@@ -99,15 +110,47 @@ Her çalıştırma `storage/app/private/import-reports/YYYYMMDD-HHMMSS[-dry-run]
 
 ## 5. Yayına geçiş
 
-Canlı döküm **boş üretim veritabanına** aktarılır. Staging'de ya da yerelde yapılan deneme aktarımları üretime taşınmaz. Sıra şöyledir:
+Canlı döküm **boş üretim veritabanına** aktarılır. Staging'de ya da yerelde yapılan deneme aktarımları üretime taşınmaz.
+
+Üretim TurHost'ta (cPanel) çalışır, orada Docker yoktur. Bu yüzden `docker/legacy-db.sh` ve `LEGACY_SITE_PATH` yalnız yerel geliştirme içindir. Üretimde aynı işi cPanel araçları ve `.env` ayarları yapar.
+
+### Hazırlık
+
+1. **Canlı dökümü al.** phpMyAdmin'de "Dışa aktar" ile, ya da SSH varsa `mariadb-dump --single-transaction` ile. Dökümde `CREATE DATABASE` ve `USE` satırları **olmamalı** (phpMyAdmin'de "CREATE DATABASE / USE ifadesi ekle" seçeneği kapalı). Aksi halde içe aktarma eski canlı veritabanının üstüne yazabilir. Döküm dosyası kişisel veri içerir: git'e girmez, iş bitince sunucudan ve yerelden silinir.
+2. **Ayrı bir veritabanı aç.** cPanel → MySQL Veritabanları'nda yeni bir veritabanı (ör. `hesap_mumderlegacy`) ve ayrı bir kullanıcı (ör. `hesap_legacyro`) oluştur. Kullanıcıya bu veritabanında **yalnız SELECT** yetkisi ver. Dökümü önce yetkili bir hesapla bu veritabanına içe aktar, sonra içe aktarmada kullanılan yetkiyi geri al.
+3. **Eski site dosyalarını yükle.** Eski sitenin `uploads/`, `image/` ve beş HTML dosyasını (`kurum.html`, `Projeler.html`, `tarihcemiz.html`, `degerlerimiz.html`, `baskanmesaj.html`) yeni sitenin belge kökü **dışında** bir klasöre kopyala (ör. `~/legacy-site`). Eski canlı siteye dokunulmaz, yalnız kopyası alınır.
+4. **`.env` ayarları:**
+
+   ```
+   LEGACY_DB_HOST=localhost
+   LEGACY_DB_DATABASE=hesap_mumderlegacy
+   LEGACY_DB_USERNAME=hesap_legacyro
+   LEGACY_DB_PASSWORD=...
+   ```
+
+### Sıra
+
+SSH varsa komutlar sunucuda çalıştırılır:
 
 1. `php artisan migrate --seed`
-2. `php artisan mumder:create-admin`
-3. Canlı dökümü al, `docker/legacy-db.sh load <döküm>.sql`, `LEGACY_SITE_PATH` ayarla. Üretimde ayrı ve salt okunur bir `LEGACY_DB_USERNAME` ver.
-4. `php artisan mumder:import --dry-run`
-5. Raporu kontrol et: sayılar, eksik görseller, hatalar. Hata varsa yayına geçme.
-6. `php artisan mumder:import`
-7. Raporu editöre ver. İşaretler, eksik görseller ve mükerrer adaylar panelden temizlenir.
+2. `php artisan storage:link` (medya adresleri bu bağlantı olmadan 403 verir)
+3. `php artisan mumder:create-admin`
+4. `php artisan mumder:import --dry-run --source=$HOME/legacy-site`
+5. Raporu kontrol et (`storage/app/private/import-reports/`): sayılar yerel kopyadakiyle uyumlu mu, hata ya da çöken adım var mı, eksik dosya sayısı yereldekinden fazla mı. Fazlaysa dosya adlarındaki Türkçe karakterlerin yüklemede bozulup bozulmadığına bak. Sorun varsa yayına geçme.
+6. `php artisan mumder:import --source=$HOME/legacy-site`
+7. `php artisan queue:work --stop-when-empty` ile görsel dönüşümlerini bitir (cron kurulana kadar elle).
+8. Raporu editöre ver. İşaretler, eksik görseller ve mükerrer adaylar panelden temizlenir.
+
+SSH yoksa aktarım yerelde yapılır ve sonuç taşınır:
+
+1. Yerelde boş bir veritabanında `migrate --seed`, canlı dökümle `docker/legacy-db.sh load`, `mumder:import --dry-run`, rapor kontrolü, `mumder:import`.
+2. Yeni veritabanının dökümü phpMyAdmin ile üretim veritabanına içe aktarılır. `storage/app/public/` ve `storage/app/private/legacy-originals/` FTPS ile üretimdeki aynı yollara yüklenir.
+3. Yönetici hesabı üretimde oluşturulur (yerelde oluşturulan hesap taşınmaz). `storage:link` için barındırma desteğinden yardım istenir ya da deploy betiği bağlantıyı kurar.
+
+### Sonra
+
+- `LEGACY_DB_*` değerlerini `.env`'den sil, eski veritabanı kopyasını ve `~/legacy-site` klasörünü kaldır.
+- Eski adreslerin yönlendirmeleri (`/tarihcemiz.html` ...) yeni sitede çalışır. Eski site kapatılmadan önce birkaç adresi tarayıcıda dene.
 
 ## Yerel kopyada beklenen sonuç (2026-11-29)
 
@@ -118,5 +161,6 @@ Canlı döküm **boş üretim veritabanına** aktarılır. Staging'de ya da yere
 | `icerikler` | 22 | 22 (21 haber, 1 etkinlik) |
 | `html` | 18 | 18 (9 kurum, 6 proje, 3 sayfa) |
 | `redirects` | 22 | 22 |
+| `files` | 5 | 5 (`uploads/_originals` altındaki orijinaller) |
 
 Eksik görsel 75: 10 eksik dosya (rektörler), 47 yer tutucu, 18 boş. Mükerrer kümeler: 15 ← 16, 17, 18 ve 10 ← 11.

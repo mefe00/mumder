@@ -119,7 +119,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | Rektör fotoğrafı 404 (`emin-okur.webp`) | F3 (import eksik medya raporu) · F5 | ★ Fotoğraf dosyası | Bekliyor | |
+| 1 | Rektör fotoğrafı 404 (`emin-okur.webp`) | F3 (import eksik medya raporu) · F5 | ★ Fotoğraf dosyası | Sürüyor (F3 raporu hazır: 10 rektör fotoğrafı "eksik dosya" olarak listeli, `docs/IMPORT.md` §3) | 0ac61de |
 | 2 | "Kaynağa Git" butonu çalışmıyor | F2 (`source_url`, URL doğrulama) · F5 | — | Sürüyor (F2 altyapısı hazır) | c964623 |
 | 3 | Formlar gerçekten mail gönderiyor mu (EmailJS) | F6 (sunucu tarafı form + SMTP; EmailJS kalkar) | ★ SMTP bilgileri | Bekliyor | |
 
@@ -159,10 +159,10 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
 | 1 | Yönetim kurulunda eski unvanlar, eksik isimler | İçerik (F2 paneli hazır olunca) | Medya ekibi | Sürüyor (F2 altyapısı hazır) | 8454b7f |
-| 2 | Boş biyografiler, taslak fotoğraflar | F3 (eksikler raporlanır) · İçerik | Medya ekibi | Sürüyor (F2 altyapısı hazır) | 8454b7f |
-| 3 | Rektör adı "Mehmet Emin Okur" | F3 (import düzeltme listesi) | — | Sürüyor (F2 altyapısı hazır) | 8454b7f |
-| 4 | Tekrar eden iftar ve burs haberleri | F3 (işaretlenir, silinmez) · İçerik (silme kararı editörde) | Editör | Sürüyor (F2 altyapısı hazır) | c964623 |
-| 5 | "Olağın" yazım hatası | F3 (import düzeltme listesi) | — | Bekliyor | |
+| 2 | Boş biyografiler, taslak fotoğraflar | F3 (eksikler raporlanır) · İçerik | Medya ekibi | Sürüyor (F3 raporu hazır: boş biyografiler ve yer tutucu/eksik fotoğraflar aktarım raporunda listeli; düzeltme panelden) | 0ac61de |
+| 3 | Rektör adı "Mehmet Emin Okur" | F3 (import düzeltme listesi) | — | Sürüyor (F3 raporu hazır: kayıt işaretli, ad değiştirilmedi; düzeltme panelden) | 0ac61de |
+| 4 | Tekrar eden iftar ve burs haberleri | F3 (işaretlenir, silinmez) · İçerik (silme kararı editörde) | Editör | Sürüyor (F3 raporu hazır: kümeler 15 ← 16, 17, 18 ve 10 ← 11 panelde "olası mükerrer" işaretli) | 619f38d |
+| 5 | "Olağın" yazım hatası | F3 (import düzeltme listesi) | — | Sürüyor (F3 raporu hazır: haber işaretli, metin değiştirilmedi; düzeltme panelden) | 619f38d |
 | 6 | Kamu yararı yılı 2018 → 2019 (Başkan'dan Mesaj) | F5 · İçerik | — | Bekliyor | |
 | 7 | THY haberi: görsel ve metin çelişkisi | İçerik | Editör hangisinin doğru olduğuna karar verir | Bekliyor | |
 
@@ -194,7 +194,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
 | 1 | Üyelik bandı; sitede üyelik sayfası | F5 · F6 (form) | — | Bekliyor | |
-| 2 | Aynı duyuru iki kez çıkmasın | F2 (tek kayıt modeli) · F3 (mükerrer işareti) · F5 | — | Sürüyor (F2 altyapısı hazır) | c964623 |
+| 2 | Aynı duyuru iki kez çıkmasın | F2 (tek kayıt modeli) · F3 (mükerrer işareti) · F5 | — | Sürüyor (F3 raporu hazır: mükerrer adaylar işaretli, silme kararı editörde) | 619f38d |
 | 3 | Bağış eylemi tek isim, tek sayfa. Güncellendi (Efe, 2026-11-29): genel bağış `/destek-ol`, burs bağışı `/burs/burs-ver`; iki sayfa aynı taahhüt + hesap bileşenini kullanır (SPEC §4) | F5 | — | Bekliyor | |
 
 ### İç sayfalar
@@ -204,7 +204,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | 1 | Burs sayfası iskeleti (şartlar, süre, takvim, süreç, yükümlülükler, SSS) | F2 (`pages`, `faqs`) · F5 | ★ Burs süreci bilgileri | Sürüyor (F2 altyapısı hazır) | fe7391a |
 | 2 | Burs dili sadeleşsin, sayı verilmesin | F5 · İçerik | — | Bekliyor | |
 | 3 | Projeler IBAN'la açılmasın | F5 | — | Bekliyor | |
-| 4 | Proje isimleri Türkçe; hâlâ yürüyor mu | F3 · İçerik | ★ Türkçe isimler, güncel durum | Bekliyor | |
+| 4 | Proje isimleri Türkçe; hâlâ yürüyor mu | F3 · İçerik | ★ Türkçe isimler, güncel durum | Sürüyor (F3: 6 proje taslak ve görselsiz aktarıldı, her biri raporda işaretli; Türkçe ad ve durum girilince yayımlanır) | e22dc9b |
 | 5 | Bağış penceresi sayfaya taşınsın (`/destek-ol` ve `/burs/burs-ver`, ortak bileşen; SPEC §4) | F5 | — | Bekliyor | |
 | 6 | Değerli Mezunlarımız 4–5 sütunlu eşit ızgara, kartın tamamı tıklanır | F4 · F5 | — | Bekliyor | |
 
@@ -225,16 +225,16 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | Zamanlanmış işler (ek): `activitylog:clean` günlük, işlem kayıtları 365 gün saklanır (Efe onayı, 2026-11-29) | Faz 2 son inceleme (2026-11-29) | F7 yayın planına eklenecek (`schedule:run` cron'u kapsar) | `adfbf8d` |
 | Onaylanmış üyelik başvuruları saklama süresi dolunca silinmez (Efe onayı, 2026-11-29); üye kaydının saklama süresi üye sistemiyle belirlenecek | Faz 2 son inceleme (2026-11-29) | F6'da karara bağlanacak | `adfbf8d` |
 | Zengin metin: hizalama düğmeleri editörden kaldırılacak (temizleyici hizalamayı siliyor) | Faz 2 son inceleme (2026-11-29) | F4'te editör araç çubuğuyla birlikte | — |
-| Eski içerik aktarımı: blok öğeleri açılırken kelimeler birleşiyor (`<div>a</div><div>b</div>` → "ab"); aktarım HTML'i temizlemeden önce normalleştirmeli, temizleyici test ile düzeltilmeli. Ayrılmış kök slug'lar aktarımda da doğrulanmalı | Faz 2 son inceleme (2026-11-29) | F3'te yapılacak | — |
+| Eski içerik aktarımı: blok öğeleri açılırken kelimeler birleşiyor (`<div>a</div><div>b</div>` → "ab"); aktarım HTML'i temizlemeden önce normalleştirmeli, temizleyici test ile düzeltilmeli. Ayrılmış kök slug'lar aktarımda da doğrulanmalı | Faz 2 son inceleme (2026-11-29) | Tamam (temizleyici blok sonlarına boşluk bırakır; aktarım sayfa oluşturmaz, yalnız mevcut sayfaların gövdesini doldurur, kök slug çakışması olamaz) | `15c301b` |
 | Galeri kalıcı silinince bağlı haberlerin galeri bağı uyarısız boşalıyor; sayfa/kurul korumasının aynısı eklenecek. Toplu kurul uyarısında tekil/çoğul düzeltmesi | Faz 2 son inceleme (2026-11-29) | F4'te | — |
 | İçerik başına OG görseli ve kapak WebP kabul ediyor; OG görseli WebP orijinaline düşebilir (sosyal ağlar için JPEG/PNG gerekir) | Faz 2 son inceleme (2026-11-29) | F5 SEO işinde | — |
 | `mumder:create-admin` rol atamasını işlem kaydına yazsın | Faz 2 son inceleme (2026-11-29) | F7 güvenlik sertleştirmesinde | — |
 | "Neler Sunuyoruz" kart bağlantısı `/` ile başlayan site içi yolu da kabul eder (`//`, `/\` ve tehlikeli şemalar reddedilir); SPEC §2 | Efe kararı (2026-11-29) | Tamam | `79667ad` |
 | Türkçe `auth`, `passwords`, `pagination` metinleri laravel-lang 15.39.2 ile hizalandı (paket eklenmedi; SafeUrl mesajı bizim üslubumuzla kaldı) | Efe kararı (2026-11-29) | Tamam | `c377354` |
-| Doğrulama mesajlarında alan adları Türkçe olsun ("Password tekrarı eşleşmiyor" → "Parola tekrarı eşleşmiyor"): `lang/tr/validation.php` `attributes` dizisine `password`, `password_confirmation`, `email`, `name` vb. | Efe, panel notları (2026-11-29) | F3 Görev 1 | — |
+| Doğrulama mesajlarında alan adları Türkçe olsun ("Password tekrarı eşleşmiyor" → "Parola tekrarı eşleşmiyor"): `lang/tr/validation.php` `attributes` dizisine `password`, `password_confirmation`, `email`, `name` vb. | Efe, panel notları (2026-11-29) | Tamam | `e56b94b` |
 | F7: Panel menüsü rol bazlı sadeleşsin. Editör ve diğer roller yalnız işine yarayan bölümleri görür; gruplar mantıklı sırada | Efe, panel notları (2026-11-29) | F7'de yapılacak | — |
-| Projelere yayın durumu (taslak/yayında); ilerleme durumu `progress` kolonuna taşınır. Eski siteden gelen projeler taslak olarak aktarılır, görselleri alınmaz | Efe kararı (2026-11-29), Faz 3 planı karar 2 | F3 Görev 9 | — |
-| F8: Yayına geçişte canlı döküm **boş üretim veritabanına** aktarılır (`migrate --seed` → `mumder:create-admin` → `mumder:import --dry-run` → rapor kontrolü → `mumder:import`). Staging'deki deneme aktarımları üretime taşınmaz | Efe kararı (2026-11-29), Faz 3 planı karar 5 | F8 yayın planına eklenecek | — |
+| Projelere yayın durumu (taslak/yayında); ilerleme durumu `progress` kolonuna taşınır. Eski siteden gelen projeler taslak olarak aktarılır, görselleri alınmaz | Efe kararı (2026-11-29), Faz 3 planı karar 2 | Tamam | `dc6f48e` |
+| F8: Yayına geçişte canlı döküm **boş üretim veritabanına** aktarılır (`migrate --seed` → `storage:link` → `mumder:create-admin` → `mumder:import --dry-run` → rapor kontrolü → `mumder:import`). Staging'deki deneme aktarımları üretime taşınmaz. TurHost adımları (SSH'li ve SSH'siz yol, salt okunur ayrı DB kullanıcısı, `CREATE DATABASE`/`USE` içermeyen döküm) `docs/IMPORT.md` §5'te | Efe kararı (2026-11-29), Faz 3 planı karar 5 | F8 yayın planına eklenecek | — |
 | F8 (teslim): Dernek için Türkçe, ekran görüntülü, kısa panel kullanım kılavuzu: haber/etkinlik ekleme, sayfa düzenleme, görsel yükleme, başvuru işleme, MFA kurulumu | Efe, panel notları (2026-11-29) | F8'de teslimle birlikte | — |
 
 ## Açık noktalar
