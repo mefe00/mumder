@@ -1,12 +1,14 @@
 <?php
 
 use App\Enums\BoardType;
+use App\Enums\PageTemplate;
 use App\Filament\Resources\Boards\Pages\CreateBoard;
 use App\Filament\Resources\Boards\Pages\EditBoard;
 use App\Filament\Resources\Boards\Pages\ListBoards;
 use App\Filament\Resources\Boards\RelationManagers\MembersRelationManager;
 use App\Models\Board;
 use App\Models\BoardMember;
+use App\Models\Page;
 use App\Models\Person;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\Testing\TestAction;
@@ -221,4 +223,61 @@ it('keeps showing the name of a trashed person when editing a membership', funct
     ])
         ->mountAction(TestAction::make('edit')->table($member))
         ->assertSchemaComponentExists('person_id', 'mountedActionSchema0', fn ($field) => $field->getOptionLabel() === 'Silinmiş Kişi');
+});
+
+it('refuses to force-delete a board that has members', function () {
+    $board = Board::factory()->create();
+    BoardMember::factory()->create(['board_id' => $board->id]);
+    $board->delete();
+
+    $editor = userWithRole('editor');
+
+    Livewire::actingAs($editor)->test(ListBoards::class)
+        ->filterTable('trashed', 0)
+        ->callAction(TestAction::make('forceDelete')->table($board))
+        ->assertNotified('Kalıcı silme yapılamadı');
+
+    Livewire::actingAs($editor)->test(EditBoard::class, ['record' => $board->getKey()])
+        ->callAction('forceDelete')
+        ->assertNotified('Kalıcı silme yapılamadı');
+
+    expect(Board::withTrashed()->whereKey($board->id)->exists())->toBeTrue()
+        ->and(BoardMember::query()->where('board_id', $board->id)->count())->toBe(1);
+});
+
+it('refuses to force-delete a board that a page is bound to', function () {
+    $board = Board::factory()->create();
+    Page::factory()->create(['template' => PageTemplate::Board, 'template_options' => ['board_id' => $board->id]]);
+    $board->delete();
+
+    Livewire::actingAs(userWithRole('editor'))->test(EditBoard::class, ['record' => $board->getKey()])
+        ->callAction('forceDelete')
+        ->assertNotified('Kalıcı silme yapılamadı');
+
+    expect(Board::withTrashed()->whereKey($board->id)->exists())->toBeTrue();
+});
+
+it('blocks bulk force delete when any selected board is in use, and deletes unused ones', function () {
+    $used = Board::factory()->create();
+    BoardMember::factory()->create(['board_id' => $used->id]);
+    $free = Board::factory()->create();
+    $used->delete();
+    $free->delete();
+
+    $editor = userWithRole('editor');
+
+    Livewire::actingAs($editor)->test(ListBoards::class)
+        ->filterTable('trashed', 0)
+        ->selectTableRecords([$used->id, $free->id])
+        ->callAction(TestAction::make('forceDelete')->table()->bulk())
+        ->assertNotified('Kalıcı silme yapılamadı');
+
+    expect(Board::withTrashed()->count())->toBe(2);
+
+    Livewire::actingAs($editor)->test(ListBoards::class)
+        ->filterTable('trashed', 0)
+        ->selectTableRecords([$free->id])
+        ->callAction(TestAction::make('forceDelete')->table()->bulk());
+
+    expect(Board::withTrashed()->whereKey($free->id)->exists())->toBeFalse();
 });

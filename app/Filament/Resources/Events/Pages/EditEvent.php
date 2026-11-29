@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Events\Pages;
 use App\Filament\Actions\PreviewAction;
 use App\Filament\Resources\Events\EventResource;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
 use Filament\Resources\Pages\EditRecord;
 
@@ -18,6 +19,7 @@ class EditEvent extends EditRecord
             PreviewAction::make(),
             DeleteAction::make(),
             RestoreAction::make(),
+            ForceDeleteAction::make(),
         ];
     }
 }

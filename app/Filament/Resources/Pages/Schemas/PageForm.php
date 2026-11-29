@@ -20,9 +20,20 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class PageForm
 {
+    /**
+     * Slugs a page without a parent must not take: they are routes or files of the application itself.
+     *
+     * @var list<string>
+     */
+    public const RESERVED_ROOT_SLUGS = [
+        'panel', 'panel-dosya', 'onizleme', 'storage', 'medya', 'faaliyetler', 'mezunlar',
+        'livewire', 'filament', 'up', 'api', 'sitemap.xml', 'robots.txt',
+    ];
+
     public static function configure(Schema $schema): Schema
     {
         // Structural fields: scholarship-only users see them but cannot change them
@@ -39,13 +50,25 @@ class PageForm
                         TextInput::make('title')
                             ->label('Başlık')
                             ->required()
-                            ->maxLength(255),
+                            ->maxLength(255)
+                            ->rule(fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                                // An empty slug is generated from the title, so the title must not produce a reserved one.
+                                if (blank($get('slug')) && blank($get('parent_id')) && is_string($value)
+                                    && in_array(Str::slug($value, '-', 'tr'), self::RESERVED_ROOT_SLUGS, true)) {
+                                    $fail('Bu başlıktan üretilecek bağlantı adı site tarafından ayrılmış; bir bağlantı adı yazın ya da başlığı değiştirin.');
+                                }
+                            }),
                         TextInput::make('slug')
                             ->label('Bağlantı adı (slug)')
                             ->helperText('Boş bırakılırsa başlıktan otomatik üretilir. Sayfa yolu üst sayfaların bağlantı adlarıyla birleşir.')
                             ->maxLength(255)
                             ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
                             ->unique(Page::class, 'slug', ignoreRecord: true)
+                            ->rule(fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                                if (blank($get('parent_id')) && is_string($value) && in_array($value, self::RESERVED_ROOT_SLUGS, true)) {
+                                    $fail('Bu bağlantı adı site tarafından ayrılmış; üst sayfası olmayan bir sayfada kullanılamaz.');
+                                }
+                            })
                             ->disabled($locked)
                             ->dehydrated($written),
                         Select::make('parent_id')

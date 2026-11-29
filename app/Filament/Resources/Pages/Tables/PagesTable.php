@@ -5,14 +5,13 @@ namespace App\Filament\Resources\Pages\Tables;
 use App\Enums\PageTemplate;
 use App\Filament\Actions\PreviewAction;
 use App\Filament\Resources\Concerns\PublishTableTools;
+use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Tables\StatusColumn;
 use App\Models\Page;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ForceDeleteAction;
-use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
@@ -63,14 +62,14 @@ class PagesTable
                 PreviewAction::make(),
                 DeleteAction::make(),
                 RestoreAction::make(),
-                ForceDeleteAction::make(),
+                PageResource::forceDeleteAction(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     ...PublishTableTools::bulkActions('pages'),
                     DeleteBulkAction::make(),
                     RestoreBulkAction::make(),
-                    ForceDeleteBulkAction::make(),
+                    PageResource::forceDeleteBulkAction(),
                 ]),
             ]);
     }

@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Boards\Pages;
 
 use App\Filament\Resources\Boards\BoardResource;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
 use Filament\Resources\Pages\EditRecord;
 
@@ -17,7 +16,7 @@ class EditBoard extends EditRecord
         return [
             DeleteAction::make(),
             RestoreAction::make(),
-            ForceDeleteAction::make(),
+            BoardResource::forceDeleteAction(),
         ];
     }
 }
