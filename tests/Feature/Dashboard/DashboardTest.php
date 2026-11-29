@@ -204,7 +204,7 @@ it('lists drafts and scheduled records of all four types, newest update first', 
     $component = Livewire::test(DraftsWidget::class)
         ->assertSee(['Taslak Haber', 'Zamanli Etkinlik', 'Taslak Sayfa', 'Zamanli Hikaye'])
         ->assertDontSee('Yayinda Haber')
-        ->assertSee(['Haber / Duyuru', 'Etkinlik', 'Sayfa', 'Mezun Hikâyesi', 'Taslak', 'Zamanlandı']);
+        ->assertSee(['Haber / Duyuru', 'Etkinlik', 'Sayfa', 'Mezun Hikâyesi', 'Taslak', 'Zamanlanmış']);
 
     $component->assertSeeInOrder(['Zamanli Hikaye', 'Taslak Sayfa', 'Zamanli Etkinlik', 'Taslak Haber']);
 

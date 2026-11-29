@@ -30,7 +30,7 @@ class DraftsWidget extends TableWidget
 
     private const STATE_LABELS = [
         'draft' => 'Taslak',
-        'scheduled' => 'Zamanlandı',
+        'scheduled' => 'Zamanlanmış',
     ];
 
     private const STATE_COLORS = [
