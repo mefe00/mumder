@@ -229,6 +229,8 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | Galeri kalıcı silinince bağlı haberlerin galeri bağı uyarısız boşalıyor; sayfa/kurul korumasının aynısı eklenecek. Toplu kurul uyarısında tekil/çoğul düzeltmesi | Faz 2 son inceleme (2026-11-29) | F4'te | — |
 | İçerik başına OG görseli ve kapak WebP kabul ediyor; OG görseli WebP orijinaline düşebilir (sosyal ağlar için JPEG/PNG gerekir) | Faz 2 son inceleme (2026-11-29) | F5 SEO işinde | — |
 | `mumder:create-admin` rol atamasını işlem kaydına yazsın | Faz 2 son inceleme (2026-11-29) | F7 güvenlik sertleştirmesinde | — |
+| "Neler Sunuyoruz" kart bağlantısı `/` ile başlayan site içi yolu da kabul eder (`//`, `/\` ve tehlikeli şemalar reddedilir); SPEC §2 | Efe kararı (2026-11-29) | Tamam | `79667ad` |
+| Türkçe `auth`, `passwords`, `pagination` metinleri laravel-lang 15.39.2 ile hizalandı (paket eklenmedi; SafeUrl mesajı bizim üslubumuzla kaldı) | Efe kararı (2026-11-29) | Tamam | `c377354` |
 
 ## Açık noktalar
 
