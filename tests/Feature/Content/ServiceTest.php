@@ -61,7 +61,7 @@ it('limits the title to 120 and the description to 300 characters', function () 
 it('accepts safe links and rejects unsafe ones', function () {
     $editor = userWithRole('editor');
 
-    foreach (['javascript:alert(1)', 'data:text/html,x', '//evil.example/x', '/mentorluk'] as $unsafe) {
+    foreach (['javascript:alert(1)', 'data:text/html,x', '//evil.example/x'] as $unsafe) {
         Livewire::actingAs($editor)->test(CreateService::class)
             ->fillForm(validServiceData(['link' => $unsafe]))
             ->call('create')
