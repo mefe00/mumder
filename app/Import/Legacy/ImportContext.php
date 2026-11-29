@@ -43,6 +43,16 @@ final class ImportContext
     }
 
     /**
+     * The resolved --source folder (read-only), for steps that must list source directories; "" when it does not exist.
+     */
+    public function sourceRoot(): string
+    {
+        $root = realpath($this->sourceRoot);
+
+        return $root === false ? '' : $root;
+    }
+
+    /**
      * Real path of a regular file below --source, or null: outside the root, absolute, containing "..",
      * reached through a symbolic link, not a regular file or missing.
      */
