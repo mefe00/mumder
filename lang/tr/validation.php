@@ -182,6 +182,18 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'name' => 'ad soyad',
+        'email' => 'e-posta adresi',
+        'password' => 'parola',
+        'password_confirmation' => 'parola tekrarı',
+        'current_password' => 'mevcut parola',
+        'phone' => 'telefon',
+        'message' => 'mesaj',
+        'subject' => 'konu',
+        'title' => 'başlık',
+        'slug' => 'bağlantı adı',
+        'url' => 'bağlantı',
+    ],
 
 ];
