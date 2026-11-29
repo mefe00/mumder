@@ -231,6 +231,9 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | `mumder:create-admin` rol atamasını işlem kaydına yazsın | Faz 2 son inceleme (2026-11-29) | F7 güvenlik sertleştirmesinde | — |
 | "Neler Sunuyoruz" kart bağlantısı `/` ile başlayan site içi yolu da kabul eder (`//`, `/\` ve tehlikeli şemalar reddedilir); SPEC §2 | Efe kararı (2026-11-29) | Tamam | `79667ad` |
 | Türkçe `auth`, `passwords`, `pagination` metinleri laravel-lang 15.39.2 ile hizalandı (paket eklenmedi; SafeUrl mesajı bizim üslubumuzla kaldı) | Efe kararı (2026-11-29) | Tamam | `c377354` |
+| Doğrulama mesajlarında alan adları Türkçe olsun ("Password tekrarı eşleşmiyor" → "Parola tekrarı eşleşmiyor"): `lang/tr/validation.php` `attributes` dizisine `password`, `password_confirmation`, `email`, `name` vb. | Efe, panel notları (2026-11-29) | F3 Görev 1 | — |
+| F7: Panel menüsü rol bazlı sadeleşsin. Editör ve diğer roller yalnız işine yarayan bölümleri görür; gruplar mantıklı sırada | Efe, panel notları (2026-11-29) | F7'de yapılacak | — |
+| F8 (teslim): Dernek için Türkçe, ekran görüntülü, kısa panel kullanım kılavuzu: haber/etkinlik ekleme, sayfa düzenleme, görsel yükleme, başvuru işleme, MFA kurulumu | Efe, panel notları (2026-11-29) | F8'de teslimle birlikte | — |
 
 ## Açık noktalar
 
