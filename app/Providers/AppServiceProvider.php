@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Policies\ActivityPolicy;
+use App\Policies\ExportPolicy;
 use App\Policies\RolePolicy;
+use Filament\Actions\Exports\Models\Export;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Event;
@@ -39,11 +41,15 @@ class AppServiceProvider extends ServiceProvider
      */
     private function registerAuthorization(): void
     {
-        Gate::before(fn (User $user): ?bool => $user->isSuperAdmin() ? true : null);
+        // Export downloads are the exception: ExportPolicy decides them for the super admin too.
+        Gate::before(fn (User $user, string $ability, array $arguments = []): ?bool => ($arguments[0] ?? null) instanceof Export
+            ? null
+            : ($user->isSuperAdmin() ? true : null));
 
         // Models from vendor packages are not discovered in App\Policies.
         Gate::policy(Role::class, RolePolicy::class);
         Gate::policy(Activity::class, ActivityPolicy::class);
+        Gate::policy(Export::class, ExportPolicy::class);
     }
 
     private function recordLastLogin(): void

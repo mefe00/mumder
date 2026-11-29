@@ -71,7 +71,7 @@ it('writes no plain value to the activity log on update', function () {
 
     $logged = json_encode(Activity::query()->where('subject_type', ScholarshipApplication::class)->get()->pluck('properties'), JSON_UNESCAPED_UNICODE);
 
-    expect($logged)->toContain('islemde')->toContain('Belgeler tamam')
+    expect($logged)->toContain('islemde')->toContain('[değiştirildi]')->not->toContain('Belgeler tamam')
         ->not->toContain('18500')->not->toContain('99999')->not->toContain('Yeni detay')
         ->not->toContain('emekli')->not->toContain('11122233344')->not->toContain('Yeni metin')
         ->not->toContain('family_monthly_income');

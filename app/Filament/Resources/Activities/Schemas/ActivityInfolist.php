@@ -29,6 +29,21 @@ class ActivityInfolist
                             ->label('Kayıt')
                             ->state(fn (Activity $record): string => ActivitiesTable::subjectLabel($record)),
                     ]),
+                Section::make('Ayrıntılar')
+                    ->visible(fn (Activity $record): bool => self::details($record) !== [])
+                    ->schema([
+                        RepeatableEntry::make('details')
+                            ->hiddenLabel()
+                            ->state(fn (Activity $record): array => self::details($record))
+                            ->table([
+                                TableColumn::make('Bilgi'),
+                                TableColumn::make('Değer'),
+                            ])
+                            ->schema([
+                                TextEntry::make('label'),
+                                TextEntry::make('value'),
+                            ]),
+                    ]),
                 Section::make('Değişen alanlar')
                     ->schema([
                         RepeatableEntry::make('changes')
@@ -67,6 +82,45 @@ class ActivityInfolist
                 'field' => (string) $field,
                 'old' => self::stringify($old[$field] ?? null),
                 'new' => self::stringify($new[$field] ?? null),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Property keys of the events that are not attribute changes (viewed fields, export row count,
+     * permission and role changes), with Turkish labels. Only names and counts are ever stored there.
+     *
+     * @var array<string, string>
+     */
+    public const DETAIL_LABELS = [
+        'fields' => 'Alanlar',
+        'rows' => 'Satır sayısı',
+        'resource' => 'Kaynak',
+        'media_id' => 'Dosya no',
+        'collection_name' => 'Dosya grubu',
+        'added' => 'Eklenen izinler',
+        'removed' => 'Çıkarılan izinler',
+        'old_roles' => 'Önceki roller',
+        'new_roles' => 'Yeni roller',
+    ];
+
+    /**
+     * @return array<int, array{label: string, value: string}>
+     */
+    public static function details(Activity $activity): array
+    {
+        $rows = [];
+
+        foreach ($activity->properties as $key => $value) {
+            if (in_array($key, ['attributes', 'old'], true)) {
+                continue;
+            }
+
+            $rows[] = [
+                'label' => self::DETAIL_LABELS[$key] ?? (string) $key,
+                'value' => is_array($value) ? ($value === [] ? '—' : implode(', ', array_map(self::stringify(...), $value))) : (string) self::stringify($value),
             ];
         }
 

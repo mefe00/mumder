@@ -108,7 +108,7 @@ it('logs status, assignee, note, approval date and member number but never the a
 
     $logged = json_encode(Activity::query()->where('subject_type', MembershipApplication::class)->get()->pluck('properties'), JSON_UNESCAPED_UNICODE);
 
-    expect($logged)->toContain('islemde')->toContain('Arandı')->toContain('M-0042')->toContain('approved_at')
+    expect($logged)->toContain('islemde')->toContain('[değiştirildi]')->not->toContain('Arandı')->toContain('M-0042')->toContain('approved_at')
         ->not->toContain('0532')->not->toContain('0555')->not->toContain('10987654321')->not->toContain('Sır Sokak')
         ->not->toContain($application->ip_hash);
 });
