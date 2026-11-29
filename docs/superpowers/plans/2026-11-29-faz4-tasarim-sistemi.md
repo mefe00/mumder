@@ -231,7 +231,7 @@ Expected: PASS.
 - Consumes: Görev 2'nin rotaları, view değişkenleri, `SiteMenu`/`MenuNode` ve `PreviewContent` yöntemleri.
 - Produces: `<x-logo tone="dark|light" />`, `resources/css/fonts.css`, `resources/js/site.js`, cerçeve sayfası. Görev 4 bunları değiştirmeden kullanır. Görev 6 sonrası bütün site kullanır.
 
-Önizleme sayfaları **maket kalitesinde** olur. Kayan alanda ileri/geri/durdur, mega menüde aç/kapa ve mobil menü çalışır. Bunların Alpine kodu Global Constraints → Alpine kuralına uyar; yöne özgü kayıtlar `resources/js/components/preview-yon-a.js` ve `preview-yon-b.js` içinde durur, Görev 12'de silinir. Asıl erişilebilir bileşenler Görev 7 ve 9'da yazılır. Önizlemenin amacı görünüşü karşılaştırmaktır.
+Önizleme sayfaları **maket kalitesinde** olur. Kayan alanda ileri/geri/durdur, mega menüde aç/kapa ve mobil menü çalışır. Bunların Alpine kodu Global Constraints → Alpine kuralına uyar; yöne özgü kayıtlar `resources/js/components/preview-yon-a.js` ve `preview-yon-b.js` içinde durur, Görev 6'da silindi. Asıl erişilebilir bileşenler Görev 7 ve 9'da yazılır. Önizlemenin amacı görünüşü karşılaştırmaktır.
 
 - [ ] **Step 1: Failing testi yaz.** `DirectionMarkupTest`, `yon-a` için:
   - `has exactly one h1`: iki sayfada `Dom::count($html, '//h1') === 1`. `tests/Support/Dom.php` bu görevde oluşturulur: `count(string $html, string $xpath): int` ve `query(string $html, string $xpath): DOMNodeList`; `DOMDocument` + `libxml_use_internal_errors`.

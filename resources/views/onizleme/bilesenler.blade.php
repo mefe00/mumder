@@ -1,8 +1,8 @@
 {{--
     Component showcase (/_onizleme/bilesenler, local only): the tokens and the components of the design system.
-    The block "Örnek ana sayfa" goes between the introduction and the catalogue; the catalogue sections
-    below are token documentation. Hex values shown here are checked against resources/css/app.css by
-    tests/Feature/Design/ShowcaseTest.php.
+    "Örnek ana sayfa" composes real content (slider and latest news); the catalogue below documents the tokens and
+    every component. Hex values shown here are checked against resources/css/app.css by tests/Feature/Design/ShowcaseTest.php.
+    Picture URLs come from the model methods only (coverUrl(), coverSrcset(), photoUrl()).
 --}}
 @php
     $colorGroups = [
@@ -46,18 +46,67 @@
         'Oynatma' => ['pause', 'play'],
         'Sosyal medya' => ['instagram', 'facebook', 'linkedin', 'x', 'youtube', 'nsosyal'],
     ];
+
+    // Excerpt as written, otherwise the start of the text.
+    $excerptOf = fn ($post) => filled($post->excerpt)
+        ? $post->excerpt
+        : \Illuminate\Support\Str::limit(trim(html_entity_decode(strip_tags((string) $post->body))), 200);
+
+    $slideOf = fn ($post, bool $cover = true) => [
+        'href' => '/medya/haberler/'.$post->slug,
+        'title' => $post->title,
+        'date' => $post->published_at,
+        'excerpt' => $excerptOf($post),
+        'imageSrc' => $cover ? $post->coverUrl('1440') : null,
+        'imageSrcset' => $cover ? $post->coverSrcset() : null,
+        'imageAlt' => $cover ? (string) $post->cover_alt : null,
+    ];
+
+    $sliderPosts = $content->sliderPosts();
+    $slides = $sliderPosts->map(fn ($post) => $slideOf($post))->all();
+    $sample = $content->latestPosts(4);
+
+    // Catalogue examples: real news with real photographs. The cover of some posts is a logo or a poster, which crops
+    // badly, so the picture examples take the posts below (by id) and fall back to any post with a cover. The
+    // typographic examples are real posts too; their picture is left out on purpose.
+    $pool = $content->latestPosts(40);
+    $photoIds = [1, 2, 5, 6, 7, 9, 10, 12];
+    $withCover = $pool->filter(fn ($post) => filled($post->coverUrl('960')))->values();
+    $photos = $withCover->filter(fn ($post) => in_array($post->id, $photoIds, true))->values();
+    $photos = $photos->count() >= 8 ? $photos : $withCover;
+    $longPost = $photos->sortByDesc(fn ($post) => mb_strlen($post->title))->first();
+    $photos = $photos->reject(fn ($post) => $post->is($longPost))->values();
+    $texts = $pool->reject(fn ($post) => $photos->contains($post) || $post->is($longPost))->values();
+    $texts = ($texts->isEmpty() ? $pool : $texts)->sortByDesc(fn ($post) => mb_strlen($excerptOf($post)))->values();
+    // The n-th item of a list, starting again from the first when the list is shorter.
+    $nth = fn ($list, int $n) => $list->isEmpty() ? null : $list->values()[$n % $list->count()];
+    $photoA = $nth($photos, 0);
+    $photoD = $nth($photos, 1);
+    $photoF = $nth($photos, 2);
+    $newsThree = collect([$nth($photos, 3), $nth($photos, 4), $nth($photos, 5)])->filter()->unique('id')->values();
+    $newsOne = collect([$nth($photos, 6)])->filter();
+    $textB = $nth($texts, 0);
+    $textE = $nth($texts, 1);
+    $textG = $nth($texts, 2);
+    $showCards = $photoA && $longPost && $textB;
+
+    // Board members for the person grid: the chair has a wide card of their own on the board page, so the grid shows
+    // the other members: the first eight with a photo and the first two without one.
+    $members = $content->boardMembers()->reject(fn ($member) => $member->is_chair);
+    $hasPhoto = fn ($member) => filled($member->person->photoUrl('480'));
+    $people = $members->filter($hasPhoto)->take(8)->concat($members->reject($hasPhoto)->take(2))->values();
 @endphp
 
-<x-layouts::site title="Bileşen vitrini" description="MÜMDER tasarım sistemi: renkler, yazı ölçeği, boşluklar ve ikonlar." :noindex="true">
+<x-layouts::site title="Bileşen vitrini" description="MÜMDER tasarım sistemi: renkler, yazı ölçeği, boşluklar, ikonlar ve bileşenler." :noindex="true">
     <x-section>
         <x-container>
             <p class="text-sm font-semibold text-navy-soft">Tasarım sistemi</p>
             <h1 class="mt-2 max-w-3xl text-3xl tracking-tight text-navy">MÜMDER bileşen vitrini</h1>
-            <p class="mt-4 max-w-2xl text-lg text-ink-muted">Marmara Üniversitesi Mezunları Derneği'nin internet sitesinde kullanılan renkler, yazı ölçeği, boşluklar ve ikonlar. Site bu değerlerin dışına çıkmaz.</p>
+            <p class="mt-4 max-w-2xl text-lg text-ink-muted">Marmara Üniversitesi Mezunları Derneği'nin internet sitesinde kullanılan renkler, yazı ölçeği, boşluklar, ikonlar ve bileşenler. Site bu değerlerin dışına çıkmaz.</p>
 
             <nav aria-label="Bu sayfadaki bölümler" class="mt-8">
                 <ul class="flex flex-wrap gap-x-6 gap-y-2">
-                    @foreach (['renkler' => 'Renkler', 'yazi-olcegi' => 'Yazı ölçeği', 'bosluk' => 'Boşluk ölçeği', 'yuzey' => 'Köşe ve gölge', 'ikonlar' => 'İkonlar'] as $anchor => $label)
+                    @foreach (['ornek-ana-sayfa' => 'Örnek ana sayfa', 'renkler' => 'Renkler', 'yazi-olcegi' => 'Yazı ölçeği', 'bosluk' => 'Boşluk ölçeği', 'yuzey' => 'Köşe ve gölge', 'ikonlar' => 'İkonlar', 'kartlar' => 'Kartlar', 'haber-listesi' => 'Haber listesi', 'kayan-alan' => 'Kayan alan', 'kisi-karti' => 'Kişi kartı', 'gorsel' => 'Görsel'] as $anchor => $label)
                         <li>
                             <a href="#{{ $anchor }}" class="inline-flex min-h-11 items-center font-medium text-navy underline underline-offset-4 transition-colors hover:text-navy-dark">{{ $label }}</a>
                         </li>
@@ -67,9 +116,37 @@
         </x-container>
     </x-section>
 
-    {{-- Örnek ana sayfa: the composed home page goes here once its components exist. --}}
+    <x-section class="border-t border-line" labelledby="ornek-ana-sayfa-baslik" id="ornek-ana-sayfa">
+        <x-container>
+            <p class="text-sm font-semibold text-navy-soft">Bileşim</p>
+            <h2 id="ornek-ana-sayfa-baslik" class="mt-2 max-w-3xl text-3xl tracking-tight text-navy">Örnek ana sayfa</h2>
+            <p class="mt-3 max-w-2xl text-lg text-ink-muted">Ana sayfanın haber bölümleri, sitenin gerçek haberleriyle: öne çıkan haberlerin kayan alanı ve dergi düzeninde Son Haberler.</p>
 
-    <x-section tone="muted" id="renkler" labelledby="renkler-baslik">
+            @if ($slides !== [])
+                <x-slider :slides="$slides" label="Öne çıkan haberler" :level="3" class="mt-8" />
+            @endif
+        </x-container>
+    </x-section>
+
+    <x-section tone="muted" labelledby="son-haberler-baslik">
+        <x-container>
+            <div class="flex items-end justify-between gap-4">
+                <div>
+                    <div class="mb-3 h-px w-6 bg-navy-soft"></div>
+                    <p class="text-sm font-medium text-navy-soft">Haberler</p>
+                    <h3 id="son-haberler-baslik" class="mt-1 text-3xl tracking-tight text-navy">Son Haberler</h3>
+                </div>
+                <a href="/medya/haberler" class="inline-flex min-h-11 items-center gap-2 whitespace-nowrap font-medium text-navy underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 hover:decoration-current">
+                    Tüm haberler
+                    <x-icon name="arrow-right" class="size-4" />
+                </a>
+            </div>
+
+            <x-news-layout :posts="$sample" :level="4" class="mt-8" />
+        </x-container>
+    </x-section>
+
+    <x-section id="renkler" labelledby="renkler-baslik">
         <x-container>
             <h2 id="renkler-baslik" class="text-3xl tracking-tight text-navy">Renkler</h2>
             <p class="mt-3 max-w-2xl text-lg text-ink-muted">Tek kurum rengi lacivert ve ondan türetilmiş üç ton. Gerisi nötrdür.</p>
@@ -97,7 +174,7 @@
         </x-container>
     </x-section>
 
-    <x-section id="yazi-olcegi" labelledby="yazi-olcegi-baslik">
+    <x-section tone="muted" id="yazi-olcegi" labelledby="yazi-olcegi-baslik">
         <x-container>
             <h2 id="yazi-olcegi-baslik" class="text-3xl tracking-tight text-navy">Yazı ölçeği</h2>
             <p class="mt-3 max-w-2xl text-lg text-ink-muted">Başlıklar Source Serif 4, metin Inter. En büyük üç kademe 768 pikselin altında küçülür.</p>
@@ -135,7 +212,7 @@
         </x-container>
     </x-section>
 
-    <x-section tone="muted" id="bosluk" labelledby="bosluk-baslik">
+    <x-section id="bosluk" labelledby="bosluk-baslik">
         <x-container>
             <h2 id="bosluk-baslik" class="text-3xl tracking-tight text-navy">Boşluk ölçeği</h2>
             <p class="mt-3 max-w-2xl text-lg text-ink-muted">Bütün aralıklar 4 pikselin katıdır. Bölümler arası dikey boşluk 48 piksel, 768 pikselden itibaren 64 pikseldir. İçerik en fazla 1200 piksel genişliktedir; kenarlarda mobilde 16, geniş ekranda 24 piksel pay kalır.</p>
@@ -152,17 +229,17 @@
         </x-container>
     </x-section>
 
-    <x-section id="yuzey" labelledby="yuzey-baslik">
+    <x-section tone="muted" id="yuzey" labelledby="yuzey-baslik">
         <x-container>
             <h2 id="yuzey-baslik" class="text-3xl tracking-tight text-navy">Köşe ve gölge</h2>
             <p class="mt-3 max-w-2xl text-lg text-ink-muted">Köşeler yumuşatılmıştır ama yuvarlak değildir. Gölge yalnız açılan menü panellerinde vardır; kartlarda ve bantlarda yoktur.</p>
 
             <ul class="mt-8 grid gap-4 sm:grid-cols-3">
-                <li class="rounded-sm border border-line bg-surface-muted p-6">
+                <li class="rounded-sm border border-line bg-white p-6">
                     <p class="font-semibold text-ink">sm · 4 px</p>
                     <p class="mt-1 text-sm text-ink-muted">Etiket, rozet ve küçük öğeler.</p>
                 </li>
-                <li class="rounded-md border border-line bg-surface-muted p-6">
+                <li class="rounded-md border border-line bg-white p-6">
                     <p class="font-semibold text-ink">md · 6 px</p>
                     <p class="mt-1 text-sm text-ink-muted">Kart, görsel, düğme ve form alanları.</p>
                 </li>
@@ -174,7 +251,7 @@
         </x-container>
     </x-section>
 
-    <x-section tone="muted" id="ikonlar" labelledby="ikonlar-baslik">
+    <x-section id="ikonlar" labelledby="ikonlar-baslik">
         <x-container>
             <h2 id="ikonlar-baslik" class="text-3xl tracking-tight text-navy">İkonlar</h2>
             <p class="mt-3 max-w-2xl text-lg text-ink-muted">İkon yalnız işlevi olan yerde kullanılır: menü, ok, kapat, durdur ve oynat, sosyal medya. Süs için kullanılmaz. Bağlantının ya da düğmenin adı ikonun yanında ya da üzerinde yazılıdır.</p>
@@ -190,6 +267,220 @@
                     @endforeach
                 </ul>
             @endforeach
+        </x-container>
+    </x-section>
+    <x-section tone="muted" id="kartlar" labelledby="kartlar-baslik">
+        <x-container>
+            <h2 id="kartlar-baslik" class="text-3xl tracking-tight text-navy">Kartlar</h2>
+            <p class="mt-3 max-w-2xl text-lg text-ink-muted">Sitede tek bir kart vardır: görsel, tarih, başlık ve özet. Kartın tamamı tıklanır; üzerine gelince ya da klavyeyle gelince başlığın altı çizilir, görsel hafifçe büyür ve odak halkası kartın çevresini sarar. Görsel yoksa kart lacivert zeminde yazıya döner.</p>
+
+            @if ($showCards)
+                <h3 class="mt-10 text-xl text-navy">Varsayılan kart</h3>
+                <p class="mt-2 max-w-2xl text-ink-muted">Görselli, görselsiz ve çok uzun başlıklı üç kart yan yana: başlık ve özet üç satırda kesilir, kartlar aynı yükseklikte kalır.</p>
+                <x-grid cols="3" class="mt-6">
+                    <li>
+                        <x-card
+                            :href="'/medya/haberler/'.$photoA->slug"
+                            :title="$photoA->title"
+                            :date="$photoA->published_at"
+                            :excerpt="$excerptOf($photoA)"
+                            :image-src="$photoA->coverUrl('960')"
+                            :image-srcset="$photoA->coverSrcset()"
+                            :image-alt="(string) $photoA->cover_alt"
+                            :level="4"
+                        />
+                    </li>
+                    <li>
+                        <x-card
+                            :href="'/medya/haberler/'.$textB->slug"
+                            :title="$textB->title"
+                            :date="$textB->published_at"
+                            :excerpt="$excerptOf($textB)"
+                            :level="4"
+                        />
+                    </li>
+                    <li>
+                        <x-card
+                            :href="'/medya/haberler/'.$longPost->slug"
+                            :title="$longPost->title"
+                            :date="$longPost->published_at"
+                            :excerpt="$excerptOf($longPost)"
+                            :image-src="$longPost->coverUrl('960')"
+                            :image-srcset="$longPost->coverSrcset()"
+                            :image-alt="(string) $longPost->cover_alt"
+                            :level="4"
+                        />
+                    </li>
+                </x-grid>
+
+                <h3 class="mt-12 text-xl text-navy">Öne çıkan kart</h3>
+                <p class="mt-2 max-w-2xl text-ink-muted">Dergi düzeninin büyük kartı: büyük görsel ve 2xl başlık.</p>
+                <x-grid cols="2" class="mt-6">
+                    <li>
+                        <x-card
+                            variant="feature"
+                            :href="'/medya/haberler/'.$photoD->slug"
+                            :title="$photoD->title"
+                            :date="$photoD->published_at"
+                            :excerpt="$excerptOf($photoD)"
+                            :image-src="$photoD->coverUrl('960')"
+                            :image-srcset="$photoD->coverSrcset()"
+                            :image-alt="(string) $photoD->cover_alt"
+                            image-sizes="(min-width: 64rem) 36rem, (min-width: 40rem) 50vw, 100vw"
+                            :level="4"
+                        />
+                    </li>
+                    <li>
+                        <x-card
+                            variant="feature"
+                            :href="'/medya/haberler/'.$textE->slug"
+                            :title="$textE->title"
+                            :date="$textE->published_at"
+                            :excerpt="$excerptOf($textE)"
+                            :level="4"
+                        />
+                    </li>
+                </x-grid>
+
+                <h3 class="mt-12 text-xl text-navy">Yatay kart</h3>
+                <p class="mt-2 max-w-2xl text-ink-muted">Listelerde kullanılan küçük kart: solda 4:3 görsel, sağda tarih ve başlık. Özet yoktur.</p>
+                <x-grid cols="2" class="mt-6">
+                    <li>
+                        <x-card
+                            variant="compact"
+                            :href="'/medya/haberler/'.$photoF->slug"
+                            :title="$photoF->title"
+                            :date="$photoF->published_at"
+                            :image-src="$photoF->coverUrl('480')"
+                            :image-alt="(string) $photoF->cover_alt"
+                            :level="4"
+                        />
+                    </li>
+                    <li>
+                        <x-card
+                            variant="compact"
+                            :href="'/medya/haberler/'.$textG->slug"
+                            :title="$textG->title"
+                            :date="$textG->published_at"
+                            :level="4"
+                        />
+                    </li>
+                </x-grid>
+            @else
+                <p class="mt-8 text-ink-muted">Kartları göstermek için yayımlanmış bir haber gerekir.</p>
+            @endif
+        </x-container>
+    </x-section>
+
+    <x-section id="haber-listesi" labelledby="haber-listesi-baslik">
+        <x-container>
+            <h2 id="haber-listesi-baslik" class="text-3xl tracking-tight text-navy">Haber listesi</h2>
+            <p class="mt-3 max-w-2xl text-lg text-ink-muted">Dergi düzeni: solda büyük bir haber, sağda üç küçük haber. Tablette büyük haber üstte, küçükler iki sütunda; telefonda hepsi tek sütunda. Haber sayısı dörtten azsa düzen kendiliğinden toparlanır: tek haber en fazla 768 piksel genişliğinde kalır.</p>
+
+            @if ($newsThree->isNotEmpty() && $newsOne->isNotEmpty())
+                <h3 class="mt-10 text-xl text-navy">Üç haberle</h3>
+                <x-news-layout :posts="$newsThree" :level="4" class="mt-6" />
+
+                <h3 class="mt-12 text-xl text-navy">Tek haberle</h3>
+                <x-news-layout :posts="$newsOne" :level="4" class="mt-6" />
+            @else
+                <p class="mt-8 text-ink-muted">Bu örnekler için fotoğraflı, yayımlanmış haberler gerekir.</p>
+            @endif
+        </x-container>
+    </x-section>
+
+    <x-section tone="muted" id="kayan-alan" labelledby="kayan-alan-baslik">
+        <x-container>
+            <h2 id="kayan-alan-baslik" class="text-3xl tracking-tight text-navy">Kayan alan</h2>
+            <p class="mt-3 max-w-2xl text-lg text-ink-muted">Öne çıkan haberler yedi saniyede bir kendiliğinden değişir. Fare üzerindeyken, odak alanın içindeyken ve "Durdur" seçildiğinde durur. Odak içerideyken sol ve sağ ok tuşlarıyla gezilir. Hareketi azaltma tercihi açıksa hiçbir zaman kendiliğinden değişmez.</p>
+
+            @if ($sliderPosts->count() >= 2)
+                <h3 class="mt-10 text-xl text-navy">Kapaksız haber</h3>
+                <p class="mt-2 max-w-2xl text-ink-muted">Kapak görseli olmayan haberde metin paneli tüm genişliği alır ve başlık daha büyük yazılır.</p>
+                <x-slider
+                    :slides="[$slideOf($sliderPosts[0], false), $slideOf($sliderPosts[1], false)]"
+                    label="Kapaksız haberler"
+                    :level="4"
+                    class="mt-6"
+                />
+            @endif
+        </x-container>
+    </x-section>
+
+    <x-section id="kisi-karti" labelledby="kisi-karti-baslik">
+        <x-container>
+            <h2 id="kisi-karti-baslik" class="text-3xl tracking-tight text-navy">Kişi kartı</h2>
+            <p class="mt-3 max-w-2xl text-lg text-ink-muted">Kare fotoğraf, ad ve görev. Fotoğrafı olmayan kişide adın baş harfleri gösterilir. Telefonda iki, tablette üç, geniş ekranda dört ya da beş sütun.</p>
+
+            @if ($people->isNotEmpty())
+                <h3 class="mt-10 text-xl text-navy">Yönetim Kurulu üyeleri</h3>
+                <x-grid cols="5" mobile="2" class="mt-6">
+                    @foreach ($people as $member)
+                        <li>
+                            <x-person-card
+                                :name="$member->person->name"
+                                :role="$member->role"
+                                :photo-src="$member->person->photoUrl('480')"
+                            />
+                        </li>
+                    @endforeach
+                </x-grid>
+
+                <h3 class="mt-12 text-xl text-navy">Bağlantılı kişi kartı</h3>
+                <p class="mt-2 max-w-2xl text-ink-muted">Bağlantı verildiğinde kartın tamamı tıklanır.</p>
+                <x-grid cols="5" mobile="2" class="mt-6">
+                    @foreach ($people->take(2) as $member)
+                        <li>
+                            <x-person-card
+                                :name="$member->person->name"
+                                :role="$member->role"
+                                :photo-src="$member->person->photoUrl('480')"
+                                href="/hakkimizda/yonetim-kurulu"
+                            />
+                        </li>
+                    @endforeach
+                </x-grid>
+            @else
+                <p class="mt-8 text-ink-muted">Kişi kartlarını göstermek için Yönetim Kurulu üyeleri gerekir.</p>
+            @endif
+        </x-container>
+    </x-section>
+
+    <x-section tone="muted" id="gorsel" labelledby="gorsel-baslik">
+        <x-container>
+            <h2 id="gorsel-baslik" class="text-3xl tracking-tight text-navy">Görsel</h2>
+            <p class="mt-3 max-w-2xl text-lg text-ink-muted">Her görselin yeri önceden ayrılır, sayfa yüklenirken kayma olmaz. Ekranın altındaki görseller kaydırıldıkça yüklenir; sayfanın üstündeki ilk görsel hemen yüklenir. Görselin yanında aynı metin (kartın başlığı gibi) yazılıysa görsel açıklaması boş bırakılır.</p>
+
+            @if ($photoA)
+                <ul role="list" class="mt-8 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <li>
+                        <figure>
+                            <div class="aspect-3/2 overflow-hidden rounded-md bg-navy-tint">
+                                <x-image :src="$photoA->coverUrl('960')" :srcset="$photoA->coverSrcset()" sizes="(min-width: 64rem) 24rem, (min-width: 40rem) 50vw, 100vw" :alt="(string) $photoA->cover_alt" class="size-full object-cover" />
+                            </div>
+                            <figcaption class="mt-3 text-sm text-ink-muted">3:2, kaydırıldıkça yüklenir. Haber kapağı.</figcaption>
+                        </figure>
+                    </li>
+                    <li>
+                        <figure>
+                            <div class="aspect-4/3 overflow-hidden rounded-md bg-navy-tint">
+                                <x-image :src="$photoA->coverUrl('480')" :alt="(string) $photoA->cover_alt" class="size-full object-cover" />
+                            </div>
+                            <figcaption class="mt-3 text-sm text-ink-muted">4:3, küçük görsel için daha küçük dosya.</figcaption>
+                        </figure>
+                    </li>
+                    <li>
+                        <figure>
+                            <div class="aspect-square overflow-hidden rounded-md bg-navy-tint">
+                                <x-image :src="$photoA->coverUrl('480')" :alt="(string) $photoA->cover_alt" class="size-full object-cover object-top" />
+                            </div>
+                            <figcaption class="mt-3 text-sm text-ink-muted">1:1, kişi fotoğrafı gibi kare kesim.</figcaption>
+                        </figure>
+                    </li>
+                </ul>
+            @else
+                <p class="mt-8 text-ink-muted">Görseli göstermek için kapak görseli olan bir haber gerekir.</p>
+            @endif
         </x-container>
     </x-section>
 </x-layouts::site>
