@@ -20,6 +20,12 @@ class ActivitiesTable
         'updated' => 'Güncellendi',
         'deleted' => 'Silindi',
         'restored' => 'Geri alındı',
+        'viewed' => 'Görüntülendi',
+        'revealed' => 'Gizli alan gösterildi',
+        'exported' => 'Dışa aktarıldı',
+        'downloaded' => 'Dosya indirildi',
+        'permissions_synced' => 'İzinler değiştirildi',
+        'roles_synced' => 'Roller değiştirildi',
     ];
 
     public static function configure(Table $table): Table

@@ -184,7 +184,7 @@ it('logs only status, assignee and note changes, never the applicant data', func
 
     $logged = json_encode(Activity::query()->where('subject_type', FormSubmission::class)->get()->pluck('properties'), JSON_UNESCAPED_UNICODE);
 
-    expect($logged)->toContain('islemde')->toContain('Arandı')
+    expect($logged)->toContain('islemde')->toContain('[değiştirildi]')->not->toContain('Arandı')
         ->not->toContain('Gizli Kişi')->not->toContain('gizli@example.com')
         ->not->toContain('baska@example.com')->not->toContain('Çok özel mesaj')
         ->not->toContain('ip_hash')->not->toContain($submission->ip_hash);
@@ -450,4 +450,16 @@ it('logs exactly one view when the edit page opens, and none on a failed save', 
     $log = Activity::query()->where('description', 'viewed')->sole();
 
     expect($log->subject?->is($submission))->toBeTrue()->and($log->causer?->is($staff))->toBeTrue();
+});
+
+it('keeps the ip hash out of serialised output and out of the edit page state', function () {
+    $submission = FormSubmission::factory()->create();
+    $staff = submissionStaff(['view_any', 'view', 'update']);
+
+    $component = Livewire::actingAs($staff)->test(EditFormSubmission::class, ['record' => $submission->getKey()]);
+
+    expect($submission->fresh()->ip_hash)->not->toBeEmpty()
+        ->and($submission->fresh()->toArray())->not->toHaveKey('ip_hash')
+        ->and($component->get('data'))->not->toHaveKey('ip_hash')
+        ->and(json_encode($component->get('data')))->not->toContain($submission->fresh()->ip_hash);
 });

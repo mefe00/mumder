@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\IsApplication;
 use Database\Factories\MembershipApplicationFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -67,6 +68,20 @@ class MembershipApplication extends Model
     public static function retentionKey(): string
     {
         return 'membership';
+    }
+
+    /**
+     * Approved applications are kept: they turn into member records, whose retention the member system
+     * (F6) will define. Until then only unapproved applications expire.
+     *
+     * @return Builder<static>
+     */
+    public function prunable(): Builder
+    {
+        return static::query()
+            ->whereNotNull('retention_until')
+            ->where('retention_until', '<', today())
+            ->whereNull('approved_at');
     }
 
     /**

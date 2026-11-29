@@ -3,6 +3,7 @@
 use App\Filament\Resources\Activities\Pages\ListActivities;
 use App\Filament\Resources\Activities\Pages\ViewActivity;
 use App\Filament\Resources\Activities\Tables\ActivitiesTable;
+use App\Filament\Widgets\LatestActivityWidget;
 use App\Models\User;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
@@ -72,4 +73,54 @@ it('shows Turkish names for logged model types', function () {
 
     expect(ActivitiesTable::subjectLabel($activity))->toBe("Kullanıcı #{$activity->subject_id}");
     Livewire::test(ListActivities::class)->assertSee('Kullanıcı');
+});
+
+const EVENT_LABELS_TR = [
+    'created' => 'Oluşturuldu',
+    'updated' => 'Güncellendi',
+    'deleted' => 'Silindi',
+    'restored' => 'Geri alındı',
+    'viewed' => 'Görüntülendi',
+    'revealed' => 'Gizli alan gösterildi',
+    'exported' => 'Dışa aktarıldı',
+    'downloaded' => 'Dosya indirildi',
+    'permissions_synced' => 'İzinler değiştirildi',
+    'roles_synced' => 'Roller değiştirildi',
+];
+
+it('labels every logged event in Turkish in the list and in the dashboard widget', function (string $event, string $label) {
+    $admin = userWithRole('super_admin', mfa: true);
+    $this->actingAs($admin);
+    Activity::query()->delete();
+    activity()->causedBy($admin)->event($event)->log($event);
+
+    Livewire::test(ListActivities::class)->assertSee($label);
+    Livewire::test(LatestActivityWidget::class)->assertSee($label);
+})->with(array_map(fn (string $event, string $label): array => [$event, $label], array_keys(EVENT_LABELS_TR), EVENT_LABELS_TR));
+
+it('shows the field names and the row count of an activity in its detail view', function () {
+    $admin = userWithRole('super_admin', mfa: true);
+    $this->actingAs($admin);
+    $revealed = activity()->causedBy($admin)->withProperties(['fields' => ['phone', 'national_id']])->event('revealed')->log('revealed');
+    $exported = activity()->causedBy($admin)->withProperties(['resource' => 'form_submissions', 'rows' => 37])->event('exported')->log('exported');
+    $synced = activity()->causedBy($admin)->withProperties(['added' => ['posts.view'], 'removed' => ['posts.update']])->event('permissions_synced')->log('permissions_synced');
+    $roles = activity()->causedBy($admin)->withProperties(['old_roles' => ['editor'], 'new_roles' => ['izleyici']])->event('roles_synced')->log('roles_synced');
+
+    Livewire::test(ViewActivity::class, ['record' => $revealed->getKey()])
+        ->assertSee('Alanlar')->assertSee('phone')->assertSee('national_id');
+    Livewire::test(ViewActivity::class, ['record' => $exported->getKey()])
+        ->assertSee('Satır sayısı')->assertSee('37');
+    Livewire::test(ViewActivity::class, ['record' => $synced->getKey()])
+        ->assertSee('posts.view')->assertSee('posts.update');
+    Livewire::test(ViewActivity::class, ['record' => $roles->getKey()])
+        ->assertSee('editor')->assertSee('izleyici');
+});
+
+it('opens the detail view of an activity whose properties were cleared', function () {
+    $admin = userWithRole('super_admin', mfa: true);
+    $this->actingAs($admin);
+    $activity = activity()->causedBy($admin)->event('deleted')->log('deleted');
+    $activity->forceFill(['properties' => []])->save();
+
+    Livewire::test(ViewActivity::class, ['record' => $activity->getKey()])->assertSuccessful();
 });

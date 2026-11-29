@@ -8,6 +8,7 @@ use Database\Seeders\RolesSeeder;
 use Filament\Forms\Components\Select;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Role;
 
 it('lets only super admin list users', function () {
@@ -186,3 +187,53 @@ it('lets a super admin grant the super admin role', function () {
 });
 
 beforeEach(fn () => $this->seed(RolesSeeder::class));
+
+it('logs a role change of a user with the old and new role names', function () {
+    $admin = userWithRole('super_admin', mfa: true);
+    $target = userWithRole('editor');
+    Activity::query()->delete();
+
+    Livewire::actingAs($admin)->test(EditUser::class, ['record' => $target->getKey()])
+        ->fillForm(['roles' => [Role::findByName('izleyici')->id]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $log = Activity::query()->where('event', 'roles_synced')->sole();
+
+    expect($log->description)->toBe('roles_synced')
+        ->and($log->subject?->is($target))->toBeTrue()
+        ->and($log->causer?->is($admin))->toBeTrue()
+        ->and($log->properties['old_roles'])->toBe(['editor'])
+        ->and($log->properties['new_roles'])->toBe(['izleyici']);
+});
+
+it('writes no roles log entry when a user is saved without a role change', function () {
+    $admin = userWithRole('super_admin', mfa: true);
+    $target = userWithRole('editor');
+    Activity::query()->delete();
+
+    Livewire::actingAs($admin)->test(EditUser::class, ['record' => $target->getKey()])
+        ->fillForm(['name' => 'Sadece Ad'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(Activity::query()->where('event', 'roles_synced')->exists())->toBeFalse();
+});
+
+it('logs the roles given to a new user', function () {
+    $admin = userWithRole('super_admin', mfa: true);
+
+    Livewire::actingAs($admin)->test(CreateUser::class)
+        ->fillForm([
+            'name' => 'Yeni Kisi', 'email' => 'yeni-kisi@example.com',
+            'roles' => [Role::findByName('editor')->id], 'is_active' => true, 'password' => 'cok-guvenli-parola-1',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $log = Activity::query()->where('event', 'roles_synced')->sole();
+
+    expect($log->subject?->is(User::where('email', 'yeni-kisi@example.com')->firstOrFail()))->toBeTrue()
+        ->and($log->properties['old_roles'])->toBe([])
+        ->and($log->properties['new_roles'])->toBe(['editor']);
+});

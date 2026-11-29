@@ -18,8 +18,10 @@ use Spatie\Activitylog\Traits\LogsActivity;
  *
  * - ip_hash is an HMAC of the request IP, never the address itself.
  * - retention_until is derived from RetentionSettings; expired rows are pruned (Prunable, so model events fire).
- * - The audit trail records only status, assignee and internal note: the applicant's data never
- *   leaves the application table, so it cannot outlive its retention period in the activity log.
+ * - The audit trail records only status, assignee and a marker for internal note changes (never the
+ *   note text): the applicant's data never leaves the application table, so it cannot outlive its
+ *   retention period in the activity log. When an application is deleted, the properties of every
+ *   activity row about it are cleared (the events stay).
  *
  * @mixin Model
  *
@@ -27,7 +29,13 @@ use Spatie\Activitylog\Traits\LogsActivity;
  */
 trait IsApplication
 {
-    use LogsActivity, Prunable;
+    use LogsActivity {
+        attributeValuesToBeLogged as protected spatieAttributeValuesToBeLogged;
+    }
+    use Prunable;
+
+    /** Written to the activity log instead of an internal note value. */
+    public const NOTE_CHANGED_MARKER = '[değiştirildi]';
 
     public static function bootIsApplication(): void
     {
@@ -44,6 +52,14 @@ trait IsApplication
                     $model->setAttribute('retention_until', today()->addDays($days));
                 }
             }
+        });
+
+        // Queued so that it runs after the activity log's own "deleted" listener has written its row.
+        static::whenBooted(function (): void {
+            static::deleted(function ($model): void {
+                /** @var static $model */
+                $model->activities()->toBase()->update(['properties' => '[]']);
+            });
         });
     }
 
@@ -96,6 +112,24 @@ trait IsApplication
     public function prunable(): Builder
     {
         return static::query()->whereNotNull('retention_until')->where('retention_until', '<', today());
+    }
+
+    /**
+     * The internal note is free text about the applicant, so the log only records that it changed.
+     *
+     * @return array<string, mixed>
+     */
+    public function attributeValuesToBeLogged(string $processingEvent): array
+    {
+        $changes = $this->spatieAttributeValuesToBeLogged($processingEvent);
+
+        foreach (['attributes', 'old'] as $bag) {
+            if (isset($changes[$bag]['internal_note'])) {
+                $changes[$bag]['internal_note'] = self::NOTE_CHANGED_MARKER;
+            }
+        }
+
+        return $changes;
     }
 
     /**

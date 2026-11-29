@@ -36,6 +36,9 @@ class FormSubmission extends Model
         'status', 'assigned_to', 'internal_note',
     ];
 
+    /** @var list<string> */
+    protected $hidden = ['ip_hash'];
+
     /**
      * @return array<string, mixed>
      */

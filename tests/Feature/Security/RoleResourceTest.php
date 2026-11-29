@@ -7,6 +7,7 @@ use App\Support\Permissions;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Role;
 
 it('lets only super admin open the roles screen', function () {
@@ -113,6 +114,39 @@ it('does not offer users, roles or settings permissions on the roles screen', fu
         ->assertDontSee('Kullanıcılar')
         ->assertDontSee('Site ayarları')
         ->assertDontSee('İşlem kaydı');
+});
+
+it('logs which permissions a role gained and lost, and who changed them', function () {
+    $admin = userWithRole('super_admin', mfa: true);
+    $role = Role::findByName('izleyici');
+    app(SyncRolePermissions::class)->handle($role, ['posts.view', 'posts.view_any']);
+    Activity::query()->delete();
+
+    Livewire::actingAs($admin)->test(EditRole::class, ['record' => $role->getKey()])
+        ->set('data.permissions.posts', ['posts.view'])
+        ->set('data.permissions.events', ['events.view_any'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $log = Activity::query()->where('event', 'permissions_synced')->sole();
+
+    expect($log->description)->toBe('permissions_synced')
+        ->and($log->subject?->is($role))->toBeTrue()
+        ->and($log->causer?->is($admin))->toBeTrue()
+        ->and($log->properties['added'])->toBe(['events.view_any'])
+        ->and($log->properties['removed'])->toBe(['posts.view_any']);
+});
+
+it('writes no log entry when the permissions stay the same', function () {
+    $admin = userWithRole('super_admin', mfa: true);
+    $role = Role::findByName('izleyici');
+    $current = $role->permissions->pluck('name')->all();
+    Activity::query()->delete();
+
+    $this->actingAs($admin);
+    app(SyncRolePermissions::class)->handle($role, $current);
+
+    expect(Activity::query()->where('event', 'permissions_synced')->exists())->toBeFalse();
 });
 
 beforeEach(fn () => $this->seed(RolesSeeder::class));

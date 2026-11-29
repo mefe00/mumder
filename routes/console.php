@@ -10,3 +10,5 @@ Artisan::command('inspire', function () {
 
 Schedule::command('model:prune')->daily();
 Schedule::command('mumder:prune-exports')->daily();
+// Audit trail retention: entries older than activitylog.delete_records_older_than_days (365) are removed.
+Schedule::command('activitylog:clean')->daily();
