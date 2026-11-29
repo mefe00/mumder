@@ -9,7 +9,7 @@ return [
     */
 
     'failed' => 'Bu kimlik bilgileri kayıtlarımızla eşleşmiyor.',
-    'password' => 'Girilen parola hatalı.',
-    'throttle' => 'Çok fazla giriş denemesi yapıldı. Lütfen :seconds saniye sonra tekrar deneyin.',
+    'password' => 'Parola geçersiz.',
+    'throttle' => 'Çok fazla giriş denemesi. :seconds saniye sonra lütfen tekrar deneyin.',
 
 ];

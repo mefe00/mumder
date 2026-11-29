@@ -8,7 +8,7 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'previous' => '&laquo; Önceki',
-    'next' => 'Sonraki &raquo;',
+    'previous' => '&laquo; Öncekiler',
+    'next' => 'Sonrakiler &raquo;',
 
 ];
