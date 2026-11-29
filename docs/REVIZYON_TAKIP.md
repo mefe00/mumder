@@ -26,7 +26,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | 1 | Yükleme ekranı kaldırılsın | F4 | — | Bekliyor | |
 | 2 | İkonlar kaldırılsın (yalnız işlevsel ikon) | F4 | — | Bekliyor | |
 | 3 | Hareketli giriş videosu kaldırılsın | F4 | — | Bekliyor | |
-| 4 | Referans site İlim Yayma | F4 | — | Bekliyor | |
+| 4 | Referans site İlim Yayma | F4 | — | Sürüyor (iki yön önizlemede, seçim bekleniyor) | 073fb1b |
 | 5 | Yeni logo: menü, footer, favicon | F2 (ayar alanı) · F4 | ★ Logo (SVG) ve favicon | Sürüyor (F2 altyapısı hazır) | d39aa28 |
 
 ### Üst menü
