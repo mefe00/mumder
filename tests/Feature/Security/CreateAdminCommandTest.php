@@ -33,3 +33,13 @@ it('rejects short passwords, mismatches and duplicate emails', function () {
 
     expect(User::where('email', 'a@example.com')->exists())->toBeFalse();
 });
+
+it('reports a password mismatch with the Turkish attribute name', function () {
+    $this->artisan('mumder:create-admin', ['email' => 'tr@example.com', '--name' => 'A'])
+        ->expectsQuestion('Parola', 'cok-guvenli-parola-1')
+        ->expectsQuestion('Parolayı doğrulayın', 'baska-bir-parola-12')
+        ->expectsOutputToContain('Parola tekrarı eşleşmiyor.')
+        ->assertFailed();
+
+    expect(User::where('email', 'tr@example.com')->exists())->toBeFalse();
+});
