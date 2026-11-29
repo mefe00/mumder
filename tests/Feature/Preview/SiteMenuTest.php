@@ -96,7 +96,7 @@ it('matches the current path', function () {
 });
 
 it('never marks an item without a url as current', function () {
-    $node = new MenuNode('Etiket', null, false, null, collect());
+    $node = new MenuNode('Etiket', null, false, null, null, collect());
 
     expect($node->isCurrent('/'))->toBeFalse()->and($node->containsCurrent('/'))->toBeFalse();
 });
@@ -155,4 +155,34 @@ it('keeps draft and scheduled page items with includeDrafts but still drops dele
         ->and($tree->get(1)->children->pluck('label')->all())->toBe(['Taslağın çocuğu']);
 
     expect(SiteMenu::tree(MenuLocation::Header)->pluck('label')->all())->toBe(['Yayında']);
+});
+
+it('stores an optional description', function () {
+    $item = MenuItem::factory()->create(['label' => 'Hakkımızda', 'url' => '/hakkimizda', 'description' => 'Derneğimiz hakkında.']);
+    MenuItem::factory()->create(['label' => 'Alt', 'url' => '/alt', 'parent_id' => $item->id]);
+
+    $node = SiteMenu::tree(MenuLocation::Header)->first();
+
+    expect($node->description)->toBe('Derneğimiz hakkında.')
+        ->and($node->children->first()->description)->toBeNull();
+});
+
+it('normalizes an empty description to null', function () {
+    expect((new MenuNode('A', '/a', false, null, '', collect()))->description)->toBeNull()
+        ->and((new MenuNode('A', '/a', false, null, null, collect()))->description)->toBeNull()
+        ->and((new MenuNode('A', '/a', false, null, 'Metin', collect()))->description)->toBe('Metin');
+
+    MenuItem::factory()->create(['url' => '/a', 'description' => '   ']);
+
+    expect(SiteMenu::tree(MenuLocation::Header)->first()->description)->toBeNull();
+});
+
+it('returns the footer tree with two levels', function () {
+    $root = MenuItem::factory()->footer()->create(['label' => 'Kök', 'url' => '/kok']);
+    MenuItem::factory()->footer()->create(['label' => 'Çocuk', 'url' => '/kok/cocuk', 'parent_id' => $root->id]);
+
+    $tree = SiteMenu::tree(MenuLocation::Footer);
+
+    expect($tree->first()->children->pluck('label')->all())->toBe(['Çocuk'])
+        ->and($tree->first()->children->first()->children)->toHaveCount(0);
 });

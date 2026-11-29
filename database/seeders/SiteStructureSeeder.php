@@ -15,7 +15,7 @@ use RuntimeException;
 /**
  * Creates the fixed pages (as drafts with a placeholder body) and the header and footer menus
  * (SPEC §4, revision list section 1). Safe to run repeatedly and never overwrites panel edits:
- * an existing page (trashed ones too) is left alone, and a menu that already has entries is not rebuilt.
+ * an existing page (trashed ones too) is left alone, and a menu that already has entries is not rebuilt (only a missing description of a top level entry is filled).
  *
  * Run it after BoardsSeeder: the board pages look their board up by slug (no board: the option stays empty).
  * Slugs and sort orders are set here, because seeding may run with model events disabled.
@@ -23,6 +23,8 @@ use RuntimeException;
 class SiteStructureSeeder extends Seeder
 {
     public const PLACEHOLDER = '<p>İçerik hazırlanıyor.</p>';
+
+    public const ABOUT_DESCRIPTION = 'Derneğimizin tarihçesi, değerleri, kurulları ve temsilcilikleri.';
 
     /**
      * Pages as [title, parent slug, template, options, slug]. The slug is made from the title when left out.
@@ -60,7 +62,7 @@ class SiteStructureSeeder extends Seeder
     ];
 
     /**
-     * Header menu as [label, target, children, button style]. A target starting with "/" is a link,
+     * Header menu as [label, target, children, button style, description]. A target starting with "/" is a link,
      * anything else is a page slug. Groups without a page of their own use the target of their first child.
      *
      * @var list<array<int, mixed>>
@@ -86,7 +88,7 @@ class SiteStructureSeeder extends Seeder
                 ['Ülke Temsilcilikleri', 'ulke-temsilcilikleri'],
             ]],
             ['Tüzük ve Raporlar', 'tuzuk-ve-raporlar'],
-        ]],
+        ], null, self::ABOUT_DESCRIPTION],
         ['Burs', 'burs', [
             ['Burs Programı', 'burs-programi'],
             ['Burs Başvurusu', 'burs-basvurusu'],
@@ -113,27 +115,33 @@ class SiteStructureSeeder extends Seeder
     ];
 
     /**
-     * Footer menu: a flat list.
+     * Footer menu, two levels at most: the About column (the first level of the header's About menu, same order
+     * and pages; built from HEADER in footer()), then flat entries.
      *
      * @var list<array<int, mixed>>
      */
-    private const FOOTER = [
+    private const FOOTER_FLAT = [
         ['Logo ve Basın Kiti', 'logo-ve-basin-kiti'],
         ['KVKK', 'kvkk'],
         ['Çerez Politikası', 'cerez-politikasi'],
-        ['Burs Başvurusu', 'burs-basvurusu'],
-        ['Burs Ver', 'burs-ver'],
-        ['Üye Ol', 'uye-ol'],
-        ['Etkinlikler', '/faaliyetler/etkinlikler'],
-        ['Haberler', '/medya/haberler'],
-        ['İletişim', 'iletisim'],
     ];
 
     public function run(): void
     {
         $this->seedPages();
         $this->seedMenu(MenuLocation::Header, self::HEADER);
-        $this->seedMenu(MenuLocation::Footer, self::FOOTER);
+        $this->seedMenu(MenuLocation::Footer, $this->footer());
+    }
+
+    /**
+     * @return list<array<int, mixed>>
+     */
+    private function footer(): array
+    {
+        $about = self::HEADER[0];
+        $children = array_map(fn (array $child): array => [$child[0], $child[1]], $about[2]);
+
+        return [[$about[0], $about[1], $children], ...self::FOOTER_FLAT];
     }
 
     private function seedPages(): void
@@ -184,10 +192,32 @@ class SiteStructureSeeder extends Seeder
     private function seedMenu(MenuLocation $location, array $items): void
     {
         if (MenuItem::query()->where('location', $location)->exists()) {
+            $this->fillDescriptions($location, $items);
+
             return;
         }
 
         $this->seedItems($location, $items, null);
+    }
+
+    /**
+     * An existing menu keeps everything, only a missing description of a top level entry is filled in.
+     *
+     * @param  list<array<int, mixed>>  $items
+     */
+    private function fillDescriptions(MenuLocation $location, array $items): void
+    {
+        foreach ($items as $item) {
+            if (isset($item[4])) {
+                MenuItem::query()
+                    ->where('location', $location)
+                    ->whereNull('parent_id')
+                    ->where('label', $item[0])
+                    ->whereNull('description')
+                    ->toBase() // keeps updated_at as it is
+                    ->update(['description' => $item[4]]);
+            }
+        }
     }
 
     /**
@@ -203,6 +233,7 @@ class SiteStructureSeeder extends Seeder
                 'location' => $location,
                 'parent_id' => $parentId,
                 'label' => $label,
+                'description' => $item[4] ?? null,
                 'page_id' => str_starts_with($target, '/') ? null : $this->pageId($target),
                 'url' => str_starts_with($target, '/') ? $target : null,
                 'sort_order' => $index + 1,

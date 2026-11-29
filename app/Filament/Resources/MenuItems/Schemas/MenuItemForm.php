@@ -10,6 +10,7 @@ use App\Rules\SafeUrlRule;
 use BackedEnum;
 use Closure;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -39,7 +40,7 @@ class MenuItemForm
                             ->afterStateUpdated(fn (Set $set) => $set('parent_id', null)),
                         Select::make('parent_id')
                             ->label('Üst öğe')
-                            ->helperText('Boş bırakılırsa en üst seviyede görünür. Menü en fazla üç seviye olabilir.')
+                            ->helperText('Boş bırakılırsa en üst seviyede görünür. Üst menü en fazla üç, alt menü (footer) en fazla iki seviye olabilir.')
                             ->options(fn (Get $get, ?Model $record): array => self::parentOptions(self::value($get('location')), $record))
                             ->searchable()
                             ->native(false),
@@ -47,6 +48,11 @@ class MenuItemForm
                             ->label('Etiket')
                             ->required()
                             ->maxLength(80),
+                        Textarea::make('description')
+                            ->label('Açıklama')
+                            ->helperText('Mega menüde başlığın yanında görünür. Yalnız alt menüsü olan üst düzey öğelerde kullanılır.')
+                            ->maxLength(200)
+                            ->rows(2),
                     ]),
                 Section::make('Hedef')
                     ->schema([
@@ -106,8 +112,8 @@ class MenuItemForm
     }
 
     /**
-     * Entries of the location that may take a child: the top two levels, without the record itself
-     * and its descendants, and only where the record (with its own children) still fits in three levels.
+     * Entries of the location that may take a child: the levels above the menu's deepest one, without the record itself
+     * and its descendants, and only where the record (with its own children) still fits the menu's depth.
      * Labelled with the full trail ("Hakkımızda › Biz Kimiz").
      *
      * @return array<int, string>
@@ -118,6 +124,7 @@ class MenuItemForm
             return [];
         }
 
+        $maxLevel = MenuItem::maxLevel(MenuLocation::tryFrom($location) ?? MenuLocation::Header);
         $items = MenuItem::query()->where('location', $location)->ordered()->get(['id', 'parent_id', 'label'])->keyBy('id');
 
         $excluded = $record instanceof MenuItem ? [$record->getKey(), ...$record->descendantIds()] : [];
@@ -133,7 +140,7 @@ class MenuItemForm
                 $seen[] = $parent->id;
             }
 
-            if (in_array($item->id, $excluded, true) || count($trail) + $height > MenuItem::MAX_LEVEL) {
+            if (in_array($item->id, $excluded, true) || count($trail) + $height > $maxLevel) {
                 continue;
             }
 

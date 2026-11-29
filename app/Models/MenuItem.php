@@ -15,12 +15,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Header or footer menu entry. It points to a page or to a link, never both, and nests up to three levels.
+ * Header or footer menu entry. It points to a page or to a link, never both, and nests up to three levels (the footer menu up to two).
  *
  * @property int $id
  * @property MenuLocation $location
  * @property int|null $parent_id
  * @property string $label
+ * @property string|null $description
  * @property int|null $page_id
  * @property string|null $url
  * @property bool $is_button
@@ -30,11 +31,15 @@ class MenuItem extends Model
 {
     public const MAX_LEVEL = 3;
 
+    public const FOOTER_MAX_LEVEL = 2;
+
+    public const DESCRIPTION_MAX_LENGTH = 200;
+
     /** @use HasFactory<MenuItemFactory> */
     use HasFactory, LogsChanges, Sortable;
 
     protected $fillable = [
-        'location', 'parent_id', 'label', 'page_id', 'url', 'sort_order', 'is_button', 'button_style',
+        'location', 'parent_id', 'label', 'description', 'page_id', 'url', 'sort_order', 'is_button', 'button_style',
     ];
 
     /**
@@ -54,6 +59,14 @@ class MenuItem extends Model
     protected static function booted(): void
     {
         static::saving(function (MenuItem $item): void {
+            $item->description = filled($item->description) ? trim($item->description) : null;
+
+            if ($item->description !== null && mb_strlen($item->description) > self::DESCRIPTION_MAX_LENGTH) {
+                throw ValidationException::withMessages([
+                    'description' => 'Açıklama en fazla '.self::DESCRIPTION_MAX_LENGTH.' karakter olabilir.',
+                ]);
+            }
+
             $item->guardTarget();
             $item->guardButton();
             $item->guardParent();
@@ -90,6 +103,14 @@ class MenuItem extends Model
     public function targetUrl(): ?string
     {
         return $this->page_id !== null ? $this->page?->path() : $this->url;
+    }
+
+    /**
+     * Deepest level the given menu may have.
+     */
+    public static function maxLevel(MenuLocation $location): int
+    {
+        return $location === MenuLocation::Footer ? self::FOOTER_MAX_LEVEL : self::MAX_LEVEL;
     }
 
     /**
@@ -209,8 +230,10 @@ class MenuItem extends Model
 
         $height = $this->exists ? $this->height() : 1;
 
-        if (self::levelBelow($this->parent_id) + $height - 1 > self::MAX_LEVEL) {
-            throw ValidationException::withMessages(['parent_id' => 'Menü en fazla '.self::MAX_LEVEL.' seviye olabilir.']);
+        $maxLevel = self::maxLevel($this->location);
+
+        if (self::levelBelow($this->parent_id) + $height - 1 > $maxLevel) {
+            throw ValidationException::withMessages(['parent_id' => 'Menü en fazla '.$maxLevel.' seviye olabilir.']);
         }
     }
 }
