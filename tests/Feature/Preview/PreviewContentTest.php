@@ -44,6 +44,12 @@ it('never shows draft or scheduled posts', function () {
 
     expect($content->sliderPosts()->pluck('title')->all())->toBe(['Yayında haber'])
         ->and($content->latestPosts(10)->pluck('title')->all())->not->toContain('Taslak haber', 'Zamanlanmış haber');
+
+    $this->get('/_onizleme/bilesenler')->assertOk()
+        ->assertSee('Yayında haber')
+        ->assertDontSee('Taslak haber')
+        ->assertDontSee('Zamanlanmış haber')
+        ->assertDontSee('Taslak öne çıkan');
 });
 
 it('leaves out posts flagged as possible duplicates', function () {
@@ -63,6 +69,8 @@ it('leaves out posts flagged as possible duplicates', function () {
     expect($content->sliderPosts()->pluck('title')->all())->not->toContain('Mükerrer haber', 'Mükerrer öne çıkan')
         ->and($content->latestPosts(10)->pluck('title')->all())->not->toContain('Mükerrer haber', 'Mükerrer öne çıkan')
         ->and($content->latestPosts(10)->pluck('title')->all())->toContain('Asıl haber');
+
+    $this->get('/_onizleme/bilesenler')->assertOk()->assertSee('Asıl haber')->assertDontSee('Mükerrer');
 });
 
 it('does not repeat slider posts in the latest posts', function () {
@@ -149,6 +157,19 @@ it('lists current board members with the chair first', function () {
     expect($members->modelKeys())->toBe([$chair->id, $member->id])
         ->and($members->first()->relationLoaded('person'))->toBeTrue()
         ->and($members->first()->person->relationLoaded('media'))->toBeTrue();
+});
+
+it('shows the current Yönetim Kurulu members in the person grid and nobody from another board or term', function () {
+    $board = Board::factory()->create(['name' => 'Yönetim Kurulu']);
+    $other = Board::factory()->create(['name' => 'Denetim Kurulu']);
+    BoardMember::factory()->for($board)->create(['person_id' => Person::factory()->create(['name' => 'Güncel Üye Adı'])]);
+    BoardMember::factory()->for($board)->term(2000, now()->year - 1)->create(['person_id' => Person::factory()->create(['name' => 'Eski Dönem Adı'])]);
+    BoardMember::factory()->for($other)->create(['person_id' => Person::factory()->create(['name' => 'Başka Kurul Adı'])]);
+
+    $this->get('/_onizleme/bilesenler')->assertOk()
+        ->assertSee('Güncel Üye Adı')
+        ->assertDontSee('Eski Dönem Adı')
+        ->assertDontSee('Başka Kurul Adı');
 });
 
 it('renders without a board and without any content', function () {
