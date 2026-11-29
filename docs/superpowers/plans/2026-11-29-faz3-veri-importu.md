@@ -543,7 +543,7 @@ Yönlendirilmeyenler (raporda sabit liste): `/admin/**` (eski panel; yeni panel 
   - Her satır için `from_path` yoksa `Redirect` oluşturur.
   - Aynı `from_path` farklı bir hedefle zaten varsa dokunmaz ve "panelde farklı hedef var: X" diye raporlar.
   - Sayfa bulunamazsa satırı atlar.
-  - Defter anahtarı `('url', from_path)`.
+  - Defter anahtarı `('redirects', from_path)`.
   - `Redirect` modelinin kendi doğrulaması (zincir yasağı) aynen geçerlidir. Hata, rapora satır hatası olarak düşer.
 - `RedirectFallbackController`:
   - `redirects` tablosunda eşleşme yoksa ve yol `/uploads/` ya da `/image/` ile başlıyorsa, `legacy_path`'i bu yola (baştaki `/` olmadan, `rawurldecode` edilmiş) eşit olan ilk medya aranır.
