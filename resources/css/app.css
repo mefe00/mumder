@@ -1,9 +1,119 @@
 @import 'tailwindcss';
+@import './fonts.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+ * MÜMDER design tokens. Values come from docs/tasarim/YONLER.md ("Seçim" and "Karakter yönergesi"),
+ * the chosen direction B "Akademik Sade". The default palette, type scale, radii, shadows and animations
+ * of Tailwind are switched off, so only the tokens below exist and no other value can be reached by accident.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Colour: one brand colour with three tones derived from it, plus the neutrals. */
+    --color-*: initial;
+    --color-transparent: transparent;
+    --color-current: currentColor;
+    --color-white: #ffffff;
+    --color-navy: #003366;
+    --color-navy-dark: #002952;
+    --color-navy-tint: #eef3f8;
+    --color-navy-soft: #4d7099;
+    --color-surface-muted: #f5f7fa;
+    --color-ink: #1f2933;
+    --color-ink-muted: #52606d;
+    --color-line: #e4e7eb;
+    /* Status colours: forms only. */
+    --color-danger: #b42318;
+    --color-success: #1e6b3a;
+
+    /* Type: Inter for text, Source Serif 4 for headings. Nothing else is loaded (resources/css/fonts.css). */
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Source Serif 4', ui-serif, serif;
+    /* cv05 gives Inter a tailed lowercase "l", so "l" and "I" cannot be mistaken ("Üye Ol"). Tailwind's
+       --default-font-feature-settings reads this variable, so it reaches <html> as well as .font-sans. */
+    --font-sans--font-feature-settings: "cv05";
+
+    /* Scale in px: 14 / 16 / 18 / 24, then 28 / 32 / 40 on mobile and 32 / 40 / 56 from 768 px (see below). */
+    --text-*: initial;
+    --text-sm: 0.875rem;
+    --text-sm--line-height: 1.6;
+    --text-base: 1rem;
+    --text-base--line-height: 1.6;
+    --text-lg: 1.125rem;
+    --text-lg--line-height: 1.6;
+    --text-xl: 1.5rem;
+    --text-xl--line-height: 1.2;
+    --text-2xl: 1.75rem;
+    --text-2xl--line-height: 1.2;
+    --text-3xl: 2rem;
+    --text-3xl--line-height: 1.2;
+    /* Display step, an addition to the SPEC scale by the character directive: big figures and the slider headline. */
+    --text-4xl: 2.5rem;
+    --text-4xl--line-height: 1.05;
+    --text-4xl--letter-spacing: -0.01em;
+
+    --radius-*: initial;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+
+    /* The one shadow: open menu panels. */
+    --shadow-*: initial;
+    --shadow-sm: 0 4px 12px rgb(31 41 51 / 0.08);
+    --inset-shadow-*: initial;
+    --drop-shadow-*: initial;
+
+    /* No animations: the slider is moved by script, hover and focus use transitions only. */
+    --animate-*: initial;
+    --default-transition-duration: 150ms;
+
+    --container-content: 75rem;
+}
+
+/* From 768 px the three largest steps reach their desktop size (32, 40 and 56 px). */
+@media (width >= 48rem) {
+    :root {
+        --text-2xl: 2rem;
+        --text-3xl: 2.5rem;
+        --text-4xl: 3.5rem;
+    }
+}
+
+@layer base {
+    body {
+        @apply bg-white font-sans text-base text-ink;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        @apply font-serif font-semibold;
+        line-height: 1.2;
+    }
+
+    /* Visible focus everywhere: 2 px navy ring, 2 px offset (white on solid navy surfaces, see data-surface). */
+    :focus-visible {
+        outline: 2px solid var(--color-navy);
+        outline-offset: 2px;
+    }
+
+    [data-surface='dark'] :focus-visible,
+    [data-surface='dark']:focus-visible {
+        outline-color: var(--color-white);
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            transition-duration: 0s !important;
+            scroll-behavior: auto !important;
+        }
+    }
 }

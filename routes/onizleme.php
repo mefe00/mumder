@@ -11,13 +11,7 @@ Route::middleware(LocalOnly::class)->prefix('_onizleme')->name('onizleme.')->gro
         ->whereIn('genislik', ['375', '768', '1024', '1366', '1920'])
         ->name('cerceve');
 
-    Route::get('{yon}', [OnizlemeController::class, 'ana'])
-        ->whereIn('yon', ['yon-a', 'yon-b'])
-        ->name('ana');
-
-    Route::get('{yon}/yonetim-kurulu', [OnizlemeController::class, 'yonetimKurulu'])
-        ->whereIn('yon', ['yon-a', 'yon-b'])
-        ->name('yonetim-kurulu');
+    Route::get('bilesenler', [OnizlemeController::class, 'bilesenler'])->name('bilesenler');
 
     Route::any('{any?}', fn () => abort(404))->where('any', '.*')->name('bilinmeyen');
 });

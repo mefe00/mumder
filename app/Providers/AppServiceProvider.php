@@ -9,6 +9,7 @@ use App\Policies\RolePolicy;
 use Filament\Actions\Exports\Models\Export;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -30,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Page frames live in resources/views/layouts and are used as <x-layouts::site>.
+        Blade::anonymousComponentPath(resource_path('views/layouts'), 'layouts');
+
         $this->registerBlueprintMacros();
         $this->registerAuthorization();
         $this->recordLastLogin();

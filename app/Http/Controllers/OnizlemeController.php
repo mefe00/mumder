@@ -18,14 +18,10 @@ use Illuminate\Http\Request;
  */
 class OnizlemeController extends Controller
 {
-    public function ana(string $yon, PreviewContent $content): View
+    /** Component showcase: tokens and every component of the design system, with real content. */
+    public function bilesenler(PreviewContent $content): View
     {
-        return $this->page("onizleme.{$yon}.ana", $content);
-    }
-
-    public function yonetimKurulu(string $yon, PreviewContent $content): View
-    {
-        return $this->page("onizleme.{$yon}.yonetim-kurulu", $content);
+        return $this->page('onizleme.bilesenler', $content);
     }
 
     /**

@@ -44,14 +44,6 @@ it('never shows draft or scheduled posts', function () {
 
     expect($content->sliderPosts()->pluck('title')->all())->toBe(['Yayında haber'])
         ->and($content->latestPosts(10)->pluck('title')->all())->not->toContain('Taslak haber', 'Zamanlanmış haber');
-
-    foreach (['/_onizleme/yon-a', '/_onizleme/yon-b'] as $path) {
-        $this->get($path)->assertOk()
-            ->assertSee('Yayında haber')
-            ->assertDontSee('Taslak haber')
-            ->assertDontSee('Zamanlanmış haber')
-            ->assertDontSee('Taslak öne çıkan');
-    }
 });
 
 it('leaves out posts flagged as possible duplicates', function () {
@@ -71,8 +63,6 @@ it('leaves out posts flagged as possible duplicates', function () {
     expect($content->sliderPosts()->pluck('title')->all())->not->toContain('Mükerrer haber', 'Mükerrer öne çıkan')
         ->and($content->latestPosts(10)->pluck('title')->all())->not->toContain('Mükerrer haber', 'Mükerrer öne çıkan')
         ->and($content->latestPosts(10)->pluck('title')->all())->toContain('Asıl haber');
-
-    $this->get('/_onizleme/yon-a')->assertDontSee('Mükerrer');
 });
 
 it('does not repeat slider posts in the latest posts', function () {
@@ -161,26 +151,10 @@ it('lists current board members with the chair first', function () {
         ->and($members->first()->person->relationLoaded('media'))->toBeTrue();
 });
 
-it('shows the real board members on the board page and nobody from another board', function () {
-    $board = Board::factory()->create(['name' => 'Yönetim Kurulu']);
-    $other = Board::factory()->create(['name' => 'Denetim Kurulu']);
-    BoardMember::factory()->for($board)->create(['person_id' => Person::factory()->create(['name' => 'Güncel Üye Adı'])]);
-    BoardMember::factory()->for($board)->term(2000, now()->year - 1)->create(['person_id' => Person::factory()->create(['name' => 'Eski Dönem Adı'])]);
-    BoardMember::factory()->for($other)->create(['person_id' => Person::factory()->create(['name' => 'Başka Kurul Adı'])]);
-
-    foreach (['/_onizleme/yon-a/yonetim-kurulu', '/_onizleme/yon-b/yonetim-kurulu'] as $path) {
-        $this->get($path)->assertOk()
-            ->assertSee('Güncel Üye Adı')
-            ->assertDontSee('Eski Dönem Adı')
-            ->assertDontSee('Başka Kurul Adı');
-    }
-});
-
 it('renders without a board and without any content', function () {
     expect(previewContent()->boardMembers())->toBeEmpty();
 
-    $this->get('/_onizleme/yon-a/yonetim-kurulu')->assertOk();
-    $this->get('/_onizleme/yon-b')->assertOk()->assertSee('Yer tutucu');
+    $this->get('/_onizleme/bilesenler')->assertOk();
 });
 
 it('writes nothing to the database', function (string $path) {
@@ -200,8 +174,6 @@ it('writes nothing to the database', function (string $path) {
 
     expect($writes)->toBe(0);
 })->with([
-    '/_onizleme/yon-a',
-    '/_onizleme/yon-b',
-    '/_onizleme/yon-a/yonetim-kurulu',
-    '/_onizleme/cerceve/375?yol=/_onizleme/yon-a',
+    '/_onizleme/bilesenler',
+    '/_onizleme/cerceve/375?yol=/_onizleme/bilesenler',
 ]);
