@@ -7,6 +7,7 @@ use App\Filament\Resources\AlumniStories\AlumniStoryResource;
 use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Resources\Posts\PostResource;
+use App\Filament\Resources\Projects\ProjectResource;
 use App\Filament\Tables\StatusColumn;
 use Filament\Resources\Resource as FilamentResource;
 use Filament\Tables\Columns\TextColumn;
@@ -16,8 +17,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
- * The ten most recently updated drafts and scheduled records across news, events, pages and
- * alumni stories, limited to the types the user may list. Each resource's own query is used,
+ * The ten most recently updated drafts and scheduled records across news, events, pages,
+ * alumni stories and projects, limited to the types the user may list. Each resource's own query is used,
  * so its scope (for example the scholarship-only page scope) applies here as well.
  */
 class DraftsWidget extends TableWidget
@@ -43,7 +44,7 @@ class DraftsWidget extends TableWidget
      */
     private static function resources(): array
     {
-        return [PostResource::class, EventResource::class, PageResource::class, AlumniStoryResource::class];
+        return [PostResource::class, EventResource::class, PageResource::class, AlumniStoryResource::class, ProjectResource::class];
     }
 
     public static function canView(): bool
@@ -117,7 +118,7 @@ class DraftsWidget extends TableWidget
             $rows[] = [
                 'key' => $record::class.':'.$record->getKey(),
                 'type' => $resource::getModelLabel(),
-                'title' => $record->getAttribute('title'),
+                'title' => $record->getAttribute('title') ?? $record->getAttribute('name'),
                 'state' => StatusColumn::stateFor($record),
                 'updated_at' => $record->getAttribute('updated_at'),
                 'url' => $resource::canEdit($record)

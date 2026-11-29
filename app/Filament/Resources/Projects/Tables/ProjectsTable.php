@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Projects\Tables;
 
 use App\Enums\ProjectStatus;
+use App\Filament\Resources\Concerns\PublishTableTools;
+use App\Filament\Tables\StatusColumn;
 use App\Models\Project;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -35,16 +37,18 @@ class ProjectsTable
                     ->label('Ad')
                     ->searchable()
                     ->limit(60),
-                TextColumn::make('status')
-                    ->label('Durum')
+                TextColumn::make('progress')
+                    ->label('Proje durumu')
                     ->badge(),
+                StatusColumn::make(),
             ])
             ->reorderable('sort_order')
             ->defaultSort('sort_order')
             ->filters([
-                SelectFilter::make('status')
-                    ->label('Durum')
+                SelectFilter::make('progress')
+                    ->label('Proje durumu')
                     ->options(ProjectStatus::class),
+                PublishTableTools::stateFilter(),
                 TrashedFilter::make(),
             ])
             ->recordActions([
@@ -56,6 +60,7 @@ class ProjectsTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...PublishTableTools::bulkActions('projects'),
                     DeleteBulkAction::make(),
                     RestoreBulkAction::make(),
                     ForceDeleteBulkAction::make(),
