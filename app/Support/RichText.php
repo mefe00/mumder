@@ -25,6 +25,17 @@ final class RichText
     /** @var list<string> */
     private const DROPPED_WITH_CONTENT = ['script', 'style', 'iframe', 'object', 'embed', 'template', 'noscript', 'svg', 'math', 'head', 'title'];
 
+    /**
+     * Block elements outside the allow-list. They are unwrapped, so a space is left after their
+     * closing tag; otherwise "<div>a</div><div>b</div>" would become "ab".
+     *
+     * @var list<string>
+     */
+    private const SEPARATED_BLOCKS = [
+        'div', 'section', 'article', 'header', 'footer', 'aside', 'figure', 'figcaption', 'address',
+        'center', 'dt', 'dd', 'h5', 'h6',
+    ];
+
     private static ?HtmlSanitizer $sanitizer = null;
 
     public static function clean(?string $html): string
@@ -37,7 +48,9 @@ final class RichText
 
         $html = preg_replace('/<(\/?)h1(?=[\s>\/])/i', '<$1h2', $html) ?? $html;
 
-        $clean = self::sanitizer()->sanitize($html);
+        $html = preg_replace('/<\/(?:'.implode('|', self::SEPARATED_BLOCKS).')\s*>/i', '$0 ', $html) ?? $html;
+
+        $clean = trim(self::sanitizer()->sanitize($html));
 
         // Links that open a new tab must not leak window.opener.
         return preg_replace_callback(

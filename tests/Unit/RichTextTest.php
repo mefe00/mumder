@@ -50,7 +50,7 @@ it('keeps subscript and superscript', function () {
 });
 
 it('unwraps non-allowed wrappers and keeps their text', function () {
-    expect(RichText::clean('<div>a</div><span>b</span>'))->toBe('ab')
+    expect(RichText::clean('<div>a</div><span>b</span>'))->toBe('a b')
         ->and(RichText::clean('<section><font color="red">c</font> <center>d</center></section>'))->toBe('c d')
         ->and(RichText::clean('<article><p>e</p></article>'))->toBe('<p>e</p>');
 });
@@ -64,4 +64,12 @@ it('removes dangerous elements together with their content', function () {
     $clean = RichText::clean('<p>a</p><script>alert(1)</script><style>p{x:y}</style><iframe>zzz</iframe><object>ooo</object><embed><svg><title>svgt</title></svg>');
 
     expect($clean)->toBe('<p>a</p>');
+});
+
+it('keeps words apart when unwrapping block elements', function (string $tag) {
+    expect(strip_tags(RichText::clean("<{$tag}>a</{$tag}><{$tag}>b</{$tag}>")))->toMatch('/a\s+b/');
+})->with(['div', 'section', 'article', 'header', 'footer', 'aside', 'figure', 'figcaption', 'address', 'center', 'dt', 'dd', 'h5', 'h6']);
+
+it('does not add whitespace around inline elements', function () {
+    expect(RichText::clean('<p>ab<span>cd</span>ef</p>'))->toBe('<p>abcdef</p>');
 });
