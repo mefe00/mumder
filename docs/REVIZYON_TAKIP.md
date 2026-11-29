@@ -36,7 +36,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | 1 | "Kurumsal" → "Hakkımızda" | F2 (menü verisi) · F4 | — | Sürüyor (F2 altyapısı hazır) | fe7391a |
 | 2 | Gereksiz başlıklar kalksın; Kurumlar → Mezunlar, Projeler → Faaliyetler | F2 · F4 | — | Sürüyor (F2 altyapısı hazır) | fe7391a |
 | 3 | Alt menüler (Burs, Faaliyetler, Mezunlar, Medya) | F2 · F4 | — | Sürüyor (F2 altyapısı hazır) | fe7391a |
-| 4 | Sağda iki buton: Üye Ol çerçeveli, Destek Ol dolu; Destek Ol → bağış sayfası, ilk seçenek Burs Ver | F4 · F5 | — | Bekliyor | |
+| 4 | Sağda iki buton: Üye Ol çerçeveli, Destek Ol dolu; Destek Ol → `/destek-ol` (genel bağış sayfası), ilk seçenek Burs Ver → `/burs/burs-ver` | F2 (menü verisi) · F4 · F5 | — | Sürüyor (F2 altyapısı hazır; Efe kararı 2026-11-29) | fe7391a |
 
 ### Hakkımızda alt menüsü
 
@@ -64,13 +64,13 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
 | 1 | Görseller ve ikonlar sadeleşsin, sıkı düzen | F5 | — | Bekliyor | |
-| 2 | Burs Ver ayrı sayfa (taahhüt formu + hesap bilgileri); Burs Al kendi sayfasında | F5 · F6 (form) | — | Sürüyor (F2 altyapısı hazır) | d39aa28 |
+| 2 | Burs Ver ayrı sayfa (taahhüt formu + hesap bilgileri); Burs Al kendi sayfasında. Karar (Efe, 2026-11-29): `/burs/burs-ver` asıl sayfa; `/destek-ol` genel bağış sayfası, ilk seçeneği Burs Ver. Hesap bilgileri tek kaynak (`DonationSettings`); taahhüt formu + hesap kartı tek bileşen, iki sayfa da kullanır. SPEC §4'e işlendi | F2 (sayfa, menü, ayar verisi) · F5 (bileşen, sayfalar) · F6 (form) | — | Sürüyor (F2 altyapısı hazır) | d39aa28 |
 
 ### Projeler sayfası
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | Taahhüt bölümü (form + IBAN) Projeler'den çıksın, Burs Ver'e taşınsın | F5 | — | Bekliyor | |
+| 1 | Taahhüt bölümü (form + IBAN) Projeler'den çıksın, Burs Ver'e taşınsın (ortak taahhüt + hesap bileşeni, SPEC §4) | F5 | — | Bekliyor | |
 
 ### Alt kısım (footer)
 
@@ -195,7 +195,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 |---|---|---|---|---|---|
 | 1 | Üyelik bandı; sitede üyelik sayfası | F5 · F6 (form) | — | Bekliyor | |
 | 2 | Aynı duyuru iki kez çıkmasın | F2 (tek kayıt modeli) · F3 (mükerrer işareti) · F5 | — | Sürüyor (F2 altyapısı hazır) | c964623 |
-| 3 | Bağış eylemi tek isim, tek sayfa (`/destek-ol`) | F5 | — | Bekliyor | |
+| 3 | Bağış eylemi tek isim, tek sayfa. Güncellendi (Efe, 2026-11-29): genel bağış `/destek-ol`, burs bağışı `/burs/burs-ver`; iki sayfa aynı taahhüt + hesap bileşenini kullanır (SPEC §4) | F5 | — | Bekliyor | |
 
 ### İç sayfalar
 
@@ -205,7 +205,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | 2 | Burs dili sadeleşsin, sayı verilmesin | F5 · İçerik | — | Bekliyor | |
 | 3 | Projeler IBAN'la açılmasın | F5 | — | Bekliyor | |
 | 4 | Proje isimleri Türkçe; hâlâ yürüyor mu | F3 · İçerik | ★ Türkçe isimler, güncel durum | Bekliyor | |
-| 5 | Bağış penceresi tek sayfaya | F5 | — | Bekliyor | |
+| 5 | Bağış penceresi sayfaya taşınsın (`/destek-ol` ve `/burs/burs-ver`, ortak bileşen; SPEC §4) | F5 | — | Bekliyor | |
 | 6 | Değerli Mezunlarımız 4–5 sütunlu eşit ızgara, kartın tamamı tıklanır | F4 · F5 | — | Bekliyor | |
 
 ---
@@ -222,8 +222,8 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | Sunucu PHP yükleme sınırları: `upload_max_filesize` ve `post_max_size` en az 64M (bülten PDF'i 20 MB, belge 50 MB; panelin geçici yükleme sınırı F2'de 50 MB'a çıkarıldı). cPanel "MultiPHP INI Editor" ya da `.user.ini` ile | Faz 2 Görev 8 raporu (2026-11-28) | F7 yayın kontrol listesine eklenecek | — |
 | Zamanlanmış işler: `model:prune` (saklama süresi dolan başvurular) ve `mumder:prune-exports` (7 günden eski dışa aktarım dosyaları; başvuru verisi içerir) günlük çalışır; cPanel'de `schedule:run` cron'u her dakika | Faz 2 Görev 10 (2026-11-28) | F7 yayın planına eklenecek (kuyruk cron'uyla birlikte) | — |
 | KVKK metni, saklama süresi girilmeden yayımlanamasın (`{{KVKK_SAKLAMA_SURESI}}` yer tutucusu dolmadan "Yayınla" kapalı) | FORMS_PLAN §5 · Faz 2 Görev 10 | F6'da form açılışıyla yapılacak | — |
-| Zamanlanmış işler (ek): `activitylog:clean` günlük, işlem kayıtları 365 gün saklanır | Faz 2 son inceleme (2026-11-29) | F7 yayın planına eklenecek (`schedule:run` cron'u kapsar); süre Efe onayına bağlı | `adfbf8d` |
-| Onaylanmış üyelik başvuruları saklama süresi dolunca silinmez; üye kaydının saklama süresi üye sistemiyle belirlenecek | Faz 2 son inceleme (2026-11-29) | F6'da karara bağlanacak | `adfbf8d` |
+| Zamanlanmış işler (ek): `activitylog:clean` günlük, işlem kayıtları 365 gün saklanır (Efe onayı, 2026-11-29) | Faz 2 son inceleme (2026-11-29) | F7 yayın planına eklenecek (`schedule:run` cron'u kapsar) | `adfbf8d` |
+| Onaylanmış üyelik başvuruları saklama süresi dolunca silinmez (Efe onayı, 2026-11-29); üye kaydının saklama süresi üye sistemiyle belirlenecek | Faz 2 son inceleme (2026-11-29) | F6'da karara bağlanacak | `adfbf8d` |
 | Zengin metin: hizalama düğmeleri editörden kaldırılacak (temizleyici hizalamayı siliyor) | Faz 2 son inceleme (2026-11-29) | F4'te editör araç çubuğuyla birlikte | — |
 | Eski içerik aktarımı: blok öğeleri açılırken kelimeler birleşiyor (`<div>a</div><div>b</div>` → "ab"); aktarım HTML'i temizlemeden önce normalleştirmeli, temizleyici test ile düzeltilmeli. Ayrılmış kök slug'lar aktarımda da doğrulanmalı | Faz 2 son inceleme (2026-11-29) | F3'te yapılacak | — |
 | Galeri kalıcı silinince bağlı haberlerin galeri bağı uyarısız boşalıyor; sayfa/kurul korumasının aynısı eklenecek. Toplu kurul uyarısında tekil/çoğul düzeltmesi | Faz 2 son inceleme (2026-11-29) | F4'te | — |

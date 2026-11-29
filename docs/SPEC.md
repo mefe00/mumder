@@ -50,7 +50,7 @@ Genel kurallar:
 - `newsletters`: title, issue_date, pdf, cover
 - `documents`: category (tüzük|faaliyet_raporu|kamu_yararı_belgesi|basın_kiti|diğer), title, year, file
 - `faqs`: category (burs|üyelik|bağış), question, answer, sort_order
-- `services` (Neler Sunuyoruz): title, description, image (opsiyonel), link, sort_order
+- `services` (Neler Sunuyoruz): title, description, image (opsiyonel), link, sort_order. `link`: `/` ile başlayan site içi yol (`/burs` gibi) ya da tam adres (https), mailto: veya tel:. `//` ya da `/\` ile başlayan yollar ve tehlikeli şemalar reddedilir (Efe kararı, 2026-11-29).
 - `stats` (Sayılarla MÜMDER): label, value, suffix, sort_order
 
 ### Kişiler ve kurullar
@@ -105,7 +105,11 @@ Genel kurallar:
 - **Footer:** Kurumun tam unvanı ve tam adresi, iletişim bilgileri, hızlı linkler, "Logo ve Basın Kiti", KVKK ve çerez politikası linkleri, sosyal medya (NSosyal dahil; LinkedIn: linkedin.com/in/mumderorgtr), otomatik güncellenen © yılı.
 - **URL yapısı:** Türkçe ve hiyerarşik. Örnekler: `/hakkimizda/tarihcemiz`, `/burs/burs-ver`, `/medya/haberler/{slug}`, `/faaliyetler/etkinlikler/{slug}`. Her haberin ve her etkinliğin kendi URL'si olacak.
 - **Ana sayfa sırası:** kayan haber/duyuru → Sayılarla MÜMDER → Son Haberler → Neler Sunuyoruz → Başkan'dan Mesaj (küçük fotoğraf, kısa alıntı) → kamu yararı şeridi → üyelik bandı → footer. Masaüstünde toplam yükseklik yaklaşık 4.000 px.
-- **Tek bağış sayfası:** `/destek-ol`. İlk seçenek "Burs Ver". "Destek Ol", "Sponsor Ol" ve "Burs Ver" çağrılarının hepsi bu sayfaya gider ve aynı dili kullanır.
+- **Bağış sayfaları** (Efe kararı, 2026-11-29; revizyon listesi 1. Bölüm · Burs sayfası 2, çakışmada Yusuf'un notları geçerli):
+  - `/burs/burs-ver` asıl burs bağışı sayfasıdır: burs taahhüt formu ve hesap bilgileri.
+  - `/destek-ol` genel bağış sayfasıdır. İlk seçenek "Burs Ver" ve `/burs/burs-ver`'e gider; diğer destek türleri altında yer alır.
+  - Hesap bilgileri tek kaynaktan, panel ayarlarından (`DonationSettings`) gelir. Taahhüt formu ve hesap kartı tek bir bileşendir; iki sayfa da onu kullanır.
+  - Menüde "Burs Ver" → `/burs/burs-ver`, "Destek Ol" butonu → `/destek-ol`. "Sponsor Ol" çağrıları `/destek-ol`'a gider.
 
 ## 5. Tasarım sistemi
 - **Referans:** İlim Yayma Cemiyeti ve İlim Yayma Vakfı sitelerinin yapısı ve ağırbaşlı tonu. Görsellerini, logosunu ve metinlerini kopyalama.
