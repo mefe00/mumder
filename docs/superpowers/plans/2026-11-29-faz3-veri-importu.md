@@ -268,7 +268,8 @@ Statik HTML sayfalarının eşlemesi Görev 6'da, URL eşlemesi Görev 7'dedir.
   - `legacy(): Connection`
   - `sourcePath(string $relative): ?string`: `--source` altında var olan normal bir dosyanın gerçek yolu. Kök dışı, mutlak yol, `..`, sembolik bağ ya da olmayan dosya → `null`.
   - `write(Closure $fn): mixed`: dry-run'da `$fn`'i çağırmaz ve `null` döner; değilse `DB::transaction($fn)`.
-  - `attachImage(HasMedia&Model $model, string $collection, ?string $legacyPath, string $owner, string $alt): ?Media`. Görsel kuralını uygular (yer tutucu, boş, uzak, eksik → rapora). `legacy_path` custom property'sini yazar. `referenceFile()` çağırır. Dry-run'da dosyayı kopyalamaz, yalnız kontrol eder.
+  - `checkImage(string $owner, ?string $legacyPath): ?string`: görsel kuralını uygular (boş → 'görsel yok', `placehold.co` → 'yer tutucu görsel vardı', başka URL → 'uzak görsel, indirilmedi', bulunamayan/güvensiz yol/izinsiz uzantı → 'eksik dosya'), bulguyu `missingImage()` ile yazar, bulunan dosya için `referenceFile()` çağırır, gerçek yolu ya da `null` döner. Hiçbir şey yazmaz; iki modda aynı çalışır. Adımlar onu `write()` **dışında** ve yalnız **yeni oluşacak** satırlar için çağırır.
+  - `attachChecked(HasMedia&Model $model, string $collection, string $realPath, string $legacyPath, string $alt): Media`: yalnız `write()` **içinde** çağrılır; dosyayı `preservingOriginal()` ile kopyalar, `legacy_path` ve alt metni yazar, raporlamaz. (Görev 3 düzeltme turu 1 kararı: eski `attachImage()` iki moda bölünmüştü, dry-run ile gerçek çalıştırmanın aynı bulguyu vermesi için ayrıldı.)
   - `referenceFile(string $relative): void`, `referencedFiles(): list<string>`
   - `resolve(string $table, string $key, string $targetClass): Model|true|null`: defterdeki hedef modeli döner. Kayıt bu çalıştırmada `TableReport::imported()` ile sayılmış ama dry-run yüzünden yazılmamışsa `true` döner. İkisi de değilse `null`. Bağımlı adımlar (görev → kişi) bu yöntemi kullanır; böylece dry-run sayıları gerçek çalıştırmayla aynı çıkar.
 - `ImportReport`:
@@ -317,8 +318,8 @@ Statik HTML sayfalarının eşlemesi Görev 6'da, URL eşlemesi Görev 7'dedir.
   - `SourcePathTest`:
     - `sourcePath('../../.env')`, `'/etc/passwd'` ve kökün dışına işaret eden sembolik bağ için `null`.
     - `image/Kurumsal/İl-Temsilciligi/a.webp` için gerçek yol.
-    - `attachImage()`: `https://placehold.co/…` → `null` + `missingImage(reason: 'yer tutucu görsel vardı')`; `https://example.com/x.webp` → `null` + `'uzak görsel, indirilmedi'`; olmayan dosya → `'eksik dosya'`.
-  - `DryRunTest`: Ad hoc bir test adımı `ctx->write()` içinde bir `Person` oluşturur ve `attachImage` çağırır. `--dry-run` ile:
+    - `checkImage()`: `https://placehold.co/…` → `null` + `missingImage(reason: 'yer tutucu görsel vardı')`; `https://example.com/x.webp` → `null` + `'uzak görsel, indirilmedi'`; olmayan dosya → `'eksik dosya'`.
+  - `DryRunTest`: Ad hoc bir test adımı `checkImage()`'ı `write()` dışında çağırır, `write()` içinde bir `Person` oluşturup `attachChecked()` çağırır. Aynı adım dry-run ve gerçek çalıştırmada aynı eksik görsel listesini ve aynı sayıları verir (parite testi). `--dry-run` ile:
     - Varsayılan bağlantıda `insert|update|delete` sorgusu sayısı 0 (`DB::listen`).
     - `Storage::disk('public')` boş.
     - `legacy` bağlantısında yazma sorgusu yok.
