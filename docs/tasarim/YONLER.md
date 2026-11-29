@@ -213,3 +213,29 @@ Yazı kademeleri, fontlar, içerik genişliği ve odak halkası "Ortak kararlar"
    - Varsayılan: Hakkımızda için "Derneğimizin tarihçesi, değerleri, kurulları ve temsilcilikleri."
 4. **Üyelik bandında "Üyelik hakkında" bağlantısı yoktur;** yalnız "Üye Ol" butonu.
 
+### Karakter yönergesi (Efe, 30.11.2026)
+
+"Sade" süssüz demek, cansız demek değil. SPEC §5'in yasakları geçerli kalır; karakter tipografi, fotoğraf ve kontrastla kurulur. ui-ux-pro-max'in `editorial-grid-magazine` stilinden alınanlar: asimetrik ızgara, büyük görsel, başlık hiyerarşisi, çekme alıntı (pull quote), bölüm ayırıcıları. Alınmayanlar: kaydırınca beliren animasyon, parallax, drop cap, Playfair/Georgia, mono font.
+
+1. **Cesur serif başlıklar:**
+   - Bölüm başlıkları `3xl` (40/32 px), sayfa H1'i `3xl`, Source Serif 4 600, `tracking-tight`.
+   - Yeni tek bir gösterim kademesi eklenir: `--text-4xl` 56 px (mobil 40 px), satır yüksekliği 1.05, harf aralığı -0.01em. Yalnız Sayılarla MÜMDER rakamları ve kayan alan başlığı (masaüstü) kullanır. SPEC §5 ölçeğine (14–40) bu tek ek kademe Efe'nin yönergesiyle eklenmiştir.
+2. **Fotoğrafa alan:**
+   - Kayan alanda görsel 8/12 sütun, 16:10, masaüstünde en az 440 px yükseklik; metin paneli 4/12 `navy-tint`, başlık `3xl`. Mobilde görsel üstte tam genişlik.
+   - Kart görselleri 3:2 ve büyük; hover'da görsel `scale-[1.03]` (200 ms, `overflow-hidden` içinde; hareket azaltmada kapalı).
+   - Görsel yoksa tipografik kart: `navy` zeminde beyaz serif başlık (öne çıkan kartta `2xl`, küçük kartta `xl`), tarih `navy-tint`. Boş gri kutu yoktur.
+3. **Dergi düzeninde haber listesi:**
+   - Masaüstünde solda bir büyük öne çıkan haber (7/12: büyük görsel, `2xl` başlık, 3 satır özet), sağda alt alta 3 küçük yatay kart (5/12: solda 4:3 küçük görsel, sağda tarih + `lg` başlık).
+   - Tablette öne çıkan üstte, küçükler 2 sütun; mobilde hepsi tek sütun.
+4. **Sayılarla MÜMDER, sayfanın en güçlü anı:** `navy-dark` (`#002952`) zemin, rakamlar `4xl` serif beyaz, etiketler 14 px `navy-tint` (geniş harf aralığı, büyük harf değil). Kalemler arasında 1 px `navy-soft` ayırıcı. Bölüm başlığı beyaz `3xl`.
+5. **Başkan alıntısı:**
+   - Büyük serif alıntı: `2xl` (32/28 px), `navy`, en fazla 760 px, açılış tırnağı serif glif olarak `4xl` `navy-soft` (ikon değil, metin).
+   - Altında 64 px yuvarlak fotoğraf, ad (16, 600), unvan (14 `ink-muted`) ve "Mesajın tamamı" bağlantısı.
+6. **Geçişler:**
+   - Kart, bağlantı ve butonlarda 150–200 ms renk, alt çizgi ve görsel ölçek geçişi.
+   - Kart başlığı hover/focus'ta alt çizgi alır; kart odaklanınca bütün kartın çevresinde odak halkası görünür (`focus-within`).
+7. **Vitrin kalitesi:** `/_onizleme/bilesenler` müşteriye gösterilecek kalitededir.
+   - Üstte gerçek içerikle kurulmuş "Örnek ana sayfa" bileşimi bulunur (header, kayan alan, Sayılarla, dergi düzeni haberler, alıntı, kamu yararı şeridi, üyelik bandı, footer).
+   - Altında başlıklı ve düzenli bir bileşen kataloğu yer alır.
+   - Geliştirici notu, ham dizi dökümü ya da hizasız örnek yoktur.
+

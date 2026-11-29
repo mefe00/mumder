@@ -35,7 +35,7 @@ Composer paketi eklenmez.
 - **Font (SPEC §5, Efe onayı):** Başlıklar Source Serif 4, metin Inter. En fazla bu iki aile. `@fontsource/*` paketlerinden **yalnız `latin` ve `latin-ext` alt kümeleri**, woff2, kendi sunucumuzdan, `font-display: swap`. Ağırlıklar: Inter 400, 500, 600; Source Serif 4 400, 600. CDN font (bunny, Google) yoktur. **Düzeltme (2026-11-29, Görev 3 incelemesi):** fontsource'un `latin-{w}.css` dosyalarında `unicode-range` olmadığı için bu dosyalar import edilmez; `resources/css/fonts.css` elle yazılmış `@font-face` bloklarıdır (yalnız woff2, `unicode-range` değerleri fontsource'un `{w}.css` dosyasındaki latin ve latin-ext bloklarından).
 - **Yazı ölçeği (SPEC §5):** 14 / 16 / 18 / 24 / 32 / 40 px. Mobilde (< 768 px) en büyük iki kademe 28 / 32 px. Satır yüksekliği metinde 1.6, başlıklarda 1.2.
 - **Boşluk ve genişlik:** 4 px tabanlı ölçek (Tailwind `--spacing: 0.25rem`). Bölümler arası dikey boşluk 48–64 px (`py-12` / `md:py-16`). Bölümler zemin rengiyle ayrılır. İçerik genişliği en fazla 1200 px.
-- **Bileşen dili:** Köşe yarıçapı 4–6 px. Gölge yok ya da çok hafif. Tek kart tipi: görsel + tarih + başlık + özet, kartın tamamı tıklanır. İç sayfa başlığı ince bir şerittir: H1, tek satır açıklama, breadcrumb.
+- **Bileşen dili:** Köşe yarıçapı 4–6 px. Gölge yok ya da çok hafif. Tek kart bileşeni (`<x-card>`; `default`, `feature`, `compact` varyantları ve görselsiz tipografik hâli, YONLER "Karakter yönergesi"): görsel + tarih + başlık + özet, kartın tamamı tıklanır. İç sayfa başlığı ince bir şerittir: H1, tek satır açıklama, breadcrumb.
 - **Yasaklar:** emoji; dekoratif ikon (yalnız menü, ok, kapat, durdur/oynat, sosyal medya); arka plan deseni; kaydırınca beliren animasyon; yükleme ekranı; giriş videosu; stok görsel; raptiye/not kağıdı efekti; el yazısı fontu.
 - **Alpine (Efe kararı, 2026-11-29):** Yalnız `@alpinejs/csp`. Bütün mantık `resources/js/components/*.js` içinde `Alpine.data('ad', () => ({…}))` kayıtlarındadır. Blade'de yalnız `x-data="ad"`, özellik adı (`x-show="open"`, `:aria-expanded="expanded"`) ve argümansız yöntem adı (`@click="toggle"`) yazılır. Satır içi ifade, atama, karşılaştırma, `$event` kullanan ifade ya da şablon dizgisi yazılmaz. Önizleme sayfaları da bu kurala uyar.
 - **Hareket:** Yalnız hover/focus geçişleri (150–200 ms) ve kayan haber alanı. `prefers-reduced-motion: reduce` olduğunda kayan alan kendiliğinden geçmez ve geçişler kapanır.
@@ -325,7 +325,7 @@ Aşama B'nin bütün görevlerinde değerlerin tek kaynağı `docs/tasarim/YONLE
 - Produces:
   - `@theme` token adları (Tailwind sınıfları bunlardan üretilir):
     - Renk: `--color-*: initial;` ile varsayılan palet kapatılır. Sonra yalnız şunlar tanımlanır: `--color-navy` (`#003366`), `--color-navy-dark` (hover), `--color-navy-tint` (açık zemin), isteğe bağlı `--color-navy-soft` (3. ton). Nötrler: `--color-white`, `--color-surface-muted` (`#F5F7FA` civarı), `--color-ink` (`#1F2933` civarı), `--color-ink-muted` (ikincil metin, `surface-muted` üzerinde ≥ 4.5:1), `--color-line` (`#E4E7EB` civarı). Durum renkleri (yalnız formlar): `--color-danger`, `--color-success`. Ayrıca `--color-transparent` ve `--color-current`.
-    - Yazı: `--text-*: initial;` sonra `--text-sm` 0.875rem, `--text-base` 1rem, `--text-lg` 1.125rem, `--text-xl` 1.5rem, `--text-2xl` 1.75rem (mobil), `--text-3xl` 2rem (mobil). `@media (width >= 48rem)` içinde `:root { --text-2xl: 2rem; --text-3xl: 2.5rem; }`. Her kademenin `--line-height` değeri: `sm`, `base`, `lg` için 1.6; `xl`, `2xl`, `3xl` için 1.2.
+    - Yazı: `--text-*: initial;` sonra `--text-sm` 0.875rem, `--text-base` 1rem, `--text-lg` 1.125rem, `--text-xl` 1.5rem, `--text-2xl` 1.75rem (mobil), `--text-3xl` 2rem (mobil), `--text-4xl` 2.5rem (mobil). `@media (width >= 48rem)` içinde `:root { --text-2xl: 2rem; --text-3xl: 2.5rem; --text-4xl: 3.5rem; }`. Her kademenin `--line-height` değeri: `sm`, `base`, `lg` için 1.6; `xl`, `2xl`, `3xl` için 1.2; `4xl` için 1.05 ve `--text-4xl--letter-spacing: -0.01em` (YONLER "Karakter yönergesi" 1).
     - Font: `--font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;` ve `--font-serif: 'Source Serif 4', ui-serif, serif;`. Georgia, Segoe UI ya da emoji fontu yazılmaz.
     - `--font-sans--font-feature-settings: "cv05";` (Inter'de kuyruklu küçük "l", Efe kararı). Varsayılan font ailesi sans olduğu için `html`'e de uygulanır (`--default-font-feature-settings`). Tarayıcıda doğrulanır: `cv05` açık ve kapalıyken "l" glifi farklı genişlikte çizilir (canvas `measureText` ya da ekran görüntüsü). Fontsource woff2 alt kümesi özelliği taşımıyorsa raporlanır, paket değiştirilmez.
     - Köşe: `--radius-*: initial;` sonra `--radius-sm` 4px, `--radius-md` 6px.
@@ -374,7 +374,7 @@ it('uses only the CSP build of Alpine', fn () => expect(scanFor("/from\\s+'alpin
 - `throws on an unknown icon name`.
 
 - [ ] **Step 2: Testleri çalıştır, kırmızı olduklarını gör.** `welcome.blade.php` Georgia ve Segoe UI içerdiği için yasak testi kırmızı olmalıdır.
-- [ ] **Step 3: Dosyaları yaz.** Vitrin sayfasının ilk bölümleri: renk örnekleri (her token, adı ve hex'i), yazı ölçeği (her kademe, serif ve sans), boşluk ölçeği, ikonlar.
+- [ ] **Step 3: Dosyaları yaz.** Vitrin sayfası müşteriye gösterilecek kalitededir (YONLER "Karakter yönergesi" 7): `layouts.site` ile kurulur, üstte "Örnek ana sayfa" bileşimi için yer ayrılır (sonraki görevler doldurur), altında başlıklı katalog bölümleri bulunur. Bu görevin katalog bölümleri: renk örnekleri (her token, adı ve hex'i), yazı ölçeği (her kademe, serif ve sans, `4xl` dahil), boşluk ölçeği, ikonlar.
 - [ ] **Step 4: Doğrula.**
 
 Run: `docker compose restart node && docker compose exec node npm run build && docker compose exec -T app composer check`
@@ -440,9 +440,9 @@ Davranış (seçilen yönün düzeniyle):
 ### Görev 8: Footer, şerit başlık ve bant bileşenleri (frontend-implementer)
 
 **Files:**
-- Create: `resources/views/components/site-footer.blade.php`, `resources/views/components/page-header.blade.php`, `resources/views/components/breadcrumb.blade.php`, `resources/views/components/band.blade.php`
+- Create: `resources/views/components/site-footer.blade.php`, `resources/views/components/page-header.blade.php`, `resources/views/components/breadcrumb.blade.php`, `resources/views/components/band.blade.php`, `resources/views/components/stat-band.blade.php`, `resources/views/components/quote.blade.php`
 - Modify: `resources/views/layouts/site.blade.php` (varsayılan footer), `resources/views/onizleme/bilesenler.blade.php`
-- Test: `tests/Feature/Design/SiteFooterTest.php`, `tests/Feature/Design/PageHeaderTest.php`, `tests/Feature/Design/BandTest.php`
+- Test: `tests/Feature/Design/SiteFooterTest.php`, `tests/Feature/Design/PageHeaderTest.php`, `tests/Feature/Design/BandTest.php`, `tests/Feature/Design/StatBandTest.php`, `tests/Feature/Design/QuoteTest.php`
 
 **Interfaces:**
 - Consumes: `SiteMenu::tree(MenuLocation::Footer)`, `GeneralSettings`, `SocialSettings`, `FooterSettings`, `HomepageSettings::$public_benefit_text`; Görev 6–7 bileşenleri.
@@ -457,7 +457,10 @@ Davranış (seçilen yönün düzeniyle):
     - `breadcrumbs`: `array<int, array{label: string, url: ?string}>`. "Ana Sayfa" başa kendiliğinden eklenir, son öğenin `url`'i yoktur.
     - Yükseklik ince şerit kadardır: masaüstünde içerik + `py-8`'i geçmez.
   - `<x-breadcrumb :items />`: `<nav aria-label="Sayfa yolu"><ol>`, son öğede `aria-current="page"`.
-  - `<x-band tone="navy|muted" :title :text>` + `actions` slotu. Kamu yararı şeridi ve üyelik bandı bununla yapılır. Raptiye, kâğıt ya da gölgeli kutu kullanılmaz.
+  - `<x-band tone="navy|muted|tint" :title :text>` + `actions` slotu. Kamu yararı şeridi ve üyelik bandı bununla yapılır. Raptiye, kâğıt ya da gölgeli kutu kullanılmaz.
+  - `<x-stat-band :title :stats>` (`stats`: `array<int, array{value: string, label: string}>`): YONLER "Karakter yönergesi" 4. Rakamlar `<dl>` içinde (`<dt>` etiket, `<dd>` rakam; görsel sıra rakam üstte). Bölüm başlığı `h2`.
+  - `<x-quote :text :name :role :photo-src :photo-alt :href>`: YONLER "Karakter yönergesi" 5. `<figure><blockquote>` + `<figcaption>`. Fotoğraf yoksa baş harfler.
+  - Vitrinin "Örnek ana sayfa" bileşimine kamu yararı şeridi, üyelik bandı, Sayılarla (yer tutucu) ve alıntı (yer tutucu) eklenir.
 
 - [ ] **Step 1: Failing testleri yaz.** `SiteFooterTest`:
   - `shows the full name, address and contacts`: `org_full_name` ve `address` metinleri; telefon `href="tel:…"`.
@@ -472,6 +475,8 @@ Davranış (seçilen yönün düzeniyle):
 
   `BandTest`:
   - `renders the public benefit text verbatim`.
+
+  `StatBandTest`: `uses a description list with value and label`, `renders on the navy-dark surface`. `QuoteTest`: `uses figure, blockquote and figcaption`, `falls back to initials without a photo`.
 - [ ] **Step 2: Testleri çalıştır, kırmızı olduklarını gör.**
 - [ ] **Step 3: Bileşenleri yaz.**
 - [ ] **Step 4: Doğrula.** `docker compose exec node npm run build && docker compose exec -T app composer check`. Expected: PASS. Orkestratör vitrinde 375 ve 1366 px görüntülerini alır: `docs/tasarim/bilesenler/footer-*.png`, `page-header-*.png`.
@@ -480,10 +485,10 @@ Davranış (seçilen yönün düzeniyle):
 ### Görev 9: Kart, kişi kartı, ızgara, görsel ve kayan alan (frontend-implementer)
 
 **Files:**
-- Create: `resources/views/components/image.blade.php`, `resources/views/components/card.blade.php`, `resources/views/components/person-card.blade.php`, `resources/views/components/grid.blade.php`, `resources/views/components/slider.blade.php`
+- Create: `resources/views/components/image.blade.php`, `resources/views/components/card.blade.php`, `resources/views/components/person-card.blade.php`, `resources/views/components/grid.blade.php`, `resources/views/components/slider.blade.php`, `resources/views/components/news-layout.blade.php`
 - Create: `resources/js/components/slider.js` (`Alpine.data('slider')`)
 - Modify: `resources/views/onizleme/bilesenler.blade.php`
-- Test: `tests/Feature/Design/CardTest.php`, `tests/Feature/Design/PersonCardTest.php`, `tests/Feature/Design/SliderTest.php`, `tests/Feature/Design/ImageTest.php`
+- Test: `tests/Feature/Design/CardTest.php`, `tests/Feature/Design/PersonCardTest.php`, `tests/Feature/Design/SliderTest.php`, `tests/Feature/Design/ImageTest.php`, `tests/Feature/Design/NewsLayoutTest.php`
 
 **Interfaces:**
 - Produces:
@@ -495,7 +500,9 @@ Davranış (seçilen yönün düzeniyle):
     - Yapı: `<article>` içinde görsel (3:2), `<time datetime>`, başlık (`h3`, içinde tek `<a>`), özet.
     - Bağlantı `after:absolute after:inset-0` ile kartın tamamını kaplar. Kartın içinde başka bağlantı ya da buton yoktur.
     - Başlık ve özet 3 satırda kesilir (`line-clamp-3`). Kart `h-full flex flex-col`'dur.
-    - Görsel yoksa görsel alanı hiç basılmaz. Kart tarih + başlık + özet olarak kalır, ızgaradaki komşularıyla aynı yükseklikte durur.
+    - Görsel yoksa görsel alanı basılmaz; kart tipografik karta döner (`navy` zemin, beyaz serif başlık, `navy-tint` tarih; YONLER "Karakter yönergesi" 2) ve ızgaradaki komşularıyla aynı yükseklikte durur.
+    - `variant="default|feature|compact"`: `feature` büyük görsel + `2xl` başlık; `compact` yatay (solda 4:3 küçük görsel, sağda tarih + `lg` başlık, özet yok). Hepsi aynı tek bağlantı ve hover/focus kuralıyla (YONLER "Karakter yönergesi" 6).
+  - `<x-news-layout :posts>`: dergi düzeni (YONLER "Karakter yönergesi" 3); ilk haber `feature`, sonraki 3 haber `compact`. 1–3 haberle de düzgün görünür.
   - `<x-person-card :name :role :photo-src :photo-alt :href=null>`:
     - Kare fotoğraf, ad ve görev.
     - `href` verilirse kartın tamamı tıklanır (Revizyon 3. Bölüm · İç sayfalar 6).
@@ -503,6 +510,7 @@ Davranış (seçilen yönün düzeniyle):
   - `<x-grid cols="2|3|4|5">`: mobilde 1 (kişi kartında 2), `sm` 2, `lg`'de verilen sütun. Hücreler eşit yükseklikte. `cols=5` yalnız `xl`'de 5, `lg`'de 4.
   - `<x-slider :slides label="Öne çıkan haberler">`:
     - `slides`: `array<int, array{href:string, title:string, date:?CarbonInterface, excerpt:?string, imageSrc:?string, imageSrcset:?string, imageAlt:?string}>`.
+    - Düzen: YONLER "Karakter yönergesi" 2 (görsel 8/12, panel 4/12). Kapaksız slaytta panel tam genişliğe yayılır, başlık `4xl`.
     - WAI-ARIA APG Carousel kalıbı: kap `<section aria-roledescription="carousel" aria-label>`, her slayt `role="group" aria-roledescription="slide" aria-label="2 / 5"`.
     - Düğmeler: önceki, sonraki, durdur/oynat. Durdur/oynat düğmesinin etiketi "Durdur" ↔ "Oynat" olarak değişir.
     - Otomatik geçiş 7 saniyedir. Fare üzerindeyken ya da odak içerideyken durur.
@@ -533,6 +541,8 @@ Davranış (seçilen yönün düzeniyle):
   - `loads only the first image eagerly`.
   - `hides controls for a single slide`.
   - `uses real posts in the showcase`: vitrinde `sliderPosts()` ilk haberinin başlığı var.
+
+  `NewsLayoutTest`: `puts the first post in the feature card and the next three in compact cards`, `renders well with a single post`. `CardTest`'e: `shows a typographic card without an image`.
 - [ ] **Step 2: Testleri çalıştır, kırmızı olduklarını gör.**
 - [ ] **Step 3: Bileşenleri yaz.** Görsel URL'leri vitrinde yalnız `coverUrl()`, `coverSrcset()` ve `photoUrl()` ile alınır (Global Constraints).
 - [ ] **Step 4: Doğrula.** `docker compose exec node npm run build && docker compose exec -T app composer check`. Expected: PASS.
