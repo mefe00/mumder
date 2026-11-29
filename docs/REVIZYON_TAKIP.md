@@ -233,6 +233,8 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | Türkçe `auth`, `passwords`, `pagination` metinleri laravel-lang 15.39.2 ile hizalandı (paket eklenmedi; SafeUrl mesajı bizim üslubumuzla kaldı) | Efe kararı (2026-11-29) | Tamam | `c377354` |
 | Doğrulama mesajlarında alan adları Türkçe olsun ("Password tekrarı eşleşmiyor" → "Parola tekrarı eşleşmiyor"): `lang/tr/validation.php` `attributes` dizisine `password`, `password_confirmation`, `email`, `name` vb. | Efe, panel notları (2026-11-29) | F3 Görev 1 | — |
 | F7: Panel menüsü rol bazlı sadeleşsin. Editör ve diğer roller yalnız işine yarayan bölümleri görür; gruplar mantıklı sırada | Efe, panel notları (2026-11-29) | F7'de yapılacak | — |
+| Projelere yayın durumu (taslak/yayında); ilerleme durumu `progress` kolonuna taşınır. Eski siteden gelen projeler taslak olarak aktarılır, görselleri alınmaz | Efe kararı (2026-11-29), Faz 3 planı karar 2 | F3 Görev 9 | — |
+| F8: Yayına geçişte canlı döküm **boş üretim veritabanına** aktarılır (`migrate --seed` → `mumder:create-admin` → `mumder:import --dry-run` → rapor kontrolü → `mumder:import`). Staging'deki deneme aktarımları üretime taşınmaz | Efe kararı (2026-11-29), Faz 3 planı karar 5 | F8 yayın planına eklenecek | — |
 | F8 (teslim): Dernek için Türkçe, ekran görüntülü, kısa panel kullanım kılavuzu: haber/etkinlik ekleme, sayfa düzenleme, görsel yükleme, başvuru işleme, MFA kurulumu | Efe, panel notları (2026-11-29) | F8'de teslimle birlikte | — |
 
 ## Açık noktalar

@@ -74,7 +74,7 @@ Bu tablo `App\Import\Legacy\LegacySchema::COLUMNS`'un kaynağıdır. Görev 3 on
 | `kaynak_id` | — (aktarılmaz) | Eski JS kimliği. Raporda yalnız iz için yazılır |
 | `ad_soyad` | `name` | Olduğu gibi. Büyük harfli isim ve olası aynı kişi raporda işaretlenir |
 | `slug` | — (aktarılmaz) | `HasUniqueSlug` isimden yeniden üretir |
-| `gorsel_yolu` | `photo` medyası, `photo_alt = name` | Yerel yol → dosya kopyalanır. `placehold.co` → görsel yok + "yer tutucu görsel". Boş → görsel yok + "görsel yok". Dosya yok → "eksik dosya". Başka bir URL → "uzak görsel, indirilmedi" |
+| `gorsel_yolu` | `photo` medyası, `photo_alt = name` | Yerel yol → dosya kopyalanır. `placehold.co` → aktarılmaz, kişi görselsiz gelir + "yer tutucu görsel vardı". Boş → görsel yok + "görsel yok". Dosya yok → "eksik dosya". Başka bir URL → "uzak görsel, indirilmedi" |
 | `biyografi` | `bio` | `LegacyHtml::toRichText()`. Boş → `null` + "biyografi boş". Temizlikte metin kaybı olursa işaretlenir |
 | `ulke` | `representatives.location_name` | Yalnız `ulke-temsilciligi`. Başka kategoride doluysa "eşlenmeyen değer" |
 | `telefon` | `representatives.contact_phone` | Yalnız `ulke-temsilciligi`. Olduğu gibi; iki numara ayrılmaz |
@@ -169,12 +169,14 @@ Statik HTML sayfalarının eşlemesi Görev 6'da, URL eşlemesi Görev 7'dedir.
 | 0 | 3. İmport altyapısı | — | `2026_12_06_030000` – `2026_12_06_035959` |
 | 1 | 4. Kişiler, kurullar, temsilciler, mezunlar | 3 | — |
 | 1 | 5. Haberler, etkinlikler, mükerrer adaylar | 2, 3 | — |
-| 1 | 6. Statik HTML: anlaşmalı kurumlar, projeler, üç sayfa metni | 2, 3 | — |
+| 0 | 9. Projelere yayın durumu | — | `2026_12_06_090000` – `2026_12_06_095959` |
+| 1 | 6. Statik HTML: anlaşmalı kurumlar, projeler, üç sayfa metni | 2, 3, 9 | — |
 | 2 | 7. Yönlendirme haritası ve dosyalar | 4, 5, 6 | — |
 | 3 | 8. Uçtan uca doğrulama ve yerel çalıştırma | hepsi | — |
 
-- Bir dalgada en fazla 3 uygulayıcı aynı anda çalışır. Dalga 1'in üç görevi ayrı dosyalara dokunur.
-- **Ortak dosyalar** (F3): `app/Import/Legacy/{ImportContext,ImportReport,LegacySchema,LegacyMap}.php`, `app/Console/Commands/ImportLegacy.php`, `composer.*`, `compose.yaml`, `config/database.php`, `lang/**`. Dalga 1–2 görevleri bunlara dokunmaz. Ek bir ihtiyaç doğarsa uygulayıcı raporuna "Entegrasyon ihtiyacı" başlığıyla yazar.
+- Bir dalgada en fazla 3 uygulayıcı aynı anda çalışır. Dalga 0'da önce 1, 3 ve 9 başlar; 1 bitince 2 başlar. Dalga 1'in üç görevi ayrı dosyalara dokunur.
+- Görev numaraları sabit kaldı; Görev 9 onaydan sonra eklendi (karar 2).
+- **Ortak dosyalar** (F3): `app/Import/Legacy/{ImportContext,ImportReport,LegacySchema,LegacyMap}.php`, `app/Console/Commands/ImportLegacy.php`, `composer.*`, `compose.yaml`, `config/database.php`, `lang/**`, `app/Models/Project.php`. Dalga 1–2 görevleri bunlara dokunmaz. Ek bir ihtiyaç doğarsa uygulayıcı raporuna "Entegrasyon ihtiyacı" başlığıyla yazar.
 
 ---
 
@@ -315,7 +317,7 @@ Statik HTML sayfalarının eşlemesi Görev 6'da, URL eşlemesi Görev 7'dedir.
   - `SourcePathTest`:
     - `sourcePath('../../.env')`, `'/etc/passwd'` ve kökün dışına işaret eden sembolik bağ için `null`.
     - `image/Kurumsal/İl-Temsilciligi/a.webp` için gerçek yol.
-    - `attachImage()`: `https://placehold.co/…` → `null` + `missingImage(reason: 'yer tutucu görsel')`; `https://example.com/x.webp` → `null` + `'uzak görsel, indirilmedi'`; olmayan dosya → `'eksik dosya'`.
+    - `attachImage()`: `https://placehold.co/…` → `null` + `missingImage(reason: 'yer tutucu görsel vardı')`; `https://example.com/x.webp` → `null` + `'uzak görsel, indirilmedi'`; olmayan dosya → `'eksik dosya'`.
   - `DryRunTest`: Ad hoc bir test adımı `ctx->write()` içinde bir `Person` oluşturur ve `attachImage` çağırır. `--dry-run` ile:
     - Varsayılan bağlantıda `insert|update|delete` sorgusu sayısı 0 (`DB::listen`).
     - `Storage::disk('public')` boş.
@@ -372,7 +374,7 @@ Statik HTML sayfalarının eşlemesi Görev 6'da, URL eşlemesi Görev 7'dedir.
   - `PeopleImportTest`:
     - 3 kişilik fikstür: biri `image/Kurumsal/İl-Temsilciligi/a.webp` var, biri `placehold.co`, biri boş görsel ve boş biyografi.
     - 3 `Person` oluşur. İlkinin `photo` medyası var; `custom_properties.legacy_path` `image/Kurumsal/İl-Temsilciligi/a.webp`; `photo_alt` isimdir.
-    - Rapor "yer tutucu görsel", "görsel yok" ve "biyografi boş" içerir.
+    - `placehold.co` kişisinin `photo` medyası yoktur. Rapor "yer tutucu görsel vardı", "görsel yok" ve "biyografi boş" içerir.
     - `aktif = 0` kişi çöpte oluşur.
     - `twitter_url = 'javascript:alert(1)'` → `x_url` `null` ve rapor işareti.
     - `ad_soyad = 'ADEM DOĞAN'` → isim olduğu gibi yazılır; rapor "büyük harfli isim" içerir.
@@ -452,15 +454,15 @@ Statik HTML sayfalarının eşlemesi Görev 6'da, URL eşlemesi Görev 7'dedir.
 
 ### Task 6: Statik HTML — anlaşmalı kurumlar, projeler, üç sayfa metni
 
-**Kapsam kararı** (onayına sunuluyor, bkz. "Onay bekleyen kararlar" 1–2): Veritabanında olmayan ama eski sitede yazılı duran içerik, elle yeniden yazılmasın diye aktarılır. Yalnız aşağıdaki kaynaklar okunur. Seçici bulunamazsa o kaynak "kaynak bulunamadı" ile atlanır, komut durmaz.
+**Kapsam kararı** (Efe onayı, bkz. "Alınan kararlar" 1–2): Veritabanında olmayan ama eski sitede yazılı duran içerik, elle yeniden yazılmasın diye aktarılır. Yalnız aşağıdaki kaynaklar okunur. Seçici bulunamazsa o kaynak "kaynak bulunamadı" ile atlanır, komut durmaz.
 
 | Kaynak | Seçici | Hedef | Kural |
 |---|---|---|---|
 | `kurum.html` | her `.card` | `partner_institutions` | `.card-title` → `name`; `.card-subtitle` → `category`; `.discount-badge` + `.card-details` → `benefit` (`"%25 İndirim. İstanbul genelinde…"`); `img@src` → `logo` medyası, `logo_alt = name`; sıra → `sort_order`; `url`, `valid_until` `null`. Anahtar: `('html', 'kurum.html#<n>')` |
-| `Projeler.html` | her `.project-card` | `projects`, **çöpte** (soft deleted) | `.project-title` → `name`; `.project-slogan` (tırnaksız) → `summary`; `.project-description` → `body` (`<p>…</p>`); `status = yuruyor`; sıra → `sort_order`. Görsel aktarılmaz (stok). `.project-tag`, `.project-meta`, "Destek Ol" butonu ve taahhüt bölümü aktarılmaz, raporda listelenir. Her proje "İngilizce ad; Türkçe ad ve güncel durum ★ müşteriden. Girilince çöp kutusundan geri alın" ile işaretlenir (3. Bölüm · İç sayfalar 4) |
-| `tarihcemiz.html` | `.tarihce-container` iç HTML'i | `pages` slug `tarihcemiz` → `body` | Yalnız sayfa gövdesi boşsa ya da seeder yer tutucusuysa (`SiteStructureSeeder::PLACEHOLDER`). Değilse "sayfa düzenlenmiş, dokunulmadı". "Orbitron" gibi stil bilgisi temizlikte gider |
+| `Projeler.html` | her `.project-card` | `projects`, **taslak** (`status = draft`, Görev 9) | `.project-title` → `name`; `.project-slogan` (tırnaksız) → `summary`; `.project-description` → `body` (`<p>…</p>`); `progress = yuruyor`; sıra → `sort_order`. Görsel aktarılmaz (stok). `.project-tag`, `.project-meta`, "Destek Ol" butonu ve taahhüt bölümü aktarılmaz, raporda listelenir. Her proje "İngilizce ad; Türkçe ad ve güncel durum ★ müşteriden. Girilince yayımlayın" ile işaretlenir (3. Bölüm · İç sayfalar 4) |
+| `tarihcemiz.html` | `.tarihce-container` iç HTML'i | `pages` slug `tarihcemiz` → `body` | Yalnız sayfa gövdesi boşsa ya da seeder yer tutucusuysa (`SiteStructureSeeder::PLACEHOLDER`). Değilse "sayfa düzenlenmiş, dokunulmadı". "Orbitron" gibi stil bilgisi temizlikte gider. Raporda: "Yeni metin bekleniyor (revizyon listesi)" (★ SPEC §9) |
 | `degerlerimiz.html` | her `.value-card` | `pages` slug `degerlerimiz` → `body` | Her kart `<h3>başlık</h3><p>metin</p>` olur. Yer tutucu kuralı aynı |
-| `baskanmesaj.html` | `.message-text` iç HTML'i | `pages` slug `baskandan-mesaj` → `body` | Yer tutucu kuralı aynı. Raporda: "Kamu yararı yılı 2018 → 2019 kontrol edilmeli" (2. Bölüm · İçerik 6), "çift isim, fazla tırnak" (2. Bölüm · Görsel 2). Metin değiştirilmez. Başkan fotoğrafı aktarılmaz (★ yeni fotoğraf) |
+| `baskanmesaj.html` | `.message-text` iç HTML'i | `pages` slug `baskandan-mesaj` → `body` | Yer tutucu kuralı aynı. Raporda: "Yeni metin bekleniyor (revizyon listesi)" (★ SPEC §9), "Kamu yararı yılı 2018 → 2019 kontrol edilmeli" (2. Bölüm · İçerik 6), "çift isim, fazla tırnak" (2. Bölüm · Görsel 2). Metin değiştirilmez. Başkan fotoğrafı aktarılmaz (★ yeni fotoğraf) |
 
 Aktarılmayan statik sayfalar (raporun "Eşlenmeyen kaynak" bölümüne sabit olarak yazılır):
 
@@ -487,8 +489,8 @@ Aktarılmayan statik sayfalar (raporun "Eşlenmeyen kaynak" bölümüne sabit ol
 
 - [ ] **Step 1: Failing tests** (`StaticHtmlImportTest`):
   - 2 kartlı `kurum.html` → 2 kurum; `benefit` rozet ve metni içerir; logo medyası ve `logo_alt` var.
-  - 2 kartlı `Projeler.html` → 2 proje, ikisi de `onlyTrashed()`'da; `cover` medyası yok; rapor "Türkçe ad ★" içerir.
-  - Gövdesi yer tutucu olan `tarihcemiz` sayfası dolar.
+  - 2 kartlı `Projeler.html` → 2 proje, ikisi de `status = draft`, çöpte değil, `Project::published()` boş; `cover` medyası yok; rapor "Türkçe ad ★" içerir.
+  - Gövdesi yer tutucu olan `tarihcemiz` sayfası dolar; rapor "Yeni metin bekleniyor (revizyon listesi)" içerir. `baskandan-mesaj` için de aynı işaret.
   - Gövdesi önceden düzenlenmiş `degerlerimiz` sayfasına dokunulmaz; rapor "sayfa düzenlenmiş, dokunulmadı".
   - `baskanmesaj.html`'de "2018" geçiyorsa rapor kamu yararı işaretini içerir.
   - Dosya yoksa → atlanan, "kaynak bulunamadı".
@@ -598,27 +600,62 @@ Yönlendirilmeyenler (raporda sabit liste): `/admin/**` (eski panel; yeni panel 
   - `LEGACY_SITE_PATH`.
   - Dry-run → rapor okuma → gerçek çalıştırma.
   - Raporun bölümleri ve editöre devredilecek işaretler.
-  - Yayından önce canlı dökümle yeniden çalıştırma sırası:
-    - Staging'de editör henüz içerik düzenlemediyse temiz veritabanına (`migrate:fresh --seed` + import) yapılır.
-    - Düzenlediyse mevcut veritabanına ek aktarım yapılır; yalnız yeni kayıtlar gelir, değişenler raporda listelenir.
+  - Yayına geçiş (karar 5): canlı döküm **boş üretim veritabanına** aktarılır: `migrate --seed`, `mumder:create-admin`, `mumder:import --dry-run`, rapor kontrolü, `mumder:import`. Staging'de yapılan deneme aktarımları üretime taşınmaz.
 - [ ] **Step 5: Kapanış (orkestratör).**
   - `docs/REVIZYON_TAKIP.md` güncellenir:
     - 2. Bölüm · İçerik 2, 3, 4, 5 ve 3. Bölüm · Ana sayfa 2: F3 kısmı tamam ("Sürüyor (F3 raporu hazır)", commit).
     - 2. Bölüm · Çalışmayan öğeler 1 ve 3. Bölüm · İç sayfalar 4: rapor bağlantısıyla.
-    - Liste dışı "blok öğeleri" ve "Türkçe alan adları" satırları "Tamam".
+    - Liste dışı "blok öğeleri", "Türkçe alan adları" ve "projelere yayın durumu" satırları "Tamam".
   - Faz raporu verilir, onay beklenir.
 - [ ] **Step 6: Commit** `test: cover the full legacy import end to end` + `docs: add legacy import runbook`. Push, CI yeşil.
 
 ---
 
-## Onay bekleyen kararlar
+### Task 9: Projelere yayın durumu (taslak/yayında)
 
-1. **Statik HTML aktarımı (Görev 6).** Öneri: dahil. 9 anlaşmalı kurum, 6 proje metni ve 3 sayfa metni elle yazılmasın. İstemezsen Görev 6 çıkar, bu kaynaklar "eşlenmeyen kaynak" listesine geçer.
-2. **Projeler çöp kutusuna aktarılır.** Proje adları İngilizce ve durumları bilinmiyor (★). `projects` tablosunda taslak durumu yok. Yayında görünmesinler diye çöpte dururlar; editör Türkçe adı ve durumu girip geri alır. Alternatif: projeleri hiç aktarmamak.
+**Kaynak:** Efe kararı 2 (2026-11-29). Projeler SPEC §2'deki genel yayın kuralına bağlanır: `status` (draft/published) + `published_at`. Böylece aktarılan projeler taslak gelir.
+
+**Ad çakışması:** `Publishable` trait'i ve `publishable()` Blueprint makrosu `status` kolonunu kullanır. Projelerde bu ad bugün ilerleme durumunu (`ProjectStatus`: yürüyor/tamamlandı/askıda) tutuyor. Bu yüzden ilerleme kolonu `progress` olarak yeniden adlandırılır. Enum adı `ProjectStatus` aynı kalır.
+
+**Files:**
+- Create: `database/migrations/2026_12_06_090000_add_publishing_to_projects_table.php`
+- Modify: `app/Models/Project.php`, `database/factories/ProjectFactory.php`, `app/Filament/Resources/Projects/Schemas/ProjectForm.php`, `app/Filament/Resources/Projects/Tables/ProjectsTable.php`, `app/Filament/Widgets/DraftsWidget.php` (kaynak listesine `ProjectResource`)
+- Modify (orkestratör, commit'ten önce): `docs/SPEC.md` §2 `projects` satırı → "name (Türkçe), slug, summary, body, progress (yürüyor|tamamlandı|askıda), status + published_at (yayın), cover, sort_order"
+- Test: `tests/Feature/Content/ProjectTest.php`, projelere değen diğer testler (`grep -rln "Project" tests`), `tests/Feature/MigrationRollbackTest.php` değişmeden geçer
+- Dokunulmaz: `app/Models/Concerns/Publishable.php`, `app/Filament/Forms/PublishSection.php`, `app/Enums/ProjectStatus.php`, import dosyaları
+
+**Interfaces:**
+- Produces:
+  - `projects.progress` (string 16, index): eski `status` değerleri olduğu gibi taşınır.
+  - `projects.status` (string 16, varsayılan `draft`, index) ve `projects.published_at` (nullable dateTime, index): `publishable()` makrosuyla.
+  - `Project` `Publishable` kullanır. Cast `progress => ProjectStatus`. Fillable'da `progress`, `status`, `published_at` var.
+  - Görev 6 projeleri `['progress' => ProjectStatus::Running, 'status' => PublishStatus::Draft]` ile oluşturur.
+
+- [ ] **Step 1: Failing tests** (`ProjectTest`'e):
+  - Yeni proje varsayılan olarak `status = draft` ve `Project::published()` sonucunda yok.
+  - `status = published` ve tarih boşken kaydedilirse `published_at` dolar.
+  - İleri tarihli proje `isScheduled()`.
+  - `progress` `ProjectStatus` enum'una cast edilir.
+  - Panel formunda `PublishSection` alanları ve "Proje durumu" etiketli `progress` seçimi var; kayıt formdan taslak ve yayında olarak oluşturulabilir.
+  - Tabloda yayın durumu sütunu ve `progress` filtresi çalışır.
+  - Taslak bir proje `DraftsWidget`'ta listelenir.
+  - Migration testi: `status` kolonunda `tamamlandi` olan bir satır migration sonrası `progress = tamamlandi`, `status = published`, `published_at = created_at`. Var olan projeler görünür kalsın diye yayında sayılır; üretimde henüz proje yok. `down()` ters işlemi yapar.
+- [ ] **Step 2:** FAIL.
+- [ ] **Step 3:** Migration (`renameColumn` + `publishable()` + veri güncellemesi), model, factory, form (`PublishSection::make()` Posts formundaki gibi), tablo (yayın durumu sütunu Posts tablosundaki kalıpla) ve widget yazılır.
+- [ ] **Step 4:** PASS, `composer check` yeşil, `migrate:rollback` temiz.
+- [ ] **Step 5: Commit** `feat: add draft and publish states to projects`.
+
+---
+
+## Alınan kararlar (Efe, 2026-11-29)
+
+1. **Statik HTML aktarımı (Görev 6): evet.** Başkan'dan Mesaj ve Tarihçe raporda "Yeni metin bekleniyor (revizyon listesi)" diye işaretlenir.
+2. **Projeler çöpe değil, taslak olarak gelir.** Projelere yayın durumu eklenir (Görev 9). Görselleri alınmaz.
 3. **Aynı isimli kişiler birleştirilmez.** Eski verideki 147 kayıt 147 kişi olur. "Hasan Güneş" gibi olası aynı kişiler raporda listelenir. Birleştirme panelde, görevlerin kişisi değiştirilerek editör tarafından yapılır.
-4. **Eski görsel adresleri yönlendirme tablosuna satır olarak girmez.** 270 satır panelin yönlendirme listesini doldururdu. Bunun yerine bilinmeyen `/uploads/…` ve `/image/…` istekleri medya kaydındaki `legacy_path` üzerinden 301'lenir (Görev 7).
-5. **Tekrar çalıştırmada güncelleme yok.** Daha önce aktarılmış kayıtlar kaynakta değişse de güncellenmez, yalnız raporlanır. Böylece editörün panelde yaptığı düzeltmeler hiçbir zaman ezilmez.
-6. **"Duyuru" başlıklı haberler** (iki Genel Kurul duyurusu) Haber türüyle aktarılır, raporda "Duyuru olabilir" diye işaretlenir.
+4. **Eski görsel adresleri yönlendirme tablosuna satır olarak girmez.** Bilinmeyen `/uploads/…` ve `/image/…` istekleri medya kaydındaki `legacy_path` üzerinden 301'lenir (Görev 7).
+5. **Tekrar çalıştırmada güncelleme yok.** Daha önce aktarılmış kayıtlar kaynakta değişse de güncellenmez, yalnız raporlanır. **Yayına geçişte canlı döküm boş üretim veritabanına aktarılır** (F8 planına ve REVIZYON_TAKIP'e işlendi).
+6. **"Duyuru" başlıklı haberler** Haber türüyle aktarılır, raporda "Duyuru olabilir" diye işaretlenir.
+7. **Ek:** `placehold.co` yer tutucu görselleri aktarılmaz. O kişiler görselsiz gelir, raporda "yer tutucu görsel vardı" diye listelenir.
 
 ## Faz 3 kabul kriterleri
 
