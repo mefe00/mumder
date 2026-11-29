@@ -5,7 +5,8 @@
     title        required. The tab reads "{title} | MÜMDER"; the home page passes "MÜMDER" and gets just that.
     description  optional meta description.
     noindex      adds <meta name="robots" content="noindex, nofollow"> (local previews).
-    header, footer slots: the site header and footer; nothing is printed when a slot is empty.
+    header slot: the site header. Empty, it is <x-site-header> with the header menu and the current path; a filled slot replaces it.
+    footer slot: the site footer; nothing is printed when it is empty.
 --}}
 @props(['title', 'description' => null, 'noindex' => false])
 
@@ -26,9 +27,11 @@
 <body class="flex min-h-dvh flex-col">
     <a href="#icerik" class="sr-only rounded-md bg-navy px-4 py-3 font-medium text-white focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50">İçeriğe atla</a>
 
-    @isset($header)
+    @if (isset($header) && trim((string) $header) !== '')
         {{ $header }}
-    @endisset
+    @else
+        <x-site-header :menu="\App\Support\SiteMenu::tree(\App\Enums\MenuLocation::Header)" :current-path="request()->path()" />
+    @endif
 
     <main id="icerik" tabindex="-1" class="flex-1 focus:outline-none">
         {{ $slot }}
