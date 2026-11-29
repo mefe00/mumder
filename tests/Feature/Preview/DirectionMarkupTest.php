@@ -246,6 +246,23 @@ it('offers the mobile menu as a labelled dialog with a menu button', function (s
         ->and(Dom::count($html, '//*[@role="dialog"][@aria-modal="true"][@aria-label="Menü"]'))->toBe(1);
 })->with(['yon-a', 'yon-b']);
 
+it('keeps the mobile menu buttons at full height in the vertical stack', function (string $yon) {
+    $this->seed([BoardsSeeder::class, SiteStructureSeeder::class]);
+
+    $html = directionHtml($this, directionPages($yon)['home']);
+    $buttons = Dom::query($html, '//*[@id="mobil-menu"]//a[normalize-space(.)="Üye Ol" or normalize-space(.)="Destek Ol"]');
+
+    expect($buttons->length)->toBe(2);
+
+    foreach ($buttons as $button) {
+        $classes = preg_split('/\s+/', $button->getAttribute('class'));
+
+        // The container is a column on mobile: a plain flex-1 would size the height from zero. Only sm:flex-1 (row) is allowed.
+        expect($classes)->not->toContain('flex-1')
+            ->and($classes)->toContain('h-12', 'sm:flex-1');
+    }
+})->with(['yon-a', 'yon-b']);
+
 it('renders the slider as an accessible carousel with controls', function (string $yon) {
     foreach (range(1, 6) as $i) {
         Post::factory()->published()->create(['title' => "Kayan haber {$i}", 'published_at' => now()->subDays($i)]);
