@@ -30,3 +30,25 @@ it('rejects control characters and null', function () {
 });
 
 it('trims surrounding whitespace', fn () => expect(SafeUrl::clean('  https://a.co  '))->toBe('https://a.co'));
+
+it('rejects hostile site-relative paths even when relative is allowed', function (string $in) {
+    expect(SafeUrl::clean($in, allowRelative: true))->toBeNull();
+})->with([
+    'protocol-relative' => ['//evil.com'],
+    'slash backslash' => ['/\\evil.com'],
+    'backslash inside' => ['/burs\\x'],
+    'tab after slash' => ["/\t/evil.com"],
+    'newline inside' => ["/burs\n/x"],
+    'carriage return inside' => ["/burs\r/x"],
+    'space inside' => ['/a b'],
+    'nul byte' => ["/a\0b"],
+    'no leading slash' => ['burs'],
+    'javascript scheme' => ['javascript:alert(1)'],
+    'data scheme' => ['data:text/html,x'],
+]);
+
+it('accepts clean site-relative paths with query and fragment', function (string $in) {
+    expect(SafeUrl::clean($in, allowRelative: true))->toBe($in);
+})->with(['/burs', '/burs/burs-ver', '/medya/haberler?x=1#a', '/']);
+
+it('trims surrounding whitespace around a site-relative path', fn () => expect(SafeUrl::clean("  /burs\n", allowRelative: true))->toBe('/burs'));

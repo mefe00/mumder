@@ -29,9 +29,9 @@ class ServiceForm
                             ->maxLength(300),
                         TextInput::make('link')
                             ->label('Bağlantı')
-                            ->helperText('Tam adres (https://...), mailto: veya tel: bağlantısı.')
+                            ->helperText('Site içi yol (/burs gibi), tam adres (https://...), mailto: veya tel: bağlantısı.')
                             ->maxLength(500)
-                            ->rule(new SafeUrlRule),
+                            ->rule(new SafeUrlRule(true)),
                     ]),
                 Section::make('Görsel')
                     ->description('İsteğe bağlı.')

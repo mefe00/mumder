@@ -35,7 +35,7 @@ class Service extends Model implements HasMedia
     protected function casts(): array
     {
         return [
-            'link' => SafeUrlCast::class,
+            'link' => SafeUrlCast::class.':relative',
             'image_focal_x' => 'integer',
             'image_focal_y' => 'integer',
         ];
