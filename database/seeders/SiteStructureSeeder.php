@@ -22,7 +22,7 @@ use RuntimeException;
  */
 class SiteStructureSeeder extends Seeder
 {
-    private const PLACEHOLDER = '<p>İçerik hazırlanıyor.</p>';
+    public const PLACEHOLDER = '<p>İçerik hazırlanıyor.</p>';
 
     /**
      * Pages as [title, parent slug, template, options, slug]. The slug is made from the title when left out.
