@@ -19,5 +19,8 @@ Route::get('/panel-dosya/{media}', PrivateMediaController::class)
     ->middleware(['signed', AuthenticatePanelFile::class])
     ->name('private-media');
 
+// Local-only design previews (404 elsewhere); before the fallback so they never reach the redirect table.
+require __DIR__.'/onizleme.php';
+
 // Keep last: unknown paths are looked up in the redirect table, everything else is a 404.
 Route::fallback(RedirectFallbackController::class);
