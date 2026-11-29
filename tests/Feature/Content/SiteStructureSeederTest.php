@@ -148,13 +148,65 @@ it('gives group items without a page of their own the target of their first chil
     }
 });
 
-it('builds the flat footer menu', function () {
+it('seeds the footer about column', function () {
     $this->seed(SiteStructureSeeder::class);
 
-    expect(menuOutline(MenuLocation::Footer))->toBe([
+    $outline = menuOutline(MenuLocation::Footer);
+
+    expect($outline)->toBe([
+        'Hakkımızda',
+        '  Biz Kimiz',
+        '  Başkan\'dan Mesaj',
+        '  Yönetim',
+        '  Kurucularımız ve Önceki Dönem Başkanlarımız',
+        '  Temsilciliklerimiz',
+        '  Tüzük ve Raporlar',
         'Logo ve Basın Kiti', 'KVKK', 'Çerez Politikası',
-        'Burs Başvurusu', 'Burs Ver', 'Üye Ol', 'Etkinlikler', 'Haberler', 'İletişim',
     ])->and(MenuItem::query()->where('location', MenuLocation::Footer)->where('is_button', true)->count())->toBe(0);
+
+    $about = MenuItem::query()->where('location', MenuLocation::Footer)->where('label', 'Hakkımızda')->firstOrFail();
+    $headerAbout = MenuItem::query()->where('location', MenuLocation::Header)->where('label', 'Hakkımızda')->firstOrFail();
+
+    expect($about->page->path())->toBe('/hakkimizda')
+        ->and($about->children->map(fn (MenuItem $item): ?string => $item->targetUrl())->all())
+        ->toBe($headerAbout->children->map(fn (MenuItem $item): ?string => $item->targetUrl())->all());
+});
+
+it('seeds the about description', function () {
+    $this->seed(SiteStructureSeeder::class);
+
+    $about = MenuItem::query()->where('location', MenuLocation::Header)->where('label', 'Hakkımızda')->firstOrFail();
+
+    expect($about->description)->toBe('Derneğimizin tarihçesi, değerleri, kurulları ve temsilcilikleri.')
+        ->and(MenuItem::query()->where('location', MenuLocation::Header)->whereNotNull('description')->count())->toBe(1)
+        ->and(MenuItem::query()->where('location', MenuLocation::Footer)->whereNotNull('description')->count())->toBe(0);
+});
+
+it('fills a missing about description without touching other fields', function () {
+    $this->seed(SiteStructureSeeder::class);
+
+    $about = MenuItem::query()->where('location', MenuLocation::Header)->where('label', 'Hakkımızda')->firstOrFail();
+    $about->description = null;
+    $about->label = 'Hakkımızda';
+    $about->saveQuietly();
+    MenuItem::query()->whereKey($about->id)->toBase()->update(['updated_at' => '2020-01-01 00:00:00']);
+    $before = $about->fresh()->only(['label', 'page_id', 'url', 'sort_order', 'parent_id', 'is_button', 'updated_at']);
+    $count = MenuItem::query()->count();
+
+    $this->seed(SiteStructureSeeder::class);
+
+    $after = $about->fresh();
+
+    expect($after->description)->toBe('Derneğimizin tarihçesi, değerleri, kurulları ve temsilcilikleri.')
+        ->and($after->only(['label', 'page_id', 'url', 'sort_order', 'parent_id', 'is_button', 'updated_at']))->toEqual($before)
+        ->and($after->updated_at->format('Y-m-d H:i:s'))->toBe('2020-01-01 00:00:00')
+        ->and(MenuItem::query()->count())->toBe($count);
+
+    // An edited description stays.
+    $after->update(['description' => 'Düzenlendi.']);
+    $this->seed(SiteStructureSeeder::class);
+
+    expect($after->fresh()->description)->toBe('Düzenlendi.');
 });
 
 it('creates every fixed page as a draft with the placeholder body', function () {
@@ -222,7 +274,7 @@ it('keeps edits made in the panel when run again', function () {
 
     Page::query()->where('slug', 'tarihcemiz')->update(['title' => 'Tarihçemiz (düzenlendi)', 'body' => '<p>Gerçek metin.</p>', 'status' => 'published']);
     Page::query()->where('slug', 'degerlerimiz')->firstOrFail()->delete();
-    MenuItem::query()->where('label', 'Burs Ver')->where('location', MenuLocation::Footer)->delete();
+    MenuItem::query()->where('label', 'Logo ve Basın Kiti')->where('location', MenuLocation::Footer)->delete();
     MenuItem::query()->where('label', 'KVKK')->update(['label' => 'Kişisel Verilerin Korunması']);
 
     $this->seed(SiteStructureSeeder::class);
@@ -235,7 +287,7 @@ it('keeps edits made in the panel when run again', function () {
         ->and(Page::onlyTrashed()->pluck('slug')->all())->toBe(['degerlerimiz'])
         ->and(MenuItem::query()->where('label', 'KVKK')->exists())->toBeFalse()
         ->and(MenuItem::query()->where('label', 'Kişisel Verilerin Korunması')->count())->toBe(1)
-        ->and(MenuItem::query()->where('location', MenuLocation::Footer)->where('label', 'Burs Ver')->exists())->toBeFalse();
+        ->and(MenuItem::query()->where('location', MenuLocation::Footer)->where('label', 'Logo ve Basın Kiti')->exists())->toBeFalse();
 });
 
 it('fills slugs and orders itself when model events are disabled', function () {

@@ -8,15 +8,13 @@ use App\Models\Page;
 use Illuminate\Support\Collection;
 
 /**
- * Builds the header or footer menu as a tree of MenuNode, read fresh on every call (caching comes in F7).
+ * Builds the header (three levels) or footer (two levels) menu as a tree of MenuNode, read fresh on every call (caching comes in F7).
  *
  * Two queries in total: the menu items and the pages (trashed included, so a hierarchical path can be
  * resolved in memory). An item whose page is a draft, scheduled or deleted is left out with everything below it.
  */
 class SiteMenu
 {
-    public const MAX_LEVEL = MenuItem::MAX_LEVEL;
-
     /**
      * Items whose page is a draft or scheduled are kept only with $includeDrafts (local previews);
      * items whose page is deleted or missing never appear.
@@ -30,14 +28,14 @@ class SiteMenu
         foreach (MenuItem::query()
             ->where('location', $location)
             ->ordered()
-            ->get(['id', 'location', 'parent_id', 'label', 'page_id', 'url', 'sort_order', 'is_button', 'button_style']) as $item) {
+            ->get(['id', 'location', 'parent_id', 'label', 'description', 'page_id', 'url', 'sort_order', 'is_button', 'button_style']) as $item) {
             $items[(int) $item->parent_id][] = $item;
         }
 
         /** @var Collection<int, Page> $pages */
         $pages = Page::withTrashed()->get(['id', 'parent_id', 'slug', 'status', 'published_at', 'deleted_at'])->keyBy('id');
 
-        return self::build($items, $pages, 0, 1, $includeDrafts);
+        return self::build($items, $pages, 0, 1, MenuItem::maxLevel($location), $includeDrafts);
     }
 
     /**
@@ -45,7 +43,7 @@ class SiteMenu
      * @param  Collection<int, Page>  $pages
      * @return Collection<int, MenuNode>
      */
-    private static function build(array $items, Collection $pages, int $parentId, int $level, bool $includeDrafts): Collection
+    private static function build(array $items, Collection $pages, int $parentId, int $level, int $maxLevel, bool $includeDrafts): Collection
     {
         $nodes = collect();
 
@@ -61,7 +59,8 @@ class SiteMenu
                 url: $url,
                 isButton: $item->is_button,
                 buttonStyle: $item->button_style,
-                children: $level < self::MAX_LEVEL ? self::build($items, $pages, $item->id, $level + 1, $includeDrafts) : collect(),
+                description: $item->description,
+                children: $level < $maxLevel ? self::build($items, $pages, $item->id, $level + 1, $maxLevel, $includeDrafts) : collect(),
             ));
         }
 

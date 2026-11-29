@@ -5,6 +5,7 @@ use App\Enums\MenuLocation;
 use App\Filament\Resources\MenuItems\Pages\CreateMenuItem;
 use App\Filament\Resources\MenuItems\Pages\EditMenuItem;
 use App\Filament\Resources\MenuItems\Pages\ListMenuItems;
+use App\Filament\Resources\MenuItems\Schemas\MenuItemForm;
 use App\Models\MenuItem;
 use App\Models\Page;
 use Filament\Actions\DeleteAction;
@@ -277,4 +278,71 @@ it('limits the label to 80 characters', function () {
         ->fillForm(validMenuData(['label' => str_repeat('a', 81)]))
         ->call('create')
         ->assertHasFormErrors(['label' => 'max']);
+});
+
+it('limits the footer menu to two levels', function () {
+    $top = MenuItem::factory()->footer()->create(['label' => 'Hakkımızda']);
+    $second = MenuItem::factory()->footer()->create(['label' => 'Biz Kimiz', 'parent_id' => $top->id]);
+
+    expect($second->level())->toBe(2);
+
+    expect(fn () => MenuItem::factory()->footer()->create(['parent_id' => $second->id]))
+        ->toThrow(ValidationException::class, 'Menü en fazla 2 seviye olabilir.');
+
+    Livewire::actingAs(userWithRole('editor'))->test(CreateMenuItem::class)
+        ->fillForm(validMenuData(['location' => 'footer', 'parent_id' => $second->id, 'label' => 'Torun']))
+        ->call('create')
+        ->assertHasFormErrors(['parent_id']);
+
+    // Moving a parent that already has a child below the second level is rejected as well.
+    $other = MenuItem::factory()->footer()->create();
+    MenuItem::factory()->footer()->create(['parent_id' => $other->id]);
+
+    expect(fn () => $other->update(['parent_id' => $top->id]))->toThrow(ValidationException::class);
+
+    // The header keeps three levels.
+    $headerTop = MenuItem::factory()->create();
+    $headerSecond = MenuItem::factory()->create(['parent_id' => $headerTop->id]);
+
+    expect(MenuItem::factory()->create(['parent_id' => $headerSecond->id])->level())->toBe(3)
+        ->and(MenuItem::query()->where('location', MenuLocation::Footer)->count())->toBe(4);
+});
+
+it('offers only first level footer items as parents', function () {
+    $top = MenuItem::factory()->footer()->create(['label' => 'Hakkımızda']);
+    MenuItem::factory()->footer()->create(['label' => 'Biz Kimiz', 'parent_id' => $top->id]);
+
+    expect(MenuItemForm::parentOptions('footer', null))->toBe([$top->id => 'Hakkımızda']);
+});
+
+it('saves a description from the panel form', function () {
+    Livewire::actingAs(userWithRole('editor'))->test(CreateMenuItem::class)
+        ->fillForm(validMenuData(['description' => 'Derneğimizin tarihçesi.']))
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(MenuItem::query()->firstOrFail()->description)->toBe('Derneğimizin tarihçesi.');
+
+    $item = MenuItem::query()->firstOrFail();
+
+    Livewire::actingAs(userWithRole('editor'))->test(EditMenuItem::class, ['record' => $item->getKey()])
+        ->fillForm(['description' => ''])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($item->fresh()->description)->toBeNull();
+});
+
+it('limits the description to 200 characters', function () {
+    Livewire::actingAs(userWithRole('editor'))->test(CreateMenuItem::class)
+        ->fillForm(validMenuData(['description' => str_repeat('a', 201)]))
+        ->call('create')
+        ->assertHasFormErrors(['description' => 'max']);
+});
+
+it('rejects a description over 200 characters at the model level', function () {
+    expect(fn () => MenuItem::factory()->create(['description' => str_repeat('a', 201)]))
+        ->toThrow(ValidationException::class, 'Açıklama en fazla 200 karakter olabilir.');
+
+    expect(MenuItem::factory()->create(['description' => str_repeat('ş', 200)])->description)->toHaveLength(200);
 });

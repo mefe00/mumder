@@ -10,7 +10,11 @@ use Illuminate\Support\Collection;
  */
 final readonly class MenuNode
 {
+    public ?string $description;
+
     /**
+     * An empty description is kept as null.
+     *
      * @param  Collection<int, MenuNode>  $children
      */
     public function __construct(
@@ -18,8 +22,11 @@ final readonly class MenuNode
         public ?string $url,
         public bool $isButton,
         public ?ButtonStyle $buttonStyle,
+        ?string $description,
         public Collection $children,
-    ) {}
+    ) {
+        $this->description = filled($description) ? $description : null;
+    }
 
     /**
      * Whether the entry's own url is the given path (leading and trailing slashes do not matter).
