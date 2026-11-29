@@ -113,10 +113,14 @@ class BoardResource extends Resource
      */
     private static function notifyInUse(array $names): void
     {
+        $body = count($names) > 1
+            ? ' kurullarının üyeleri var ya da bir sayfa bu kurullara bağlı; önce üyeleri kaldırın ve sayfaların kurulunu değiştirin. Kurulları çöp kutusunda bırakabilirsiniz.'
+            : ' kurulunun üyeleri var ya da bir sayfa bu kurula bağlı; önce üyeleri kaldırın ve sayfanın kurulunu değiştirin. Kurulu çöp kutusunda bırakabilirsiniz.';
+
         Notification::make()
             ->danger()
             ->title('Kalıcı silme yapılamadı')
-            ->body(implode(', ', $names).' kurulunun üyeleri var ya da bir sayfa bu kurula bağlı; önce üyeleri kaldırın ve sayfanın kurulunu değiştirin. Kurulu çöp kutusunda bırakabilirsiniz.')
+            ->body(implode(', ', $names).$body)
             ->persistent()
             ->send();
     }

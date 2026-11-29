@@ -4,14 +4,13 @@ namespace App\Filament\Resources\Galleries\Tables;
 
 use App\Filament\Actions\PreviewAction;
 use App\Filament\Resources\Concerns\PublishTableTools;
+use App\Filament\Resources\Galleries\GalleryResource;
 use App\Filament\Tables\StatusColumn;
 use App\Models\Gallery;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ForceDeleteAction;
-use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
@@ -59,14 +58,14 @@ class GalleriesTable
                 PreviewAction::make(),
                 DeleteAction::make(),
                 RestoreAction::make(),
-                ForceDeleteAction::make(),
+                GalleryResource::forceDeleteAction(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     ...PublishTableTools::bulkActions('galleries'),
                     DeleteBulkAction::make(),
                     RestoreBulkAction::make(),
-                    ForceDeleteBulkAction::make(),
+                    GalleryResource::forceDeleteBulkAction(),
                 ]),
             ]);
     }

@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\Boards\Schemas;
 
 use App\Enums\BoardType;
-use Filament\Forms\Components\RichEditor;
+use App\Filament\Forms\RichBody;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -33,9 +33,8 @@ class BoardForm
                             ->maxLength(255)
                             ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
                             ->unique(ignoreRecord: true),
-                        RichEditor::make('description')
+                        RichBody::make('description')
                             ->label('Açıklama')
-                            ->disableToolbarButtons(['codeBlock', 'attachFiles'])
                             ->columnSpanFull(),
                     ]),
             ]);
