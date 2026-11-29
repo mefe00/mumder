@@ -148,7 +148,7 @@ function fullImportLegacyRows(): void
     LegacyDatabase::role($former, 'kurucu-uyeler', ['unvan' => 'Kurucu Üye']);
     LegacyDatabase::role($rector, 'rektorlerimiz', ['unvan' => 'Rektör', 'donem' => '1998 - 2004', 'sira_no' => 3]);
     LegacyDatabase::role($founder, 'kurucu-uyeler', ['unvan' => 'Kurucu Üye ve Onursal Başkan']);
-    LegacyDatabase::role($province, 'il-temsilciligi', ['unvan' => 'Balıkesir İl Temsilcisi', 'sira_no' => 4]);
+    LegacyDatabase::role($province, 'il-temsilciligi', ['unvan' => 'Sinop İl Temsilcisi', 'sira_no' => 4]);
     LegacyDatabase::role($sameName, 'il-temsilciligi', ['unvan' => 'Çorum Bölge Sorumlusu', 'sira_no' => 5]);
     LegacyDatabase::role($country, 'ulke-temsilciligi', ['sira_no' => 2]);
     LegacyDatabase::role($alumnus, 'eski-mezunlarimiz', ['unvan' => 'Makine Mühendisi', 'sira_no' => 6]);
@@ -434,7 +434,7 @@ it('maps every category into the right new records', function () {
 
     $reps = Representative::query()->orderBy('sort_order')->get();
 
-    expect($reps->pluck('location_name')->all())->toBe(['Almanya', 'Balıkesir', 'Çorum Bölge Sorumlusu'])
+    expect($reps->pluck('location_name')->all())->toBe(['Almanya', 'Sinop', 'Çorum Bölge Sorumlusu'])
         ->and($reps[0]->scope->value)->toBe('ulke')
         ->and($reps[0]->contact_phone)->toBe('+49 111 111')
         ->and($reps[0]->contact_email)->toBe('ilker@example.com')

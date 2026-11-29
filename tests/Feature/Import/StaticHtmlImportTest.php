@@ -153,7 +153,7 @@ Marmara Üniversitesi Mezun ve Mensupları Derneği, köklü bir geçmişin izin
 Sevgi, saygı ve muhabbetlerimle…
 </p>
 
-<p>Mehmet Genç</p>
+<p>Örnek Başkan</p>
 </div>
 </body></html>
 HTML;
@@ -447,7 +447,7 @@ describe('page texts', function () {
 
         expect($body)->toContain('<p>Marmara Üniversitesi Mezun ve Mensupları Derneği, köklü bir geçmişin izinden yürümektedir.</p>')
             ->and($body)->toContain('<p>2018 yılında kamu yararı statüsü kazanmış')
-            ->and($body)->toContain('<p>Mehmet Genç</p>')
+            ->and($body)->toContain('<p>Örnek Başkan</p>')
             ->and($body)->not->toContain('color:red')
             ->and($body)->not->toContain('baskan.webp')
             ->and($messages)->toContain(NEW_TEXT_FLAG)

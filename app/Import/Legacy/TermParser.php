@@ -3,7 +3,7 @@
 namespace App\Import\Legacy;
 
 /**
- * Splits the old "donem" text ("1994-1996 | 1999-2003", "2025 - Günümüz", "2003") into year ranges.
+ * Splits the old "donem" text ("1990-1992 | 1995-1999", "2025 - Günümüz", "2003") into year ranges.
  */
 final class TermParser
 {

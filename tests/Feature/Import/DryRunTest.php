@@ -3,6 +3,7 @@
 use App\Import\Legacy\ImportContext;
 use App\Import\Legacy\ImportPipeline;
 use App\Import\Legacy\LegacyMap;
+use App\Import\Legacy\LegacySchema;
 use App\Import\Legacy\Steps\ContentStep;
 use App\Import\Legacy\Steps\FilesStep;
 use App\Import\Legacy\Steps\PeopleStep;
@@ -14,6 +15,7 @@ use App\Models\Person;
 use Database\Seeders\BoardsSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Tests\Fixtures\Legacy\LegacyDatabase;
@@ -338,4 +340,54 @@ it('finds exactly the same images and counts in a dry run as in a real run', fun
     // Only the one new row with a real file got a photo.
     expect(Person::query()->where('name', 'Dosyalı Kişi')->firstOrFail()->getFirstMedia('photo'))->not->toBeNull()
         ->and(Media::query()->count())->toBe(1);
+});
+
+/**
+ * The "Aktarılmayan tablo ve kolonlar" section of the newest report file.
+ */
+function notImportedSection(): string
+{
+    $disk = Storage::disk('local');
+    $markdown = $disk->get(collect($disk->allFiles('import-reports'))->sort()->last());
+
+    return Str::before(Str::after($markdown, '## Aktarılmayan tablo ve kolonlar'), "\n## ");
+}
+
+it('lists every ignored table and column with its reason and the admin row counts, the same in a dry and a real run', function () {
+    DB::connection('legacy')->table('admin_kullanicilar')->insert([
+        ['kullanici_adi' => 'deneme-yonetici', 'sifre_hash' => 'x'],
+        ['kullanici_adi' => 'deneme-editor', 'sifre_hash' => 'y'],
+    ]);
+    DB::connection('legacy')->table('admin_giris_denemeleri')->insert(['ip_adresi' => '192.0.2.1', 'kullanici_adi' => 'deneme', 'basarili' => 0]);
+
+    $this->artisan('mumder:import', ['--dry-run' => true, '--source' => $this->source])->assertExitCode(0);
+    $dry = notImportedSection();
+
+    Storage::disk('local')->deleteDirectory('import-reports');
+    $this->artisan('mumder:import', ['--source' => $this->source])->assertExitCode(0);
+    $real = notImportedSection();
+
+    expect($real)->toBe($dry)
+        ->and($real)->toContain('`admin_kullanicilar`: tablonun tamamı aktarılmaz · 2 satır')
+        ->and($real)->toContain('`admin_giris_denemeleri`: tablonun tamamı aktarılmaz · 1 satır')
+        ->and($real)->toContain('`uyeler`: aşağıdaki kolonlar aktarılmaz');
+
+    $ignored = LegacySchema::ignoredColumns();
+
+    expect(array_keys($ignored))->toContain('uyeler', 'uyelik_gorev', 'icerikler', 'admin_kullanicilar', 'admin_giris_denemeleri');
+
+    foreach ($ignored as $table => $columns) {
+        foreach ($columns as $column => $reason) {
+            expect($real)->toContain("`{$table}.{$column}`: {$reason}");
+        }
+    }
+
+    // A personal value of an ignored table never reaches the report.
+    expect($real)->not->toContain('deneme-yonetici')->not->toContain('192.0.2.1');
+});
+
+it('counts the ignored tables as zero when they are empty', function () {
+    $this->artisan('mumder:import', ['--dry-run' => true, '--source' => $this->source])->assertExitCode(0);
+
+    expect(notImportedSection())->toContain('`admin_kullanicilar`: tablonun tamamı aktarılmaz · 0 satır');
 });

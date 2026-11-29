@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Import\Legacy\ImportContext;
 use App\Import\Legacy\ImportPipeline;
+use App\Import\Legacy\LegacyGrants;
 use App\Import\Legacy\LegacySchema;
 use App\Models\Board;
 use Illuminate\Console\Command;
@@ -65,6 +66,13 @@ class ImportLegacy extends Command
             }
         }
 
+        try {
+            $ctx->report->ignoredTableRows(LegacySchema::ignoredTableRowCounts(DB::connection('legacy')));
+        } catch (Throwable $e) {
+            $failed = true;
+            $ctx->report->note('Çöken adımlar', 'Aktarılmayan tabloların satır sayısı okunamadı: '.$e::class);
+        }
+
         $failed = $failed || $ctx->report->hasFailures();
 
         if (! $dryRun) {
@@ -102,6 +110,10 @@ class ImportLegacy extends Command
         }
 
         if ($connected) {
+            if (! $this->legacyIsReadOnly()) {
+                $ok = false;
+            }
+
             try {
                 foreach (LegacySchema::assertMatches(DB::connection('legacy')) as $message) {
                     $ok = false;
@@ -126,6 +138,38 @@ class ImportLegacy extends Command
         }
 
         return $ok;
+    }
+
+    /**
+     * The old database must never be written to (SPEC §0): stops when the connection's account holds a
+     * write privilege that reaches it. Skipped when the driver cannot list grants (sqlite).
+     */
+    private function legacyIsReadOnly(): bool
+    {
+        $connection = DB::connection('legacy');
+
+        try {
+            $lines = app(LegacyGrants::class)->lines($connection);
+
+            if ($lines === null) {
+                return true;
+            }
+
+            $writes = LegacyGrants::writePrivileges($lines, $connection->getDatabaseName());
+        } catch (Throwable $e) {
+            $this->error('Eski veritabanı kullanıcısının yetkileri okunamadı: '.$e->getMessage());
+
+            return false;
+        }
+
+        if ($writes === []) {
+            return true;
+        }
+
+        $this->error('Eski veritabanı kullanıcısının yazma yetkisi var: '.implode(', ', $writes)
+            .'. Eski veritabanına yalnız SELECT yetkili bir kullanıcıyla bağlanılmalı (LEGACY_DB_USERNAME ve LEGACY_DB_PASSWORD).');
+
+        return false;
     }
 
     private function writeReport(ImportContext $ctx): string

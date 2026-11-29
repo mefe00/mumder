@@ -128,7 +128,7 @@ class RolesStep implements Step
         $this->reportTerm($ctx, $row, $category, $owner, $terms);
 
         if ($category === 'kurucu-uyeler') {
-            $this->import($ctx, (string) array_key_first($new), fn () => $this->founder($context, $resolved));
+            $this->import($ctx, (string) array_key_first($new), fn () => $this->founder($ctx, $context, $resolved));
 
             return;
         }
@@ -167,11 +167,16 @@ class RolesStep implements Step
     /**
      * @param  array<string, mixed>  $c
      */
-    private function founder(array $c, Model|true $person): callable
+    private function founder(ImportContext $ctx, array $c, Model|true $person): callable
     {
         $row = $c['row'];
         $title = trim((string) $row->unvan);
         $plain = $title === '' || LegacyText::lower($title) === LegacyText::lower('Kurucu Üye');
+
+        // People have no order field, so a founder's sira_no has nowhere to go; say so once instead of dropping it.
+        if ((int) $row->sira_no !== 0) {
+            $ctx->report->note('Varsayımlar', 'kurucu-uyeler: sira_no aktarılmadı; kişilerin sıra alanı yok, kurucuların sırası panelden verilir.');
+        }
 
         return function () use ($person, $plain, $title, $c): void {
             assert($person instanceof Person);

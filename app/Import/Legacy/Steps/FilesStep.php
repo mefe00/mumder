@@ -30,6 +30,8 @@ class FilesStep implements Step
 
     private const NOTES_ORPHANS = 'Yetim dosyalar';
 
+    private const NOTES_REFUSED = 'Atlanan dosyalar';
+
     public function name(): string
     {
         return 'Dosyalar';
@@ -85,6 +87,8 @@ class FilesStep implements Step
     /**
      * Streams one file to the disk. False when it cannot be read or written; the disks do not throw on a failed
      * write ('throw' => false), they return false, so the result is checked as well as exceptions.
+     * A failed write may leave a truncated file behind; it is removed (best effort) so the next run does not
+     * take it for a finished copy.
      */
     private function copy(Filesystem $disk, string $real, string $target): bool
     {
@@ -95,19 +99,34 @@ class FilesStep implements Step
         }
 
         try {
-            return $disk->writeStream($target, $stream) !== false;
+            if ($disk->writeStream($target, $stream) !== false) {
+                return true;
+            }
         } catch (Throwable) {
-            return false;
+            // Falls through to the clean-up below.
         } finally {
             if (is_resource($stream)) {
                 fclose($stream);
             }
         }
+
+        $this->discard($disk, $target);
+
+        return false;
+    }
+
+    private function discard(Filesystem $disk, string $target): void
+    {
+        try {
+            $disk->delete($target);
+        } catch (Throwable) {
+            // Best effort: the copy is already reported as failed.
+        }
     }
 
     /**
      * Regular files below a source folder as relative path => real path, sorted. Symbolic links and anything
-     * ImportContext::sourcePath() refuses are left out.
+     * ImportContext::sourcePath() refuses are left out of the result and listed in the report with the reason.
      *
      * @return array<string, string>
      */
@@ -116,29 +135,55 @@ class FilesStep implements Step
         $root = $ctx->sourceRoot();
         $base = $root === '' ? false : realpath($root.'/'.$folder);
 
-        // The folder itself may not be a link or lead out of the root; every file is checked again by sourcePath().
+        // A missing folder is just an empty source. Otherwise the folder itself may not be a link or lead out of
+        // the root; every file inside is checked again by sourcePath().
+        if ($root === '' || ($base === false && ! is_link($root.'/'.$folder))) {
+            return [];
+        }
+
         if ($base === false || ! is_dir($base) || is_link($root.'/'.$folder) || ! str_starts_with($base, $root.'/')) {
+            $ctx->report->note(self::NOTES_REFUSED, "{$folder}: sembolik bağ ya da kaynak kökünün dışında, içindeki hiçbir dosya okunmadı");
+
             return [];
         }
 
         $found = [];
+        $refused = [];
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS));
 
         /** @var SplFileInfo $file */
         foreach ($iterator as $file) {
-            if ($file->isLink() || ! $file->isFile()) {
+            $relative = $folder.'/'.ltrim(substr($file->getPathname(), strlen($base)), '/');
+
+            if ($file->isLink()) {
+                $refused[$relative] = 'sembolik bağ, kopyalanmadı ve okunmadı';
+
                 continue;
             }
 
-            $relative = $folder.'/'.ltrim(substr($file->getPathname(), strlen($base)), '/');
+            if (! $file->isFile()) {
+                $refused[$relative] = 'normal dosya değil';
+
+                continue;
+            }
+
             $real = $ctx->sourcePath($relative);
 
-            if ($real !== null) {
-                $found[$relative] = $real;
+            if ($real === null) {
+                $refused[$relative] = 'güvenli olmayan yol (kaynak kökünün dışına çıkıyor ya da okunamıyor)';
+
+                continue;
             }
+
+            $found[$relative] = $real;
         }
 
         ksort($found);
+        ksort($refused);
+
+        foreach ($refused as $relative => $reason) {
+            $ctx->report->note(self::NOTES_REFUSED, "{$relative}: {$reason}");
+        }
 
         return $found;
     }
