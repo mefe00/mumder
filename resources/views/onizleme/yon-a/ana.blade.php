@@ -183,7 +183,7 @@
 
             <figure class="mt-8 flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
                 @if ($president['photoUrl'])
-                    <img src="{{ $president['photoUrl'] }}" alt="{{ filled($homepage->president_photo_alt) ? $homepage->president_photo_alt : $president['name'] }}" loading="lazy" decoding="async" class="size-40 shrink-0 rounded-sm object-cover">
+                    <img src="{{ $president['photoUrl'] }}" alt="{{ $homepage->president_photo_alt }}" loading="lazy" decoding="async" class="size-40 shrink-0 rounded-sm object-cover">
                 @else
                     @include('onizleme.yon-a.partials.initials', ['name' => $president['name'], 'class' => 'size-40 shrink-0 rounded-sm text-2xl'])
                 @endif

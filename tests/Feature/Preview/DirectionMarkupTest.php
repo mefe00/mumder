@@ -2,6 +2,7 @@
 
 use App\Models\Board;
 use App\Models\BoardMember;
+use App\Models\MenuItem;
 use App\Models\Person;
 use App\Models\Post;
 use App\Settings\GeneralSettings;
@@ -53,7 +54,7 @@ it('has exactly one h1', function (string $yon) {
     foreach (directionPages($yon) as $path) {
         expect(Dom::count(directionHtml($this, $path), '//h1'))->toBe(1);
     }
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('uses the sr-only h1 on the homepage and the strip title on the board page', function (string $yon) {
     $home = directionHtml($this, directionPages($yon)['home']);
@@ -61,7 +62,7 @@ it('uses the sr-only h1 on the homepage and the strip title on the board page', 
 
     expect(Dom::texts($home, '//h1[contains(@class, "sr-only")]'))->toBe(['MÜMDER: Marmara Üniversitesi Mezunları Derneği'])
         ->and(Dom::texts($board, '//h1'))->toBe(['Yönetim Kurulu']);
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('renders the text logo when no logo is uploaded', function (string $yon) {
     foreach (directionPages($yon) as $path) {
@@ -70,7 +71,7 @@ it('renders the text logo when no logo is uploaded', function (string $yon) {
         expect(Dom::count($html, '//a[@href="/"][contains(., "MÜMDER")]'))->toBeGreaterThan(0)
             ->and(Dom::count($html, '//img[@alt="MÜMDER"]'))->toBe(0);
     }
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('renders the uploaded logo instead of the text logo', function (string $yon) {
     $settings = app(GeneralSettings::class);
@@ -84,7 +85,7 @@ it('renders the uploaded logo instead of the text logo', function (string $yon) 
             ->and(Dom::count($html, '//a[@href="/"][contains(., "MÜMDER")]'))->toBe(0)
             ->and(Dom::count($html, '//a[@href="/"][@aria-label="MÜMDER ana sayfa"]'))->toBeGreaterThan(0);
     }
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('follows the homepage order', function (string $yon) {
     $html = directionHtml($this, directionPages($yon)['home']);
@@ -95,7 +96,7 @@ it('follows the homepage order', function (string $yon) {
     );
 
     expect($sections)->toBe(SECTION_ORDER);
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('marks placeholder sections', function (string $yon) {
     $html = directionHtml($this, directionPages($yon)['home']);
@@ -107,7 +108,7 @@ it('marks placeholder sections', function (string $yon) {
     foreach (['slider', 'latest-news', 'public-benefit', 'membership-band'] as $section) {
         expect(Dom::count($html, "//*[@data-section='{$section}']//*[normalize-space(.)='Yer tutucu']"))->toBe(0);
     }
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('shows the header buttons', function (string $yon) {
     $this->seed([BoardsSeeder::class, SiteStructureSeeder::class]);
@@ -118,7 +119,7 @@ it('shows the header buttons', function (string $yon) {
         expect(Dom::count($html, '//header//a[normalize-space(.)="Üye Ol"][@href="/uye-ol"]'))->toBeGreaterThan(0)
             ->and(Dom::count($html, '//header//a[normalize-space(.)="Destek Ol"][@href="/destek-ol"]'))->toBeGreaterThan(0);
     }
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('has the copyright year in the footer', function (string $yon) {
     foreach (directionPages($yon) as $path) {
@@ -126,7 +127,7 @@ it('has the copyright year in the footer', function (string $yon) {
 
         expect($footer)->toContain('© '.now('Europe/Istanbul')->year);
     }
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('prints the footer contact data and only the filled social links', function (string $yon) {
     $settings = app(GeneralSettings::class);
@@ -141,9 +142,9 @@ it('prints the footer contact data and only the filled social links', function (
         ->and(Dom::count($html, '//footer//a[@aria-label="LinkedIn"]'))->toBeGreaterThan(0)
         ->and(Dom::count($html, '//footer//a[@aria-label="Instagram"]'))->toBe(0)
         ->and(Dom::count($html, '//footer//a[@aria-label="YouTube"]'))->toBe(0);
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
-it('shows only social accounts with a real http(s) address, nowhere else', function (string $yon) {
+it('shows only social accounts with a real http(s) address, nowhere else', function (string $yon, int $linkedIn) {
     $social = app(SocialSettings::class);
     $social->nsosyal = '{{NSOSYAL_LINKI}}';
     $social->instagram = 'javascript:alert(1)';
@@ -153,7 +154,7 @@ it('shows only social accounts with a real http(s) address, nowhere else', funct
         $html = directionHtml($this, $path);
 
         expect($html)->not->toContain('NSOSYAL_LINKI')
-            ->and(Dom::count($html, '//a[@aria-label="LinkedIn"]'))->toBeGreaterThan(1) // info strip and footer
+            ->and(Dom::count($html, '//a[@aria-label="LinkedIn"]'))->toBe($linkedIn) // A: info strip and footer, B: footer
             ->and(Dom::count($html, '//a[@aria-label="Instagram"]'))->toBe(0)
             ->and(Dom::count($html, '//a[normalize-space(.)="NSosyal"]'))->toBe(0);
     }
@@ -162,13 +163,14 @@ it('shows only social accounts with a real http(s) address, nowhere else', funct
     $social->save();
 
     expect(Dom::count(directionHtml($this, directionPages($yon)['home']), '//a[normalize-space(.)="NSosyal"][@href="https://nsosyal.example.test/mumder"]'))->toBeGreaterThan(0);
-})->with(['yon-a']);
+})->with([['yon-a', 2], ['yon-b', 1]]);
 
-it('hides header contact items that are empty', function (string $yon) {
+it('hides contact items that are empty', function (string $yon, string $area) {
+    // Direction A shows contact data in the header info strip, direction B in the footer only.
     $html = directionHtml($this, directionPages($yon)['home']);
 
-    expect(Dom::count($html, '//header//a[starts-with(@href, "tel:")]'))->toBe(0)
-        ->and(Dom::count($html, '//header//a[starts-with(@href, "mailto:")]'))->toBe(0);
+    expect(Dom::count($html, "//{$area}//a[starts-with(@href, 'tel:')]"))->toBe(0)
+        ->and(Dom::count($html, "//{$area}//a[starts-with(@href, 'mailto:')]"))->toBe(0);
 
     $settings = app(GeneralSettings::class);
     $settings->phone = '0 212 000 00 00';
@@ -177,9 +179,36 @@ it('hides header contact items that are empty', function (string $yon) {
 
     $html = directionHtml($this, directionPages($yon)['home']);
 
-    expect(Dom::count($html, '//header//a[@href="tel:02120000000"]'))->toBe(1)
-        ->and(Dom::count($html, '//header//a[@href="mailto:info@example.test"]'))->toBe(1);
-})->with(['yon-a']);
+    expect(Dom::count($html, "//{$area}//a[@href='tel:02120000000']"))->toBeGreaterThan(0)
+        ->and(Dom::count($html, "//{$area}//a[@href='mailto:info@example.test']"))->toBeGreaterThan(0);
+
+    if ($yon === 'yon-b') {
+        expect(Dom::count($html, '//header//a[starts-with(@href, "tel:")]'))->toBe(0);
+    }
+})->with([['yon-a', 'header'], ['yon-b', 'footer']]);
+
+it('never prints an empty href for menu items without an address', function (string $yon) {
+    // The model refuses a menu item without a target, so the address-less entries are written without its guards.
+    MenuItem::withoutEvents(function () {
+        $root = MenuItem::factory()->create(['label' => 'Kök başlık', 'url' => '/kok', 'sort_order' => 1]);
+        $group = MenuItem::factory()->create(['label' => 'Bağlantısız grup', 'url' => null, 'parent_id' => $root->id, 'sort_order' => 1]);
+        MenuItem::factory()->create(['label' => 'Bağlantısız torun', 'url' => null, 'parent_id' => $group->id, 'sort_order' => 1]);
+        MenuItem::factory()->create(['label' => 'Bağlantılı torun', 'url' => '/kok/torun', 'parent_id' => $group->id, 'sort_order' => 2]);
+        MenuItem::factory()->create(['label' => 'Bağlantısız kardeş', 'url' => null, 'parent_id' => $root->id, 'sort_order' => 2]);
+        MenuItem::factory()->footer()->create(['label' => 'Bağlantısız alt menü', 'url' => null]);
+    });
+
+    foreach (directionPages($yon) as $path) {
+        $html = directionHtml($this, $path);
+
+        expect(Dom::count($html, '//a[@href=""]'))->toBe(0)
+            ->and(Dom::count($html, '//a[not(@href)]'))->toBe(0)
+            ->and(Dom::count($html, '//*[self::span or self::summary or self::a][normalize-space(.)="Bağlantısız torun"]'))->toBeGreaterThan(0)
+            ->and(Dom::count($html, '//a[normalize-space(.)="Bağlantısız torun"]'))->toBe(0)
+            ->and(Dom::count($html, '//a[normalize-space(.)="Bağlantısız alt menü"]'))->toBe(0)
+            ->and(Dom::count($html, '//a[normalize-space(.)="Bağlantılı torun"][@href="/kok/torun"]'))->toBeGreaterThan(0);
+    }
+})->with(['yon-a', 'yon-b']);
 
 it('offers a skip link and a focusable main landmark', function (string $yon) {
     foreach (directionPages($yon) as $path) {
@@ -188,7 +217,7 @@ it('offers a skip link and a focusable main landmark', function (string $yon) {
         expect(Dom::count($html, '(//a)[1][@href="#icerik"]'))->toBe(1)
             ->and(Dom::count($html, '//main[@id="icerik"][@tabindex="-1"]'))->toBe(1);
     }
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('wires the mega menu and dropdown buttons to their panels', function (string $yon) {
     $this->seed([BoardsSeeder::class, SiteStructureSeeder::class]);
@@ -208,14 +237,14 @@ it('wires the mega menu and dropdown buttons to their panels', function (string 
 
     // The mega menu panel holds the third level of Hakkımızda.
     expect(Dom::count($html, '//header//a[normalize-space(.)="Yönetim Kurulu"][@href="/hakkimizda/yonetim-kurulu"]'))->toBeGreaterThan(0);
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('offers the mobile menu as a labelled dialog with a menu button', function (string $yon) {
     $html = directionHtml($this, directionPages($yon)['home']);
 
     expect(Dom::count($html, '//header//button[normalize-space(.)="Menü"][@aria-controls]'))->toBe(1)
         ->and(Dom::count($html, '//*[@role="dialog"][@aria-modal="true"][@aria-label="Menü"]'))->toBe(1);
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('renders the slider as an accessible carousel with controls', function (string $yon) {
     foreach (range(1, 6) as $i) {
@@ -235,7 +264,7 @@ it('renders the slider as an accessible carousel with controls', function (strin
 
     // Only the first slide is visible without JavaScript.
     expect(Dom::count($html, '//*[@data-section="slider"]//*[@aria-roledescription="slide"][@hidden]'))->toBe(4);
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('loads the first slide image eagerly and the others lazily', function (string $yon) {
     Storage::fake('public');
@@ -260,19 +289,31 @@ it('loads the first slide image eagerly and the others lazily', function (string
         // The title next to the image is the link text: an empty cover_alt gives alt="", not a repeated title.
         ->and(Dom::count($html, '//*[@data-section="slider"]//img[@alt="Kapak 1" or @alt="Kapak 2"]'))->toBe(2)
         ->and(Dom::count($html, '//*[@data-section="slider"]//img[@alt=""]'))->toBe(1);
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
-it('renders a news card without an image box when there is no cover', function (string $yon) {
+it('gives a slide without a cover no image column in direction B', function () {
+    foreach (range(1, 2) as $i) {
+        Post::factory()->published()->create(['title' => "Kapaksız kayan {$i}", 'published_at' => now()->subDays($i)]);
+    }
+
+    $html = directionHtml($this, directionPages('yon-b')['home']);
+
+    expect(Dom::count($html, '//*[@data-section="slider"]//img'))->toBe(0)
+        ->and(Dom::count($html, '//*[@data-section="slider"]//*[contains(@class, "aspect-")]'))->toBe(0)
+        ->and(Dom::count($html, '//*[@data-section="slider"]//*[@data-slide]//*[contains(@class, "lg:col-span-12")]'))->toBe(2);
+});
+
+it('renders a news card without an image box when there is no cover', function (string $yon, int $cards) {
     foreach (range(1, 9) as $i) {
         Post::factory()->published()->create(['title' => "Kapaksız haber {$i}", 'published_at' => now()->subDays($i)]);
     }
 
     $html = directionHtml($this, directionPages($yon)['home']);
 
-    expect(Dom::count($html, '//*[@data-section="latest-news"]//article'))->toBe(3)
+    expect(Dom::count($html, '//*[@data-section="latest-news"]//article'))->toBe($cards)
         ->and(Dom::count($html, '//*[@data-section="latest-news"]//article//img'))->toBe(0)
-        ->and(Dom::count($html, '//*[@data-section="latest-news"]//article//h3'))->toBe(3);
-})->with(['yon-a']);
+        ->and(Dom::count($html, '//*[@data-section="latest-news"]//article//h3'))->toBe($cards);
+})->with([['yon-a', 3], ['yon-b', 4]]);
 
 it('shows board members with initials instead of a broken image', function (string $yon) {
     $board = Board::factory()->create(['name' => 'Yönetim Kurulu', 'slug' => 'yonetim-kurulu']);
@@ -288,21 +329,21 @@ it('shows board members with initials instead of a broken image', function (stri
         ->and(Dom::count($html, '//main//li[.//*[normalize-space(.)="Birinci Üye"]]'))->toBe(1)
         ->and(Dom::texts($html, '//main//*[@data-initials]'))->toBe(['AB', 'BÜ', 'HK'])
         ->and(Dom::count($html, '//main//*[normalize-space(.)="MÜMDER BAŞKANI"]'))->toBeGreaterThan(0);
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('shows the breadcrumb on the board page', function (string $yon) {
     $html = directionHtml($this, directionPages($yon)['board']);
 
     expect(Dom::texts($html, '//main//nav[@aria-label="Sayfa yolu"]//li/*[not(@aria-hidden)]'))->toBe(['Ana Sayfa', 'Hakkımızda', 'Yönetim', 'Yönetim Kurulu'])
         ->and(Dom::count($html, '//main//nav[@aria-label="Sayfa yolu"]//*[@aria-current="page"]'))->toBe(1);
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('keeps the board names and roles as stored', function (string $yon) {
     $board = Board::factory()->create(['name' => 'Yönetim Kurulu', 'slug' => 'yonetim-kurulu']);
     BoardMember::factory()->for($board)->create(['person_id' => Person::factory()->create(['name' => 'MEHMET GENÇ']), 'role' => 'ANKARA TEMSİLCİSİ']);
 
     $this->get(directionPages($yon)['board'])->assertSee('MEHMET GENÇ')->assertSee('ANKARA TEMSİLCİSİ');
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('uses the CSP build of Alpine only', function () {
     $sources = filesBelow(resource_path('js'), '.js');
@@ -346,7 +387,7 @@ it('has no inline Alpine expressions', function (string $yon) {
     }
 
     expect($found)->toBeGreaterThan(20);
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('contains none of the banned design elements', function (string $yon) {
     $files = [
@@ -374,7 +415,7 @@ it('contains none of the banned design elements', function (string $yon) {
             ->not->toMatch('/#[0-9a-fA-F]{3,8}\b/', $file)
             ->not->toMatch('/\[\d+(\.\d+)?(px|rem|em)\]/', $file);
     }
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('prints the logo only in the logo component', function (string $yon) {
     $files = [
@@ -387,17 +428,17 @@ it('prints the logo only in the logo component', function (string $yon) {
     }
 
     expect(file_get_contents(resource_path('views/components/logo.blade.php')))->toContain('logo_path');
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('shows the preview label at the top of the page', function (string $yon) {
     foreach (directionPages($yon) as $path) {
         $html = directionHtml($this, $path);
 
         expect(Dom::texts($html, '//*[@data-preview-label]'))->toHaveCount(1)
-            ->and(Dom::texts($html, '//*[@data-preview-label]')[0])->toContain('Önizleme · Yön A')
+            ->and(Dom::texts($html, '//*[@data-preview-label]')[0])->toContain('Önizleme · Yön '.strtoupper(substr($yon, -1)))
             ->and(Dom::count($html, '//*[@data-preview-label]/following::header'))->toBe(1);
     }
-})->with(['yon-a']);
+})->with(['yon-a', 'yon-b']);
 
 it('wraps the frame iframe with the size toolbar', function () {
     $html = $this->get('/_onizleme/cerceve/1024?yol=/_onizleme/yon-a')->assertOk()->getContent();
