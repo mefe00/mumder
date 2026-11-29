@@ -1,7 +1,9 @@
 <?php
 
+use App\Import\Legacy\LegacyGrants;
 use App\Import\Legacy\LegacySchema;
 use Database\Seeders\BoardsSeeder;
+use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -77,6 +79,77 @@ it('stops both a real and a dry run before writing anything when a column has no
     'real run' => [[]],
     'dry run' => [['--dry-run' => true]],
 ]);
+
+/**
+ * Replaces the source of the grant lines; the sqlite fixture database has no SHOW GRANTS.
+ *
+ * @param  list<string>|null  $lines
+ */
+function fakeGrants(?array $lines, ?Throwable $failure = null): void
+{
+    app()->instance(LegacyGrants::class, new class($lines, $failure) extends LegacyGrants
+    {
+        /** @param  list<string>|null  $grants */
+        public function __construct(private ?array $grants, private ?Throwable $failure) {}
+
+        public function lines(Connection $legacy): ?array
+        {
+            throw_if($this->failure !== null, $this->failure);
+
+            return $this->grants;
+        }
+    });
+}
+
+it('stops both a real and a dry run before writing anything when the legacy account can write', function (array $options) {
+    fakeGrants([
+        'GRANT USAGE ON *.* TO `mumder`@`%`',
+        'GRANT SELECT, INSERT, DELETE ON `:memory:`.* TO `mumder`@`%`',
+    ]);
+    LegacyDatabase::person();
+
+    $this->artisan('mumder:import', ['--source' => $this->source, ...$options])
+        ->expectsOutputToContain('yazma yetkisi var: INSERT ON `:memory:`.*, DELETE ON `:memory:`.*')
+        ->expectsOutputToContain('hiçbir şey aktarılmadı')
+        ->assertExitCode(1);
+
+    expect(DB::table('legacy_map')->count())->toBe(0)
+        ->and(DB::table('people')->count())->toBe(0)
+        ->and(Storage::disk('local')->allFiles('import-reports'))->toBe([]);
+})->with([
+    'real run' => [[]],
+    'dry run' => [['--dry-run' => true]],
+]);
+
+it('stops on a global write privilege of the legacy account', function () {
+    fakeGrants(['GRANT ALL PRIVILEGES ON *.* TO `root`@`%`']);
+
+    $this->artisan('mumder:import', ['--source' => $this->source])
+        ->expectsOutputToContain('ALL PRIVILEGES ON *.*')
+        ->assertExitCode(1);
+});
+
+it('passes when the legacy account has select only, whatever it may do elsewhere', function () {
+    fakeGrants([
+        'GRANT USAGE ON *.* TO `mumder`@`%`',
+        'GRANT ALL PRIVILEGES ON `mumder`.* TO `mumder`@`%`',
+        'GRANT SELECT ON `:memory:`.* TO `mumder`@`%`',
+    ]);
+
+    $this->artisan('mumder:import', ['--source' => $this->source])->assertExitCode(0);
+});
+
+it('stops when the grants cannot be read', function () {
+    fakeGrants(null, new RuntimeException('denied'));
+
+    $this->artisan('mumder:import', ['--source' => $this->source])
+        ->expectsOutputToContain('yetkileri okunamadı')
+        ->assertExitCode(1);
+});
+
+it('skips the grant check on sqlite', function () {
+    expect(app(LegacyGrants::class)->lines(DB::connection('legacy')))->toBeNull();
+});
 
 it('stops when a table has no mapping', function () {
     Schema::connection('legacy')->create('yeni_tablo', fn ($table) => $table->increments('id'));

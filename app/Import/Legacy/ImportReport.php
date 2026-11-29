@@ -23,7 +23,21 @@ final class ImportReport
     /** @var array<string, list<string>> */
     private array $notes = [];
 
+    /** @var array<string, int> */
+    private array $ignoredTableRows = [];
+
     public function __construct(public readonly bool $dryRun = false) {}
+
+    /**
+     * Row counts of the old tables that are not imported at all (LegacySchema::ignoredTables()), for the static
+     * "not imported" section. Read-only counts; identical in a dry and a real run.
+     *
+     * @param  array<string, int>  $counts
+     */
+    public function ignoredTableRows(array $counts): void
+    {
+        $this->ignoredTableRows = $counts;
+    }
 
     public function table(string $name): TableReport
     {
@@ -235,6 +249,8 @@ final class ImportReport
             }
         }
 
+        array_push($md, ...$this->notImportedSection());
+
         foreach ($this->notes as $section => $lines) {
             $md[] = '';
             $md[] = "## {$section}";
@@ -246,6 +262,33 @@ final class ImportReport
         }
 
         return implode("\n", $md)."\n";
+    }
+
+    /**
+     * The fixed "Aktarılmayan tablo ve kolonlar" section, generated from the 'ignored:' entries of
+     * LegacySchema::COLUMNS, so nothing the importer leaves behind goes unmentioned.
+     *
+     * @return list<string>
+     */
+    private function notImportedSection(): array
+    {
+        $md = ['', '## Aktarılmayan tablo ve kolonlar', ''];
+        $wholeTables = LegacySchema::ignoredTables();
+
+        foreach (LegacySchema::ignoredColumns() as $table => $columns) {
+            if (in_array($table, $wholeTables, true)) {
+                $rows = array_key_exists($table, $this->ignoredTableRows) ? " · {$this->ignoredTableRows[$table]} satır" : '';
+                $md[] = "- `{$table}`: tablonun tamamı aktarılmaz{$rows}";
+            } else {
+                $md[] = "- `{$table}`: aşağıdaki kolonlar aktarılmaz";
+            }
+
+            foreach ($columns as $column => $reason) {
+                $md[] = "  - `{$table}.{$column}`: {$reason}";
+            }
+        }
+
+        return $md;
     }
 
     private function cell(string $value): string

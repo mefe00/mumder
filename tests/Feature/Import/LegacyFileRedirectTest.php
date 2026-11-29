@@ -1,8 +1,11 @@
 <?php
 
+use App\Models\Gallery;
 use App\Models\Person;
+use App\Models\Post;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 function tinyPng(): string
@@ -101,4 +104,74 @@ it('prefers a stored redirect over the media lookup', function () {
     DB::table('redirects')->insert(['from_path' => '/image/a.webp', 'to_path' => '/ozel', 'status_code' => 301, 'hits' => 0, 'created_at' => now(), 'updated_at' => now()]);
 
     $this->get('/image/a.webp')->assertRedirect('/ozel');
+});
+
+function attachLegacyImage(HasMedia $owner, string $collection, string $legacyPath): Media
+{
+    return $owner->addMediaFromString(tinyPng())
+        ->usingFileName('a.png')
+        ->withCustomProperties(['legacy_path' => $legacyPath])
+        ->toMediaCollection($collection);
+}
+
+it('answers 404 for the image of a trashed person', function () {
+    $media = mediaWithLegacyPath('image/Kurumsal/silinen.webp');
+    $this->get('/image/Kurumsal/silinen.webp')->assertStatus(301);
+
+    $media->model->delete();
+
+    $this->get('/image/Kurumsal/silinen.webp')->assertNotFound();
+});
+
+it('answers 404 when the media has no owner row any more', function () {
+    $media = mediaWithLegacyPath('image/Kurumsal/gitti.webp');
+
+    // Removed outside Eloquent, so the media row lingers.
+    DB::table('people')->where('id', $media->model_id)->delete();
+
+    $this->get('/image/Kurumsal/gitti.webp')->assertNotFound();
+});
+
+it('answers 404 for the cover of a draft post and a scheduled post', function () {
+    attachLegacyImage(Post::factory()->create(), 'cover', 'uploads/haber/taslak.webp');
+    attachLegacyImage(Post::factory()->scheduled()->create(), 'cover', 'uploads/haber/zamanli.webp');
+
+    $this->get('/uploads/haber/taslak.webp')->assertNotFound();
+    $this->get('/uploads/haber/zamanli.webp')->assertNotFound();
+});
+
+it('sends the cover of a published post to the new media', function () {
+    $media = attachLegacyImage(Post::factory()->published()->create(), 'cover', 'uploads/haber/yayinda.webp');
+
+    $this->get('/uploads/haber/yayinda.webp')->assertStatus(301)->assertRedirect($media->getUrl());
+});
+
+it('answers 404 once a published post is trashed', function () {
+    $post = Post::factory()->published()->create();
+    attachLegacyImage($post, 'cover', 'uploads/haber/cop.webp');
+
+    $post->delete();
+
+    $this->get('/uploads/haber/cop.webp')->assertNotFound();
+});
+
+it('follows the gallery for the image of a gallery item', function () {
+    $draft = Gallery::factory()->create();
+    $published = Gallery::factory()->published()->create();
+    $trashed = Gallery::factory()->published()->create();
+
+    attachLegacyImage($draft->items()->create(['alt' => 'a', 'sort_order' => 1]), 'image', 'uploads/galeri/taslak.webp');
+    $live = attachLegacyImage($published->items()->create(['alt' => 'b', 'sort_order' => 1]), 'image', 'uploads/galeri/yayinda.webp');
+    attachLegacyImage($trashed->items()->create(['alt' => 'c', 'sort_order' => 1]), 'image', 'uploads/galeri/cop.webp');
+    $trashed->delete();
+
+    $this->get('/uploads/galeri/taslak.webp')->assertNotFound();
+    $this->get('/uploads/galeri/cop.webp')->assertNotFound();
+    $this->get('/uploads/galeri/yayinda.webp')->assertStatus(301)->assertRedirect($live->getUrl());
+});
+
+it('still sends the image of a person who is not trashed', function () {
+    $media = mediaWithLegacyPath('image/Kurumsal/duruyor.webp');
+
+    $this->get('/image/Kurumsal/duruyor.webp')->assertStatus(301)->assertRedirect($media->getUrl());
 });

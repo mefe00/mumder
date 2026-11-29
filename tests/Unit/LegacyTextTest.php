@@ -25,8 +25,8 @@ it('detects an all-caps name', function (string $name, bool $expected) {
 it('builds a comparable person key', function (string $name, string $expected) {
     expect(LegacyText::personKey($name))->toBe($expected);
 })->with([
-    ['Prof. Dr. Hasan GÜNEŞ', 'hasan güneş'],
-    ['Doç. Dr. Hasan Güneş', 'hasan güneş'],
+    ['Prof. Dr. Mert AYDOĞAN', 'mert aydoğan'],
+    ['Doç. Dr. Mert Aydoğan', 'mert aydoğan'],
     ['DR. İBRAHİM  Demir', 'ibrahim demir'],
     ['Av. Ayşe Kaya', 'ayşe kaya'],
     ['Prof.Dr. Işıl Aksoy', 'ışıl aksoy'],

@@ -143,17 +143,17 @@ it('drops an unsafe social link and reports it', function () {
 });
 
 it('keeps an all caps name as it is and flags it', function () {
-    LegacyDatabase::person(['ad_soyad' => 'ADEM DOĞAN']);
+    LegacyDatabase::person(['ad_soyad' => 'EMRE KAPLAN']);
 
     $this->artisan('mumder:import', ['--source' => $this->source])->assertExitCode(0);
 
-    expect(Person::query()->firstOrFail()->name)->toBe('ADEM DOĞAN')
+    expect(Person::query()->firstOrFail()->name)->toBe('EMRE KAPLAN')
         ->and(latestReport())->toContain('büyük harfli isim');
 });
 
 it('keeps two spellings of one name as two people and flags them', function () {
-    LegacyDatabase::person(['ad_soyad' => 'Hasan GÜNEŞ']);
-    LegacyDatabase::person(['ad_soyad' => 'HASAN GÜNEŞ']);
+    LegacyDatabase::person(['ad_soyad' => 'Mert AYDOĞAN']);
+    LegacyDatabase::person(['ad_soyad' => 'MERT AYDOĞAN']);
     LegacyDatabase::person(['ad_soyad' => 'Başka Kişi']);
 
     $this->artisan('mumder:import', ['--source' => $this->source])->assertExitCode(0);
@@ -163,7 +163,7 @@ it('keeps two spellings of one name as two people and flags them', function () {
     $flags = reportSection(latestReport(), 'İşaretler');
 
     expect(substr_count($flags, 'olası aynı kişi'))->toBe(2)
-        ->and($flags)->toContain('Hasan GÜNEŞ (uyeler #1)', 'HASAN GÜNEŞ (uyeler #2)')
+        ->and($flags)->toContain('Mert AYDOĞAN (uyeler #1)', 'MERT AYDOĞAN (uyeler #2)')
         ->and($flags)->not->toContain('Başka Kişi (uyeler #3)');
 });
 

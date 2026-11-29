@@ -114,7 +114,7 @@ it('chairs the audit board and the advisory board by their chair titles', functi
 
 it('splits a former president term text into one row per term', function () {
     $id = LegacyDatabase::person(['ad_soyad' => 'Eski Başkan Örnek']);
-    $role = LegacyDatabase::role($id, 'eski-baskanlar', ['donem' => '1994-1996 | 1999-2003']);
+    $role = LegacyDatabase::role($id, 'eski-baskanlar', ['donem' => '1990-1992 | 1995-1999']);
 
     ($this->run)()->assertExitCode(0);
 
@@ -125,7 +125,7 @@ it('splits a former president term text into one row per term', function () {
         ->and($rows->pluck('role')->unique()->all())->toBe(['Başkan'])
         ->and($rows->pluck('is_chair')->unique()->all())->toBe([true])
         ->and($rows->pluck('board_id')->unique()->all())->toBe([boardId('yonetim-kurulu')])
-        ->and($rows->map(fn (BoardMember $m): array => [$m->term_start, $m->term_end])->all())->toBe([[1994, 1996], [1999, 2003]]);
+        ->and($rows->map(fn (BoardMember $m): array => [$m->term_start, $m->term_end])->all())->toBe([[1990, 1992], [1995, 1999]]);
 
     // The second term is keyed id#2 in the ledger.
     expect(DB::table('legacy_map')->where('source_table', 'uyelik_gorev')->pluck('source_key')->sort()->values()->all())
@@ -254,7 +254,7 @@ it('skips a representative without a place and says why', function () {
 
 it('takes the province from the title of a provincial representative', function () {
     $a = LegacyDatabase::person(['ad_soyad' => 'İl Temsilcisi Örnek']);
-    LegacyDatabase::role($a, 'il-temsilciligi', ['unvan' => 'Balıkesir İl Temsilcisi', 'sira_no' => 3]);
+    LegacyDatabase::role($a, 'il-temsilciligi', ['unvan' => 'Sinop İl Temsilcisi', 'sira_no' => 3]);
     $b = LegacyDatabase::person(['ad_soyad' => 'Koordinatör Örnek']);
     LegacyDatabase::role($b, 'il-temsilciligi', ['unvan' => 'Genel Koordinatör', 'sira_no' => 1]);
     $c = LegacyDatabase::person(['ad_soyad' => 'İstanbullu Örnek']);
@@ -264,7 +264,7 @@ it('takes the province from the title of a provincial representative', function 
 
     $reps = Representative::query()->get()->keyBy(fn (Representative $r): string => $r->person->name);
 
-    expect($reps['İl Temsilcisi Örnek']->location_name)->toBe('Balıkesir')
+    expect($reps['İl Temsilcisi Örnek']->location_name)->toBe('Sinop')
         ->and($reps['İl Temsilcisi Örnek']->scope)->toBe(RepresentativeScope::Province)
         ->and($reps['İl Temsilcisi Örnek']->sort_order)->toBe(3)
         ->and($reps['Koordinatör Örnek']->location_name)->toBe('Genel Koordinatör')
@@ -279,7 +279,7 @@ it('takes the province from the title of a provincial representative', function 
 
 it('keeps the country, phone and e-mail of a country representative and drops a bad e-mail', function () {
     $a = LegacyDatabase::person([
-        'ad_soyad' => 'Ülke Örnek', 'ulke' => 'PAKİSTAN', 'telefon' => '00923173042339 - 0090544173236', 'eposta' => 'ornek@example.org',
+        'ad_soyad' => 'Ülke Örnek', 'ulke' => 'PAKİSTAN', 'telefon' => '0090000000000 - 0090000000001', 'eposta' => 'ornek@example.org',
     ]);
     LegacyDatabase::role($a, 'ulke-temsilciligi', ['sira_no' => 2]);
     $b = LegacyDatabase::person(['ad_soyad' => 'Bozuk Eposta', 'ulke' => 'ALMANYA', 'telefon' => '', 'eposta' => 'bozuk-adres']);
@@ -291,7 +291,7 @@ it('keeps the country, phone and e-mail of a country representative and drops a 
 
     expect($reps['Ülke Örnek']->scope)->toBe(RepresentativeScope::Country)
         ->and($reps['Ülke Örnek']->location_name)->toBe('PAKİSTAN')
-        ->and($reps['Ülke Örnek']->contact_phone)->toBe('00923173042339 - 0090544173236')
+        ->and($reps['Ülke Örnek']->contact_phone)->toBe('0090000000000 - 0090000000001')
         ->and($reps['Ülke Örnek']->contact_email)->toBe('ornek@example.org')
         ->and($reps['Ülke Örnek']->sort_order)->toBe(2)
         ->and($reps['Bozuk Eposta']->contact_email)->toBeNull()
@@ -321,6 +321,34 @@ it('marks founders on the person and keeps no row of its own', function () {
 
     expect($entry->target_type)->toBe(Person::class)
         ->and($entry->target_id)->toBe($a->id);
+});
+
+it('reports once that the order of founders is not imported, in a dry run as well, without changing the counts', function () {
+    foreach (['Kurucu Bir' => 3, 'Kurucu İki' => 5] as $name => $order) {
+        LegacyDatabase::role(LegacyDatabase::person(['ad_soyad' => $name]), 'kurucu-uyeler', ['unvan' => 'Kurucu Üye', 'sira_no' => $order]);
+    }
+
+    ($this->run)(['--dry-run' => true])->assertExitCode(0);
+    $dry = rolesReport(dry: true);
+
+    ($this->run)()->assertExitCode(0);
+    $real = rolesReport();
+
+    foreach ([$dry, $real] as $report) {
+        expect(substr_count($report, 'kurucu-uyeler: sira_no'))->toBe(1)
+            ->and(rolesSection($report, 'Varsayımlar'))->toContain('kurucu-uyeler: sira_no aktarılmadı');
+    }
+
+    expect(Person::query()->where('is_founder', true)->count())->toBe(2)
+        ->and(DB::table('legacy_map')->where('source_table', 'uyelik_gorev')->count())->toBe(2);
+});
+
+it('does not mention the founders order when it is the default', function () {
+    LegacyDatabase::role(LegacyDatabase::person(['ad_soyad' => 'Kurucu Bir']), 'kurucu-uyeler', ['unvan' => 'Kurucu Üye', 'sira_no' => 0]);
+
+    ($this->run)()->assertExitCode(0);
+
+    expect(rolesReport())->not->toContain('kurucu-uyeler: sira_no');
 });
 
 it('does not write is_founder again on a second run', function () {
@@ -408,7 +436,7 @@ it('reports the same counts and findings in a dry run as in a real run', functio
     $president = LegacyDatabase::person(['ad_soyad' => 'Başkan Örnek', 'kaynak_dataset_id' => 'yonetim-kurulu.presidentData']);
     LegacyDatabase::role($president, 'yonetim-kurulu', ['unvan' => 'MÜMDER BAŞKANI']);
     $old = LegacyDatabase::person(['ad_soyad' => 'Eski Başkan']);
-    LegacyDatabase::role($old, 'eski-baskanlar', ['donem' => '1994-1996 | 1999-2003']);
+    LegacyDatabase::role($old, 'eski-baskanlar', ['donem' => '1990-1992 | 1995-1999']);
     $rector = LegacyDatabase::person(['ad_soyad' => 'Prof. Dr. Emin Okur']);
     LegacyDatabase::role($rector, 'rektorlerimiz', ['donem' => '2025 - Günümüz']);
     $il = LegacyDatabase::person(['ad_soyad' => 'İl Örnek']);
@@ -448,7 +476,7 @@ it('reports the same counts and findings in a dry run as in a real run', functio
 
 it('does not change any row count on a second run', function () {
     $a = LegacyDatabase::person(['ad_soyad' => 'Eski Başkan']);
-    LegacyDatabase::role($a, 'eski-baskanlar', ['donem' => '1994-1996 | 1999-2003']);
+    LegacyDatabase::role($a, 'eski-baskanlar', ['donem' => '1990-1992 | 1995-1999']);
     $b = LegacyDatabase::person(['ad_soyad' => 'Kurucu Örnek']);
     LegacyDatabase::role($b, 'kurucu-uyeler');
     $c = LegacyDatabase::person(['ad_soyad' => 'Ülke Örnek', 'ulke' => 'MISIR']);

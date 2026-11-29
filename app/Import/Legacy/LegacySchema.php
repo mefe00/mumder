@@ -84,6 +84,55 @@ final class LegacySchema
     ];
 
     /**
+     * Every column that is not imported, with the reason, per table. Tables without any are left out.
+     *
+     * @return array<string, array<string, string>>
+     */
+    public static function ignoredColumns(): array
+    {
+        $ignored = [];
+
+        foreach (self::COLUMNS as $table => $columns) {
+            foreach ($columns as $column => $decision) {
+                if (str_starts_with($decision, 'ignored:')) {
+                    $ignored[$table][$column] = trim(substr($decision, strlen('ignored:')));
+                }
+            }
+        }
+
+        return $ignored;
+    }
+
+    /**
+     * Tables none of whose columns is imported.
+     *
+     * @return list<string>
+     */
+    public static function ignoredTables(): array
+    {
+        return array_values(array_filter(
+            array_keys(self::COLUMNS),
+            fn (string $table): bool => count(self::ignoredColumns()[$table] ?? []) === count(self::COLUMNS[$table]),
+        ));
+    }
+
+    /**
+     * Row counts of the tables that are not imported at all. A plain COUNT; nothing else is read.
+     *
+     * @return array<string, int>
+     */
+    public static function ignoredTableRowCounts(Connection $legacy): array
+    {
+        $counts = [];
+
+        foreach (self::ignoredTables() as $table) {
+            $counts[$table] = $legacy->table($table)->count();
+        }
+
+        return $counts;
+    }
+
+    /**
      * Compares the legacy database with COLUMNS. An empty list means it matches.
      *
      * @return list<string> Turkish messages naming each missing or unknown table and column

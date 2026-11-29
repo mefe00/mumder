@@ -2,7 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Concerns\Publishable;
+use App\Models\Gallery;
+use App\Models\GalleryItem;
 use App\Models\Redirect;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -14,7 +19,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * The fallback route itself only answers GET and HEAD.
  *
  * Old image addresses (/uploads/..., /image/...) that have no redirect row are looked up by the "legacy_path"
- * of the imported media (database only, never the file system) and sent to the media's URL.
+ * of the imported media (database only, never the file system) and sent to the media's URL, unless the
+ * page the image belongs to is trashed, a draft or scheduled: then it stays a 404.
  */
 class RedirectFallbackController extends Controller
 {
@@ -47,9 +53,38 @@ class RedirectFallbackController extends Controller
 
         $media = Media::query()->where('custom_properties->legacy_path', $relative)->orderBy('id')->first();
 
-        abort_if($media === null, 404);
+        abort_if($media === null || ! $this->ownerIsLive($media), 404);
 
         return redirect()->to($media->getUrl(), 301);
+    }
+
+    /**
+     * Whether the page the image belongs to is publicly there: its owner exists, is not trashed and, when it
+     * has a publication lifecycle, is published (not a draft, not scheduled). A gallery item follows its gallery.
+     * Database only.
+     */
+    private function ownerIsLive(Media $media): bool
+    {
+        // withTrashed() so a trashed owner is found and refused, not mistaken for a missing one.
+        $owner = $media->model()->withTrashed()->first();
+
+        if ($owner instanceof GalleryItem) {
+            $owner = Gallery::withTrashed()->find($owner->gallery_id);
+        }
+
+        if (! $owner instanceof Model) {
+            return false;
+        }
+
+        if (in_array(SoftDeletes::class, class_uses_recursive($owner), true) && method_exists($owner, 'trashed') && $owner->trashed()) {
+            return false;
+        }
+
+        if (in_array(Publishable::class, class_uses_recursive($owner), true) && method_exists($owner, 'isPublished')) {
+            return $owner->isPublished();
+        }
+
+        return true;
     }
 
     /**
