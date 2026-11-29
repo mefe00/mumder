@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Content of the design previews: real published records, with clearly marked placeholders where the
- * database has nothing yet. Read only; only published content is ever returned.
+ * database has nothing yet. Read only; only published content is ever returned. Posts flagged as possible duplicates by the import are left out.
  */
 class PreviewContent
 {
@@ -43,6 +43,7 @@ class PreviewContent
     public function latestPosts(int $limit): Collection
     {
         return Post::query()->published()
+            ->whereNull('possible_duplicate_of_id')
             ->whereNotIn('id', $this->sliderPosts()->modelKeys())
             ->with('media')
             ->orderByDesc('published_at')->orderByDesc('id')
@@ -157,7 +158,7 @@ class PreviewContent
      */
     private function featuredOrLatest(int $limit): Collection
     {
-        $posts = Post::query()->featured()->with('media')
+        $posts = Post::query()->featured()->whereNull('possible_duplicate_of_id')->with('media')
             ->orderByDesc('published_at')->orderByDesc('id')
             ->limit($limit)->get();
 
@@ -165,7 +166,7 @@ class PreviewContent
             return $posts;
         }
 
-        return Post::query()->published()->with('media')
+        return Post::query()->published()->whereNull('possible_duplicate_of_id')->with('media')
             ->orderByDesc('published_at')->orderByDesc('id')
             ->limit($limit)->get();
     }

@@ -1,0 +1,100 @@
+@import 'tailwindcss' source(none);
+@source '../../views/onizleme/yon-a';
+@source '../../views/onizleme/cerceve.blade.php';
+@source '../../views/components/logo.blade.php';
+@import '../fonts.css';
+
+/*
+ * Direction A, "Kurumsal Lacivert". Values come from docs/tasarim/YONLER.md.
+ * The default palette, type scale, radii and shadows are switched off so only these tokens exist.
+ */
+@theme {
+    --color-*: initial;
+    --color-transparent: transparent;
+    --color-current: currentColor;
+    --color-white: #ffffff;
+    --color-navy: #003366;
+    --color-navy-dark: #00264d;
+    --color-navy-tint: #e8eef5;
+    --color-navy-soft: #335c85;
+    --color-surface-muted: #f5f7fa;
+    --color-ink: #1f2933;
+    --color-ink-muted: #52606d;
+    --color-line: #e4e7eb;
+
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Source Serif 4', ui-serif, serif;
+
+    --text-*: initial;
+    --text-sm: 0.875rem;
+    --text-sm--line-height: 1.6;
+    --text-base: 1rem;
+    --text-base--line-height: 1.6;
+    --text-lg: 1.125rem;
+    --text-lg--line-height: 1.6;
+    --text-xl: 1.5rem;
+    --text-xl--line-height: 1.2;
+    --text-2xl: 1.75rem;
+    --text-2xl--line-height: 1.2;
+    --text-3xl: 2rem;
+    --text-3xl--line-height: 1.2;
+
+    --radius-*: initial;
+    --radius-sm: 0.25rem;
+
+    --shadow-*: initial;
+    --inset-shadow-*: initial;
+    --drop-shadow-*: initial;
+
+    --container-site: 75rem;
+}
+
+/* From 768 px the two largest steps reach their desktop size (32 and 40 px). */
+@media (width >= 48rem) {
+    :root {
+        --text-2xl: 2rem;
+        --text-3xl: 2.5rem;
+    }
+}
+
+@layer base {
+    html {
+        scroll-padding-top: 1rem;
+    }
+
+    body {
+        background-color: var(--color-white);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* Visible focus everywhere: 2 px navy ring, 2 px offset; white on navy surfaces. */
+    :focus-visible {
+        outline: 2px solid var(--color-navy);
+        outline-offset: 2px;
+    }
+
+    [data-surface='dark'] :focus-visible,
+    [data-surface='dark']:focus-visible {
+        outline-color: var(--color-white);
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    /* Scroll lock while the mobile menu is open (set by the mobileMenu component). */
+    html[data-menu-open] {
+        overflow: hidden;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}

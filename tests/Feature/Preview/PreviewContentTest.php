@@ -54,6 +54,27 @@ it('never shows draft or scheduled posts', function () {
     }
 });
 
+it('leaves out posts flagged as possible duplicates', function () {
+    $original = Post::factory()->published()->create(['title' => 'Asıl haber', 'published_at' => now()->subDays(30)]);
+    // Not mass assignable: set by the import only.
+    Post::factory()->published()->create(['title' => 'Mükerrer haber', 'published_at' => now()->subDay()])
+        ->forceFill(['possible_duplicate_of_id' => $original->id])->save();
+    Post::factory()->published()->create(['title' => 'Mükerrer öne çıkan', 'is_featured' => true])
+        ->forceFill(['possible_duplicate_of_id' => $original->id])->save();
+
+    foreach (range(1, 6) as $i) {
+        Post::factory()->published()->create(['title' => "Haber {$i}", 'published_at' => now()->subDays(20 - $i)]);
+    }
+
+    $content = previewContent();
+
+    expect($content->sliderPosts()->pluck('title')->all())->not->toContain('Mükerrer haber', 'Mükerrer öne çıkan')
+        ->and($content->latestPosts(10)->pluck('title')->all())->not->toContain('Mükerrer haber', 'Mükerrer öne çıkan')
+        ->and($content->latestPosts(10)->pluck('title')->all())->toContain('Asıl haber');
+
+    $this->get('/_onizleme/yon-a')->assertDontSee('Mükerrer');
+});
+
 it('does not repeat slider posts in the latest posts', function () {
     foreach (range(1, 8) as $i) {
         Post::factory()->published()->create(['title' => "Haber {$i}", 'published_at' => now()->subDays(20 - $i)]);
