@@ -6,6 +6,7 @@ use App\Filament\Resources\Pages\Pages\CreatePage;
 use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Models\Board;
+use App\Models\MenuItem;
 use App\Models\Page;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
@@ -180,6 +181,57 @@ it('limits the slug format and keeps it unique', function () {
         ->assertHasFormErrors(['slug' => 'regex']);
 });
 
+it('refuses a reserved root slug and states why', function (string $slug) {
+    Livewire::actingAs(userWithRole('editor'))->test(CreatePage::class)
+        ->fillForm(validPageData(['slug' => $slug, 'parent_id' => null]))
+        ->call('create')
+        ->assertHasFormErrors(['slug']);
+
+    expect(Page::query()->count())->toBe(0);
+})->with([
+    'panel', 'panel-dosya', 'onizleme', 'storage', 'medya', 'faaliyetler', 'mezunlar',
+    'livewire', 'filament', 'up', 'api', 'sitemap.xml', 'robots.txt',
+]);
+
+it('names the reserved slug in the error message', function () {
+    Livewire::actingAs(userWithRole('editor'))->test(CreatePage::class)
+        ->fillForm(validPageData(['slug' => 'panel']))
+        ->call('create')
+        ->assertHasFormErrors(['slug' => 'Bu bağlantı adı site tarafından ayrılmış; üst sayfası olmayan bir sayfada kullanılamaz.']);
+});
+
+it('refuses a reserved slug that would be generated from the title of a root page', function () {
+    Livewire::actingAs(userWithRole('editor'))->test(CreatePage::class)
+        ->fillForm(validPageData(['title' => 'Medya', 'slug' => null]))
+        ->call('create')
+        ->assertHasFormErrors(['title']);
+
+    expect(Page::query()->count())->toBe(0);
+});
+
+it('allows a reserved word as the slug of a child page', function () {
+    $parent = Page::factory()->create(['slug' => 'hakkimizda']);
+
+    Livewire::actingAs(userWithRole('editor'))->test(CreatePage::class)
+        ->fillForm(validPageData(['slug' => 'medya', 'parent_id' => $parent->id]))
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Page::query()->where('slug', 'medya')->value('parent_id'))->toBe($parent->id);
+});
+
+it('refuses to move a child page with a reserved slug to the root', function () {
+    $parent = Page::factory()->create(['slug' => 'hakkimizda']);
+    $child = Page::factory()->create(['slug' => 'api', 'parent_id' => $parent->id]);
+
+    Livewire::actingAs(userWithRole('editor'))->test(EditPage::class, ['record' => $child->getKey()])
+        ->fillForm(['parent_id' => null])
+        ->call('save')
+        ->assertHasFormErrors(['slug']);
+
+    expect($child->fresh()->parent_id)->toBe($parent->id);
+});
+
 it('moves a page to the trash and restores it', function () {
     $page = Page::factory()->create();
     $editor = userWithRole('editor');
@@ -207,19 +259,80 @@ it('keeps the children when the parent is deleted for good', function () {
     expect($child->fresh()->parent_id)->toBeNull();
 });
 
-it('lets the editor force-delete a trashed page and leaves its children as roots', function () {
+it('refuses to force-delete a page that still has child pages, and deletes it once they are gone', function () {
     $parent = Page::factory()->create(['slug' => 'ust']);
     $child = Page::factory()->create(['slug' => 'alt', 'parent_id' => $parent->id]);
     $parent->delete();
 
-    Livewire::actingAs(userWithRole('editor'))->test(ListPages::class)
+    $editor = userWithRole('editor');
+
+    Livewire::actingAs($editor)->test(ListPages::class)
         ->filterTable('trashed', 0)
         ->assertCanSeeTableRecords([$parent])
+        ->callAction(TestAction::make('forceDelete')->table($parent))
+        ->assertNotified('Kalıcı silme yapılamadı');
+
+    expect(Page::withTrashed()->whereKey($parent->id)->exists())->toBeTrue()
+        ->and($child->fresh()->parent_id)->toBe($parent->id);
+
+    $child->forceDelete();
+
+    Livewire::actingAs($editor)->test(ListPages::class)
+        ->filterTable('trashed', 0)
         ->callAction(TestAction::make('forceDelete')->table($parent));
 
-    expect(Page::withTrashed()->whereKey($parent->id)->exists())->toBeFalse()
-        ->and($child->fresh()->parent_id)->toBeNull()
-        ->and($child->fresh()->path())->toBe('/alt');
+    expect(Page::withTrashed()->whereKey($parent->id)->exists())->toBeFalse();
+});
+
+it('counts trashed child pages when guarding a force delete', function () {
+    $parent = Page::factory()->create();
+    $child = Page::factory()->create(['parent_id' => $parent->id]);
+    $child->delete();
+    $parent->delete();
+
+    Livewire::actingAs(userWithRole('editor'))->test(EditPage::class, ['record' => $parent->getKey()])
+        ->callAction('forceDelete')
+        ->assertNotified('Kalıcı silme yapılamadı');
+
+    expect(Page::withTrashed()->whereKey($parent->id)->exists())->toBeTrue();
+});
+
+it('refuses to force-delete a page that a menu item links to', function () {
+    $page = Page::factory()->create(['title' => 'Bağlı Sayfa']);
+    $item = MenuItem::factory()->forPage($page)->create();
+    $page->delete();
+
+    Livewire::actingAs(userWithRole('editor'))->test(EditPage::class, ['record' => $page->getKey()])
+        ->callAction('forceDelete')
+        ->assertNotified('Kalıcı silme yapılamadı');
+
+    expect(Page::withTrashed()->whereKey($page->id)->exists())->toBeTrue()
+        ->and($item->fresh()->page_id)->toBe($page->id);
+});
+
+it('blocks bulk force delete when any selected page is referenced, and deletes the free ones otherwise', function () {
+    $linked = Page::factory()->create();
+    MenuItem::factory()->forPage($linked)->create();
+    $free = Page::factory()->create();
+    $linked->delete();
+    $free->delete();
+
+    $editor = userWithRole('editor');
+
+    Livewire::actingAs($editor)->test(ListPages::class)
+        ->filterTable('trashed', 0)
+        ->selectTableRecords([$linked->id, $free->id])
+        ->callAction(TestAction::make('forceDelete')->table()->bulk())
+        ->assertNotified('Kalıcı silme yapılamadı');
+
+    expect(Page::withTrashed()->count())->toBe(2);
+
+    Livewire::actingAs($editor)->test(ListPages::class)
+        ->filterTable('trashed', 0)
+        ->selectTableRecords([$free->id])
+        ->callAction(TestAction::make('forceDelete')->table()->bulk());
+
+    expect(Page::withTrashed()->whereKey($free->id)->exists())->toBeFalse();
 });
 
 it('lets the editor force-delete from the edit page and in bulk', function () {

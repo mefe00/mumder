@@ -4,6 +4,7 @@ use App\Enums\ButtonStyle;
 use App\Enums\MenuLocation;
 use App\Enums\PageTemplate;
 use App\Enums\PublishStatus;
+use App\Filament\Resources\Pages\Schemas\PageForm;
 use App\Models\Board;
 use App\Models\MenuItem;
 use App\Models\Page;
@@ -254,4 +255,12 @@ it('fills slugs and orders itself when model events are disabled', function () {
         ->and(Page::query()->where('slug', 'tarihcemiz')->firstOrFail()->path())->toBe('/hakkimizda/tarihcemiz')
         ->and(MenuItem::query()->where('location', MenuLocation::Header)->whereNull('parent_id')->ordered()->first()->label)->toBe('Hakkımızda')
         ->and(MenuItem::query()->where('location', MenuLocation::Header)->whereNull('parent_id')->where('label', 'Burs')->value('sort_order'))->toBe(2);
+});
+
+it('seeds no root page on a reserved slug', function () {
+    $this->seed(SiteStructureSeeder::class);
+
+    $roots = Page::withTrashed()->whereNull('parent_id')->pluck('slug')->all();
+
+    expect(array_intersect($roots, PageForm::RESERVED_ROOT_SLUGS))->toBe([]);
 });

@@ -3,11 +3,10 @@
 namespace App\Filament\Resources\Boards\Tables;
 
 use App\Enums\BoardType;
+use App\Filament\Resources\Boards\BoardResource;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ForceDeleteAction;
-use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Tables\Columns\TextColumn;
@@ -42,13 +41,13 @@ class BoardsTable
             ->recordActions([
                 EditAction::make(),
                 RestoreAction::make(),
-                ForceDeleteAction::make(),
+                BoardResource::forceDeleteAction(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                     RestoreBulkAction::make(),
-                    ForceDeleteBulkAction::make(),
+                    BoardResource::forceDeleteBulkAction(),
                 ]),
             ]);
     }

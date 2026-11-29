@@ -230,7 +230,7 @@ it('deletes the children together with their parent', function () {
         ->and(MenuItem::query()->whereKey($child->id)->exists())->toBeFalse();
 });
 
-it('deletes the item but keeps the page when the page is removed', function () {
+it('detaches the menu item from a page that is removed at the database level', function () {
     $page = Page::factory()->create();
     $item = MenuItem::factory()->forPage($page)->create();
 

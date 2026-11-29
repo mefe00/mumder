@@ -10,13 +10,18 @@ use App\Filament\Resources\Boards\RelationManagers\MembersRelationManager;
 use App\Filament\Resources\Boards\Schemas\BoardForm;
 use App\Filament\Resources\Boards\Tables\BoardsTable;
 use App\Models\Board;
+use App\Models\Page;
 use BackedEnum;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Collection;
 use UnitEnum;
 
 class BoardResource extends Resource
@@ -65,5 +70,54 @@ class BoardResource extends Resource
     {
         return parent::getRecordRouteBindingEloquentQuery()
             ->withoutGlobalScopes([SoftDeletingScope::class]);
+    }
+
+    /**
+     * Permanent delete that refuses, with a clear message, boards that still have members (the
+     * database would cascade them away) or that a board page is bound to (trashed pages included).
+     */
+    public static function forceDeleteAction(): ForceDeleteAction
+    {
+        return ForceDeleteAction::make()
+            ->before(function (ForceDeleteAction $action, Board $record): void {
+                if (self::isInUse($record)) {
+                    self::notifyInUse([$record->name]);
+
+                    $action->cancel();
+                }
+            });
+    }
+
+    public static function forceDeleteBulkAction(): ForceDeleteBulkAction
+    {
+        return ForceDeleteBulkAction::make()
+            ->before(function (ForceDeleteBulkAction $action, Collection $records): void {
+                $inUse = $records->filter(fn (Board $board): bool => self::isInUse($board));
+
+                if ($inUse->isNotEmpty()) {
+                    self::notifyInUse($inUse->pluck('name')->all());
+
+                    $action->cancel();
+                }
+            });
+    }
+
+    private static function isInUse(Board $board): bool
+    {
+        return $board->members()->exists()
+            || Page::withTrashed()->where('template_options->board_id', $board->getKey())->exists();
+    }
+
+    /**
+     * @param  array<int, string>  $names
+     */
+    private static function notifyInUse(array $names): void
+    {
+        Notification::make()
+            ->danger()
+            ->title('Kalıcı silme yapılamadı')
+            ->body(implode(', ', $names).' kurulunun üyeleri var ya da bir sayfa bu kurula bağlı; önce üyeleri kaldırın ve sayfanın kurulunu değiştirin. Kurulu çöp kutusunda bırakabilirsiniz.')
+            ->persistent()
+            ->send();
     }
 }
