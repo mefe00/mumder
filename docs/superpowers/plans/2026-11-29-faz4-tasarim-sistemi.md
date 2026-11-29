@@ -17,7 +17,8 @@
   - Seçilen yönün değerleri `resources/css/app.css` `@theme`'ine sabit adlarla yazılır (Görev 6).
   - Bileşenler `resources/views/components/` altında anonim Blade bileşenleri olarak yazılır. Etkileşim Alpine ile yapılır: her bileşenin kendi `resources/js/components/*.js` dosyası vardır ve `Alpine.data()` ile kaydedilir.
   - Bütün bileşenler `/_onizleme/bilesenler` vitrin sayfasında gerçek içerikle görünür. Faz 4 onayı bu sayfa üzerinden istenir.
-  - Önizleme yönleri Görev 12'de silinir. Ekran görüntüleri `docs/tasarim/` altında kalır.
+  - Önizleme yönleri Görev 6'da silinir (Efe kararı, 30.11.2026). Ekran görüntüleri `docs/tasarim/` altında kalır. Yön B'nin işaretlemesi referans olarak git geçmişinden okunur: `git show bd72aa1:resources/views/onizleme/yon-b/<dosya>`.
+  - Seçimle gelen backend işi (menü açıklama alanı, footer menüsü) Görev 13'tür; Görev 7'den önce `main`'e girer.
 
 **Tech Stack:** Laravel 13, Blade, Tailwind CSS 4 (`@tailwindcss/vite`), Vite 8, Pest 4. Yeni npm paketleri (Efe onaylı; sürümler 2026-11-29'da `npm view` ile alındı, eklemeden önce Context7 ile Vite 8 uyumu doğrulanır):
 - `@alpinejs/csp` ^3.17.5 (`dependencies`; Alpine'ın CSP uyumlu sürümü, Efe kararı 2026-11-29: F7'de `unsafe-eval`'sız CSP için geçiş gerekmesin. Yalnız ziyaretçi sayfaları yükler; panel Livewire'ın kendi Alpine'ını kullanmaya devam eder)
@@ -49,7 +50,7 @@ Composer paketi eklenmez.
 - **Ön yüz derlemesi:** `docker compose exec node npm run build`. Her ön yüz görevinin doğrulama adımında çalışır ve hatasız bitmelidir. `vite.config.js` değişince `docker compose restart node` (konteyner `npm run dev` çalıştırıyor, `public/hot` var).
 - **Erişilebilirlik (SPEC §6):** WCAG 2.2 AA. Metin kontrastı ≥ 4.5:1, büyük metin ve arayüz öğeleri ≥ 3:1. Odak her öğede görünür. Her şey klavyeyle kullanılır. Her sayfada tek H1.
 - **Dil:** Arayüz metinleri Türkçe (`<html lang="tr">`). Kod, tanımlayıcı ve commit mesajları İngilizce. Tarih biçimi `29 Kasım 2026` (`translatedFormat('j F Y')`, `Europe/Istanbul`).
-- **Çalışma yeri:** Ön yüz görevleri sırayla, `main`'den açılan `f4/task-N` branch'inde, ana çalışma dizininde yapılır. Sebep: tarayıcı kontrolü `127.0.0.1:8090`'daki ana kopyayı gösterir, worktree'leri göstermez. Yalnız Görev 11 (backend) paralel yürüyebilir. O görev Faz 2 planının "Yürütme düzeni"ndeki gibi ayrı worktree'de ve `docker/wt.sh 11` ile çalışır.
+- **Çalışma yeri:** Ön yüz görevleri sırayla, `main`'den açılan `f4/task-N` branch'inde, ana çalışma dizininde yapılır. Sebep: tarayıcı kontrolü `127.0.0.1:8090`'daki ana kopyayı gösterir, worktree'leri göstermez. Yalnız Görev 11 ve 13 (backend) paralel yürüyebilir. Bu görevler Faz 2 planının "Yürütme düzeni"ndeki gibi ayrı worktree'de (`../mumder-wt/task-N`) ve `docker/wt.sh N` ile çalışır. Görev 11 ve 13 birbirinin dosyasına dokunmaz.
 - **Kalite kapısı:** Her görevin sonunda `docker compose exec -T app composer check` (Pint + Larastan + Pest) yeşil olmalıdır.
 
 ## Review Focus
@@ -317,7 +318,8 @@ Aşama B'nin bütün görevlerinde değerlerin tek kaynağı `docs/tasarim/YONLE
 - Create: `resources/views/onizleme/bilesenler.blade.php` (vitrin)
 - Modify: `routes/onizleme.php`, `app/Http/Controllers/OnizlemeController.php`: `GET /_onizleme/bilesenler` (`LocalOnly`), aynı view değişkenleriyle.
 - Test: `tests/Unit/DesignBansTest.php`, `tests/Feature/Design/SiteLayoutTest.php`, `tests/Feature/Design/IconTest.php`
-- Dokunma: `resources/views/onizleme/yon-*/**`, `resources/css/onizleme/**` (Görev 12'de silinir), Filament dosyaları.
+- Delete (Efe kararı, 30.11.2026; Görev 12'den buraya alındı): `resources/views/onizleme/yon-a/`, `resources/views/onizleme/yon-b/`, `resources/css/onizleme/`, `resources/js/components/preview-yon-a.js`, `resources/js/components/preview-yon-b.js`. `vite.config.js` girişlerinden ve `routes/onizleme.php` ile `OnizlemeController`'dan yön rotaları çıkarılır. `tests/Feature/Preview/DirectionMarkupTest.php` silinir; `PreviewAccessTest` yön adresleri yerine `/_onizleme/bilesenler` ve `/_onizleme/cerceve/*` için kalır (yön adresleri artık 404).
+- Dokunma: Filament dosyaları, `app/Models/**`, `app/Support/**`, `database/**` (Görev 11 ve 13 paralel çalışır).
 
 **Interfaces:**
 - Produces:
@@ -325,8 +327,9 @@ Aşama B'nin bütün görevlerinde değerlerin tek kaynağı `docs/tasarim/YONLE
     - Renk: `--color-*: initial;` ile varsayılan palet kapatılır. Sonra yalnız şunlar tanımlanır: `--color-navy` (`#003366`), `--color-navy-dark` (hover), `--color-navy-tint` (açık zemin), isteğe bağlı `--color-navy-soft` (3. ton). Nötrler: `--color-white`, `--color-surface-muted` (`#F5F7FA` civarı), `--color-ink` (`#1F2933` civarı), `--color-ink-muted` (ikincil metin, `surface-muted` üzerinde ≥ 4.5:1), `--color-line` (`#E4E7EB` civarı). Durum renkleri (yalnız formlar): `--color-danger`, `--color-success`. Ayrıca `--color-transparent` ve `--color-current`.
     - Yazı: `--text-*: initial;` sonra `--text-sm` 0.875rem, `--text-base` 1rem, `--text-lg` 1.125rem, `--text-xl` 1.5rem, `--text-2xl` 1.75rem (mobil), `--text-3xl` 2rem (mobil). `@media (width >= 48rem)` içinde `:root { --text-2xl: 2rem; --text-3xl: 2.5rem; }`. Her kademenin `--line-height` değeri: `sm`, `base`, `lg` için 1.6; `xl`, `2xl`, `3xl` için 1.2.
     - Font: `--font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;` ve `--font-serif: 'Source Serif 4', ui-serif, serif;`. Georgia, Segoe UI ya da emoji fontu yazılmaz.
+    - `--font-sans--font-feature-settings: "cv05";` (Inter'de kuyruklu küçük "l", Efe kararı). Varsayılan font ailesi sans olduğu için `html`'e de uygulanır (`--default-font-feature-settings`). Tarayıcıda doğrulanır: `cv05` açık ve kapalıyken "l" glifi farklı genişlikte çizilir (canvas `measureText` ya da ekran görüntüsü). Fontsource woff2 alt kümesi özelliği taşımıyorsa raporlanır, paket değiştirilmez.
     - Köşe: `--radius-*: initial;` sonra `--radius-sm` 4px, `--radius-md` 6px.
-    - Gölge: `--shadow-*: initial;` sonra seçimdeki tek hafif `--shadow-sm` (seçim "gölge yok" derse tanımlanmaz).
+    - Gölge: `--shadow-*: initial;` sonra tek `--shadow-sm: 0 4px 12px rgb(31 41 51 / 0.08)` (yalnız açılır paneller).
     - Hareket: `--animate-*: initial;`, `--default-transition-duration: 150ms`.
     - Genişlik: `--container-content: 75rem`.
   - `@layer base`:
@@ -351,7 +354,6 @@ Aşama B'nin bütün görevlerinde değerlerin tek kaynağı `docs/tasarim/YONLE
 
 ```php
 // tests/Unit/DesignBansTest.php — resources/views, resources/css, resources/js altındaki her dosyayı tarar
-// (resources/views/onizleme/yon-* ve resources/css/onizleme/** dahil: önizlemeler de yasaklara uyar)
 it('never uses the banned blue', fn () => expect(scanFor('/#1565c0|rgb\(\s*21\s*,\s*101\s*,\s*192\s*\)/i'))->toBe([]));
 it('contains no emoji', fn () => expect(scanFor('/[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{FE0F}]/u'))->toBe([]));
 it('uses only the two font families', fn () => expect(scanFor('/Poppins|Playfair|Segoe UI|Outfit|Orbitron|Caveat|Georgia|Instrument Sans|fonts\.bunny|fonts\.googleapis/i'))->toBe([]));
@@ -395,6 +397,7 @@ Expected: PASS. Derlenmiş `public/build/assets/app-*.css` içinde `#1565c0` yok
 - Produces:
   - `<x-button variant="solid|outline|text" size="md|sm" :href>`: `href` varsa `<a>`, yoksa `<button type="button">`. Ek öznitelikler geçer.
   - `<x-site-header :menu :current-path="request()->path()" />`.
+  - Mega menü tanıtım kutusu `MenuNode::$description`'dan gelir (Görev 13). Doluysa sağda `navy-tint` kutu: etiket (serif), açıklama, adres varsa "{Etiket} sayfası →". Boşsa kutu basılmaz.
 
 Davranış (seçilen yönün düzeniyle):
 - **Masaüstü (≥ 1024 px):**
@@ -414,6 +417,7 @@ Davranış (seçilen yönün düzeniyle):
   - `renders the six top-level items and two buttons in order`: metinler Hakkımızda, Burs, Faaliyetler, Mezunlar, Medya, İletişim; butonlar Üye Ol, Destek Ol.
   - `styles the buttons`: Üye Ol `data-variant="outline"`, Destek Ol `data-variant="solid"`, Destek Ol `href="/destek-ol"`.
   - `renders Hakkımızda as a two-level mega menu`: Hakkımızda düğmesinde `aria-expanded="false"` ve `aria-controls` var; hedef panelde "Biz Kimiz" kolon başlığı ve altında "Tarihçemiz".
+  - `shows the menu description only when filled`: seed açıklaması panelde görünür; açıklama `null` yapılınca tanıtım kutusu (`data-mega-intro`) yok.
   - `marks the current page`: `currentPath = 'hakkimizda/tarihcemiz'` iken Tarihçemiz bağlantısında `aria-current="page"`.
   - `has a labelled mobile menu toggle`.
   - `renders the logo through the logo component only`.
@@ -444,7 +448,9 @@ Davranış (seçilen yönün düzeniyle):
 - Consumes: `SiteMenu::tree(MenuLocation::Footer)`, `GeneralSettings`, `SocialSettings`, `FooterSettings`, `HomepageSettings::$public_benefit_text`; Görev 6–7 bileşenleri.
 - Produces:
   - `<x-site-footer />`: verisini Settings sınıflarından ve `SiteMenu`'den kendisi alır.
-    - İçerik: logo (`tone="light"` ya da seçime göre), `org_full_name`, `address`, telefon (`tel:`), e-posta (`mailto:`), footer menüsü (hızlı linkler, "Logo ve Basın Kiti", KVKK ve çerez politikası seeder'daki footer öğelerinden), `footer_text`.
+    - Zemin `navy`, düzen `YONLER.md` "Seçim" madde 1 ve 2.
+    - İçerik: logo (`tone="light"`), `org_full_name`, `address`, telefon (`tel:`), e-posta (`mailto:`), `footer_text`.
+    - Footer menüsü `SiteMenu::tree(MenuLocation::Footer)`: alt öğesi olan her kök öğe bir kolon (başlık = etiket), alt öğesi olmayan kök öğeler alt satırda © yanında.
     - Sosyal medya: yalnız dolu olanlar, her biri `aria-label` ("MÜMDER LinkedIn") ve `rel="noopener"` ile.
     - `© {yıl} {copyright_holder}`, yıl `now('Europe/Istanbul')->year`.
   - `<x-page-header :title :lead :breadcrumbs />`: sayfanın tek H1'i.
@@ -457,7 +463,8 @@ Davranış (seçilen yönün düzeniyle):
   - `shows the full name, address and contacts`: `org_full_name` ve `address` metinleri; telefon `href="tel:…"`.
   - `lists only filled social accounts`: varsayılan ayarlarda LinkedIn `https://www.linkedin.com/in/mumderorgtr` var, Instagram boşken Instagram bağlantısı yok; `nsosyal` doldurulunca NSosyal bağlantısı çıkar.
   - `has the current year`: `Carbon::setTestNow('2027-01-02')` iken `© 2027`.
-  - `links the press kit and privacy pages`: footer menü öğelerinden "Logo ve Basın Kiti" var.
+  - `links the press kit and privacy pages`: footer menü öğelerinden "Logo ve Basın Kiti", "KVKK", "Çerez Politikası" alt satırda var.
+  - `renders footer columns from the footer menu`: seed'le "Hakkımızda" kolon başlığı ve altında "Biz Kimiz"; "Kurumsal" ve "Hızlı Linkler" metni yok; panelden eklenen ikinci kök öğe (çocuklu) ikinci kolon olur.
 
   `PageHeaderTest`:
   - `renders one h1, the lead and the breadcrumb`.
@@ -610,6 +617,37 @@ Kaynak: `docs/REVIZYON_TAKIP.md` "Liste dışı işler", Faz 2 son incelemesinin
 - [ ] **Step 4: Doğrula.** Run: `docker/wt.sh 11 composer check`. Expected: PASS.
 - [ ] **Step 5: Commit + merge** (orkestratör). Commit mesajı: `feat: align rich editor toolbar with the sanitizer and guard gallery deletion`. Merge'den sonra `main`'de `docker compose exec -T app composer check`.
 
+### Görev 13: Menü açıklama alanı ve footer menüsü (laravel-implementer; Görev 6 ve 11 ile paralel, worktree `f4/task-13`, `docker/wt.sh 13`)
+
+Kaynak: `docs/tasarim/YONLER.md` "Seçim" madde 2 ve 3 (Efe kararı, 30.11.2026). Görev 7'den önce `main`'e girer.
+
+**Files:**
+- Create: `database/migrations/2026_12_07_130000_add_description_to_menu_items_table.php` (`description` `varchar(200)` null, `label`'dan sonra)
+- Modify: `app/Models/MenuItem.php` (fillable; footer menüsü en fazla 2 seviye), `app/Support/MenuNode.php`, `app/Support/SiteMenu.php`, `app/Filament/Resources/MenuItems/Schemas/MenuItemForm.php` (ve gerekiyorsa tablo/görüntüleme şeması), `database/seeders/SiteStructureSeeder.php`
+- Test: `tests/Feature/Content/MenuItemTest.php` ya da mevcut menü testleri (genişletilir), `tests/Feature/Preview/SiteMenuTest.php` (genişletilir), seeder testi
+- Dokunma: `resources/**`, `routes/**`, `vite.config.js`, RichEditor kullanan form dosyaları (Görev 11).
+
+**Interfaces:**
+- Produces:
+  - `MenuNode::$description` (`?string`, constructor'da `children`'dan önce). Boş dizge `null` olur.
+  - `SiteMenu::tree()` açıklamayı her düğüme taşır. Footer ağacı iki seviyeli döner.
+  - Panel: "Açıklama" alanı (`Textarea`, en fazla 200 karakter, yardım metni: "Mega menüde başlığın yanında görünür. Yalnız alt menüsü olan üst düzey öğelerde kullanılır.").
+  - Footer menüsü 3. seviyeye inemez: `guardParent` footer için `Menü en fazla 2 seviye olabilir.` hatası verir (header 3 kalır).
+  - Seeder:
+    - Header "Hakkımızda" kök öğesi `description = 'Derneğimizin tarihçesi, değerleri, kurulları ve temsilcilikleri.'` ile oluşturulur. Header menüsü zaten varsa ve bu öğenin açıklaması `null` ise yalnız açıklama doldurulur; başka hiçbir şey değişmez.
+    - Footer: kök "Hakkımızda" (`hakkimizda` sayfası) ve altında Hakkımızda'nın birinci seviye alt öğeleri (header'daki sırayla, aynı sayfalara bağlı); ardından kök "Logo ve Basın Kiti", "KVKK", "Çerez Politikası". Footer menüsü zaten kayıtlıysa yeniden kurulmaz (mevcut kural).
+
+- [ ] **Step 1: Failing testleri yaz.**
+  - `stores an optional description` ve `normalizes an empty description to null` (MenuNode üzerinden).
+  - `limits the footer menu to two levels`: footer'da torun oluşturmak `ValidationException`; header'da 3. seviye hâlâ serbest.
+  - `seeds the about description` ve `fills a missing about description without touching other fields` (mevcut header menüsüyle seeder tekrar çalıştırılınca yalnız `description` dolar).
+  - `seeds the footer about column`: footer ağacında kök "Hakkımızda", altında "Biz Kimiz", …, "Tüzük ve Raporlar"; ardından üç düz kök öğe.
+  - Panel: `MenuItemForm` "Açıklama" alanıyla kaydeder (mevcut panel test kalıbıyla).
+- [ ] **Step 2: Kırmızı olduklarını gör.** Run: `docker/wt.sh 13 ./vendor/bin/pest tests/Feature/Preview/SiteMenuTest.php` (ve yeni testler)
+- [ ] **Step 3: Yaz.**
+- [ ] **Step 4: Doğrula.** Run: `docker/wt.sh 13 composer check`. Expected: PASS.
+- [ ] **Step 5: Commit + merge** (orkestratör): `feat: add menu item descriptions and a two-level footer menu`. Merge'den sonra `main`'de `docker compose exec -T app composer check` ve `php artisan migrate`. Yerel veritabanında footer menüsü eski düz listeyle kayıtlı olduğu için orkestratör yerel footer öğelerini silip `php artisan db:seed --class=SiteStructureSeeder` çalıştırır (yalnız yerel veri; üretim F8'de boş veritabanıyla kurulur).
+
 ### Görev 12: Vitrin kontrolü, temizlik ve Faz 4 onayı (orkestratör + frontend-implementer)
 
 **Files:**
@@ -618,7 +656,7 @@ Kaynak: `docs/REVIZYON_TAKIP.md` "Liste dışı işler", Faz 2 son incelemesinin
 - Create: `docs/tasarim/bilesenler/*.png`
 - Modify: `docs/tasarim/README.md`, `docs/REVIZYON_TAKIP.md`
 
-- [ ] **Step 1: Temizlik (frontend-implementer).** Run: `docker compose restart node && docker compose exec node npm run build && docker compose exec -T app composer check`. Expected: PASS, `grep -rn "onizleme/yon-" resources routes vite.config.js tests` boş.
+- [ ] **Step 1: Temizlik kontrolü.** Önizleme yönleri Görev 6'da silindi; yalnız kalıntı aranır. Run: `docker compose restart node && docker compose exec node npm run build && docker compose exec -T app composer check`. Expected: PASS, `grep -rn "onizleme/yon-" resources routes vite.config.js tests` boş.
 - [ ] **Step 2: Beş genişlikte görsel kontrol (orkestratör).** `/_onizleme/bilesenler` 375, 768, 1024, 1366 ve 1920 px'te kontrol edilir (cerçeve sayfası). Her genişlikte:
   - yatay kaydırma yok;
   - header tek satır (≥ 1024) ya da çekmece (< 1024);

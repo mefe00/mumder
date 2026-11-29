@@ -168,6 +168,48 @@ Sorgu: `nonprofit association alumni foundation institutional trustworthy --desi
 
 ---
 
-## Seçim
+## Seçim (30.11.2026)
 
-*(Görev 5'ten sonra Efe'nin seçimi ve düzeltmeleri buraya yazılır.)*
+**Seçilen yön: Yön B "Akademik Sade".** Aşama B'nin değerleri aşağıdaki tablodan ve Yön B bölümünden gelir; burada yazılan değişiklikler Yön B'nin önüne geçer. Yön A'nın üst bilgi şeridi alınmaz.
+
+### Sabit değerler (`@theme`)
+
+| Token | Değer | Not |
+|---|---|---|
+| `navy` | `#003366` | Ana renk; footer zemini |
+| `navy-dark` | `#002952` | Hover |
+| `navy-tint` | `#EEF3F8` | Kayan alan paneli, üyelik bandı, mega menü tanıtım kutusu; footer'da ikincil metin (`navy` üzerinde 11.3:1) |
+| `navy-soft` | `#4D7099` | Tarih, bölüm etiketi çizgisi; footer'da ayırıcı çizgi |
+| `white` | `#FFFFFF` | |
+| `surface-muted` | `#F5F7FA` | |
+| `ink` | `#1F2933` | |
+| `ink-muted` | `#52606D` | |
+| `line` | `#E4E7EB` | |
+| `danger` | `#B42318` | Yalnız formlar (beyazda 6.6:1) |
+| `success` | `#1E6B3A` | Yalnız formlar (beyazda 6.5:1) |
+| `--radius-sm` / `--radius-md` | 4px / 6px | Bileşenlerde 6px (`md`) esas; 4px küçük öğeler (etiket, rozet) |
+| `--shadow-sm` | `0 4px 12px rgb(31 41 51 / 0.08)` | Yalnız açılır menü panelleri |
+| `--font-sans--font-feature-settings` | `"cv05"` | Inter'de kuyruklu küçük "l" ("Üye Ol"da l/I karışmasın, Efe kararı) |
+
+Yazı kademeleri, fontlar, içerik genişliği ve odak halkası "Ortak kararlar" bölümündeki gibidir.
+
+### Yön B'ye göre değişiklikler
+
+1. **Footer lacivert** (Efe kararı; revizyon listesi 3. Bölüm, "footer dahil her yer lacivert"):
+   - Zemin `navy` (`#003366`). Yön B'deki 4 px üst çizgi kalkar.
+   - Metin ve bağlantılar beyaz; ikincil metin (adres, telif) `navy-tint`; kolon başlıkları 14 px 600 beyaz; ayırıcılar 1 px `navy-soft` (dekoratif çizgi, kontrast şartı yok).
+   - Logo `tone="light"`. Odak halkası lacivert zeminde beyaz.
+   - Footer'ın hemen üstündeki üyelik bandı `navy-tint` olarak kalır.
+2. **Footer menüsü panelden** (Efe kararı): bağlantılar `menu_items` tablosunun `footer` konumundan gelir.
+   - Footer menüsü en fazla 2 seviyedir.
+   - Alt öğesi olan kök öğe bir kolon olur; kolon başlığı öğenin etiketidir.
+   - Alt öğesi olmayan kök öğeler en alt satırda, © yanında listelenir.
+   - Varsayılan seed: "Hakkımızda" kolonu (Hakkımızda'nın birinci seviye alt öğeleri: Biz Kimiz, Başkan'dan Mesaj, Yönetim, Kurucularımız ve Önceki Dönem Başkanlarımız, Temsilciliklerimiz, Tüzük ve Raporlar) + alt satırda "Logo ve Basın Kiti", "KVKK", "Çerez Politikası".
+   - Önizlemedeki "Kurumsal" adı ve "Hızlı Linkler" kolonu kalkar. Panelden yeni kolon eklenebilir.
+   - Kurum kolonu (logo, tam unvan, adres) ve İletişim kolonu (telefon, e-posta, sosyal medya) ayarlardan gelir, menüden değil.
+3. **Mega menü tanıtım metni panelden** (Efe kararı): `menu_items` tablosuna isteğe bağlı `description` alanı eklenir (en fazla 200 karakter).
+   - Mega menü açan üst düzey öğede doluysa sağdaki `navy-tint` kutuda gösterilir. Öğenin adresi varsa altında "{Etiket} sayfası →" bağlantısı olur.
+   - Boşsa kutu basılmaz, panel yalnız kolonlardan oluşur.
+   - Varsayılan: Hakkımızda için "Derneğimizin tarihçesi, değerleri, kurulları ve temsilcilikleri."
+4. **Üyelik bandında "Üyelik hakkında" bağlantısı yoktur;** yalnız "Üye Ol" butonu.
+
