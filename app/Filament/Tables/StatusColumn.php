@@ -9,7 +9,7 @@ class StatusColumn
 {
     private const LABELS = [
         'draft' => 'Taslak',
-        'scheduled' => 'Zamanlandı',
+        'scheduled' => 'Zamanlanmış',
         'published' => 'Yayında',
     ];
 

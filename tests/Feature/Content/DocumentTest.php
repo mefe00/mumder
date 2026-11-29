@@ -111,6 +111,7 @@ it('creates a document with a PDF and with a ZIP file', function () {
 
 it('rejects files that are neither PDF nor ZIP', function () {
     Storage::fake('public');
+    Storage::fake('local');
 
     Livewire::actingAs(userWithRole('editor'))->test(CreateDocument::class)
         ->fillForm(validDocumentData(['file' => [UploadedFile::fake()->createWithContent('betik.pdf', 'MZ not a pdf')]]))
@@ -128,6 +129,7 @@ it('accepts only PDF and ZIP files up to 50 MB in the upload field', function ()
 
 it('refuses a disallowed file type in the file collection on the model as well', function () {
     Storage::fake('public');
+    Storage::fake('local');
     $document = Document::factory()->create();
     $path = tempnam(sys_get_temp_dir(), 'belge');
     file_put_contents($path, 'duz metin');
@@ -162,6 +164,7 @@ it('filters documents by category and year', function () {
 
 it('shows the file type of the attached file in the list', function () {
     Storage::fake('public');
+    Storage::fake('local');
     $document = Document::factory()->create();
     $path = sys_get_temp_dir().'/belge-'.uniqid().'.pdf';
     file_put_contents($path, "%PDF-1.4\n%%EOF\n");

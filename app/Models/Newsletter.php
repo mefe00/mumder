@@ -54,6 +54,7 @@ class Newsletter extends Model implements HasMedia
         $this->registerCoverCollections();
 
         $this->addMediaCollection('pdf')
+            ->useDisk('public')
             ->singleFile()
             ->acceptsMimeTypes(self::PDF_MIME_TYPES);
     }

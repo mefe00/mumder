@@ -156,6 +156,7 @@ it('returns featured alumni in sort order from featured()', function () {
 
 it('shows the photo of the person and falls back to the original', function () {
     Storage::fake('public');
+    Storage::fake('local');
     $alumnus = Alumnus::factory()->create();
 
     $path = sys_get_temp_dir().'/alumnus-'.uniqid().'.png';

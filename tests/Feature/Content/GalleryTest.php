@@ -58,6 +58,7 @@ it('refuses a gallery item without alt text at the database level', function () 
 
 it('refuses a gallery item without alt text in the form', function () {
     Storage::fake('public');
+    Storage::fake('local');
 
     Livewire::actingAs(userWithRole('editor'))->test(CreateGallery::class)
         ->fillForm([
@@ -95,6 +96,7 @@ it('creates a gallery with ordered items and their images', function () {
 
 it('limits the alt text and caption lengths', function () {
     Storage::fake('public');
+    Storage::fake('local');
 
     Livewire::actingAs(userWithRole('editor'))->test(CreateGallery::class)
         ->fillForm([
@@ -107,6 +109,7 @@ it('limits the alt text and caption lengths', function () {
 
 it('shows the item count and the first item as the cover', function () {
     Storage::fake('public');
+    Storage::fake('local');
     $gallery = Gallery::factory()->create();
     $first = GalleryItem::factory()->for($gallery)->create(['sort_order' => 1]);
     GalleryItem::factory()->for($gallery)->create(['sort_order' => 2]);
@@ -187,6 +190,7 @@ it('bulk publishes and unpublishes galleries with the publish permission', funct
 
 it('edits an existing gallery with its items', function () {
     Storage::fake('public');
+    Storage::fake('local');
     $gallery = Gallery::factory()->create(['title' => 'Eski']);
     $item = GalleryItem::factory()->for($gallery)->create(['alt' => 'Eski alt']);
     $path = fakeImagePath();
@@ -204,6 +208,7 @@ it('edits an existing gallery with its items', function () {
 
 it('falls back to the original image while WebP conversions are queued', function () {
     Storage::fake('public');
+    Storage::fake('local');
     Queue::fake();
     config(['media-library.queue_conversions_by_default' => true]);
 
@@ -222,6 +227,7 @@ it('falls back to the original image while WebP conversions are queued', functio
 
 it('generates WebP conversions for gallery item images', function () {
     Storage::fake('public');
+    Storage::fake('local');
 
     $item = GalleryItem::factory()->for(Gallery::factory())->create();
     $path = fakeImagePath();

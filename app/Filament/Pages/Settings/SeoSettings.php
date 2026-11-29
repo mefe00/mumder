@@ -55,7 +55,7 @@ class SeoSettings extends SettingsPage
                         ->directory('settings')
                         ->visibility('public')
                         ->image()
-                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                        ->acceptedFileTypes(['image/jpeg', 'image/png'])
                         ->maxSize(4096),
                 ])->columns(2),
         ]);

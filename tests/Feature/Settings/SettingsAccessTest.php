@@ -123,6 +123,7 @@ it('limits the president quote to 280 characters', function () {
 
 it('rejects an unsafe SVG logo and accepts a clean one on the public disk', function () {
     Storage::fake('public');
+    Storage::fake('local');
     $admin = userWithRole('super_admin', mfa: true);
 
     $bad = UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
@@ -140,4 +141,24 @@ it('rejects an unsafe SVG logo and accepts a clean one on the public disk', func
 
     expect(app(GeneralSettings::class)->logo_path)->toStartWith('settings/');
     Storage::disk('public')->assertExists(app(GeneralSettings::class)->logo_path);
+});
+
+it('accepts only JPEG and PNG as the default sharing image', function () {
+    Storage::fake('public');
+    Storage::fake('local');
+    $admin = userWithRole('super_admin', mfa: true);
+
+    ob_start();
+    imagewebp(imagecreatetruecolor(1200, 630));
+    $webp = UploadedFile::fake()->createWithContent('og.webp', (string) ob_get_clean());
+
+    Livewire::actingAs($admin)->test(SeoSettingsPage::class)
+        ->fillForm(['default_og_image_path' => $webp])
+        ->call('save')
+        ->assertHasFormErrors(['default_og_image_path']);
+
+    Livewire::actingAs($admin)->test(SeoSettingsPage::class)
+        ->fillForm(['default_og_image_path' => UploadedFile::fake()->image('og.png', 1200, 630)])
+        ->call('save')
+        ->assertHasNoFormErrors();
 });

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\CleanHtml;
 use App\Enums\BoardType;
 use App\Models\Concerns\HasUniqueSlug;
 use App\Models\Concerns\LogsChanges;
@@ -33,6 +34,7 @@ class Board extends Model
     {
         return [
             'type' => BoardType::class,
+            'description' => CleanHtml::class,
             'sort_order' => 'integer',
         ];
     }
