@@ -4,21 +4,26 @@ namespace App\Support;
 
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
+use Symfony\Component\HtmlSanitizer\Reference\W3CReference;
 use Symfony\Component\HtmlSanitizer\Visitor\AttributeSanitizer\AttributeSanitizerInterface;
 
 /**
  * Sanitizes rich text coming from the panel editor before it is stored or rendered.
+ *
+ * Elements outside the allow-list are unwrapped (the tag goes, its text stays); only the
+ * dangerous ones (script, style, iframe...) are removed together with their content.
+ * A top-level heading (h1) is demoted to h2 because the page template owns the only h1.
  */
 final class RichText
 {
     /** @var list<string> */
     private const ELEMENTS = [
-        'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'ul', 'ol', 'li', 'h2', 'h3', 'h4',
+        'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'sub', 'sup', 'ul', 'ol', 'li', 'h2', 'h3', 'h4',
         'blockquote', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'hr',
     ];
 
     /** @var list<string> */
-    private const DROPPED_WITH_CONTENT = ['script', 'style', 'iframe', 'object', 'embed', 'template', 'noscript'];
+    private const DROPPED_WITH_CONTENT = ['script', 'style', 'iframe', 'object', 'embed', 'template', 'noscript', 'svg', 'math', 'head', 'title'];
 
     private static ?HtmlSanitizer $sanitizer = null;
 
@@ -29,6 +34,8 @@ final class RichText
         if ($html === '') {
             return '';
         }
+
+        $html = preg_replace('/<(\/?)h1(?=[\s>\/])/i', '<$1h2', $html) ?? $html;
 
         $clean = self::sanitizer()->sanitize($html);
 
@@ -67,6 +74,13 @@ final class RichText
                     return $value === '_blank' ? $value : null;
                 }
             });
+
+        // Every known body element is unwrapped first (tag removed, text kept); the allow-list
+        // and the dropped list below then take precedence. Head-only elements (style, title...)
+        // and unknown elements keep the sanitizer default and are removed with their content.
+        foreach (array_keys(W3CReference::BODY_ELEMENTS) as $element) {
+            $config = $config->blockElement($element);
+        }
 
         foreach (self::ELEMENTS as $element) {
             $config = $config->allowElement($element);

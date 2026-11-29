@@ -30,9 +30,18 @@ class Gallery extends Model implements HasMedia, Previewable
         'status', 'published_at', 'seo_title', 'seo_description',
     ];
 
+    protected static function booted(): void
+    {
+        // The gallery_items rows (and their media) would otherwise only vanish through the DB
+        // cascade, which leaves the image files orphaned on disk.
+        static::forceDeleting(function (self $gallery): void {
+            $gallery->items()->get()->each->delete();
+        });
+    }
+
     public function registerMediaCollections(): void
     {
-        $this->addMediaCollection('og_image')->singleFile();
+        $this->addMediaCollection('og_image')->useDisk('public')->singleFile();
     }
 
     /**
@@ -51,6 +60,14 @@ class Gallery extends Model implements HasMedia, Previewable
         $first = $this->relationLoaded('items') ? $this->items->first() : $this->items()->first();
 
         return $first?->imageUrl($conversion);
+    }
+
+    /**
+     * A gallery has no cover collection: its first item's original image stands in.
+     */
+    protected function ogFallbackImageUrl(): ?string
+    {
+        return $this->items()->first()?->getFirstMediaUrl('image');
     }
 
     public function previewUrl(): string

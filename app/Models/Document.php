@@ -45,6 +45,7 @@ class Document extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('file')
+            ->useDisk('public')
             ->singleFile()
             ->acceptsMimeTypes(self::FILE_MIME_TYPES);
     }

@@ -74,6 +74,7 @@ it('creates a newsletter with its PDF', function () {
 
 it('rejects a non-PDF upload in the form', function () {
     Storage::fake('public');
+    Storage::fake('local');
 
     Livewire::actingAs(userWithRole('editor'))->test(CreateNewsletter::class)
         ->fillForm(validNewsletterData(['pdf' => [UploadedFile::fake()->createWithContent('bulten.pdf', 'Bu bir duz metin dosyasidir.')]]))
@@ -96,6 +97,7 @@ it('accepts only PDF files up to 20 MB in the upload field', function () {
 
 it('refuses a non-PDF file in the pdf collection on the model as well', function () {
     Storage::fake('public');
+    Storage::fake('local');
     $newsletter = Newsletter::factory()->create();
     $path = tempnam(sys_get_temp_dir(), 'bulten');
     file_put_contents($path, 'duz metin, pdf degil');
@@ -108,6 +110,7 @@ it('refuses a non-PDF file in the pdf collection on the model as well', function
 
 it('requires alt text when a cover image is given', function () {
     Storage::fake('public');
+    Storage::fake('local');
 
     Livewire::actingAs(userWithRole('editor'))->test(CreateNewsletter::class)
         ->fillForm(validNewsletterData(['cover' => [UploadedFile::fake()->image('kapak.png')], 'cover_alt' => null]))

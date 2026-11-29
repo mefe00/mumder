@@ -69,7 +69,7 @@ class Page extends Model implements HasMedia, Previewable
 
     public function registerMediaCollections(): void
     {
-        $this->addMediaCollection('og_image')->singleFile();
+        $this->addMediaCollection('og_image')->useDisk('public')->singleFile();
     }
 
     /**

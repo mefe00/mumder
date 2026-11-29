@@ -146,6 +146,7 @@ it('counts memberships and filters by board', function () {
 
 it('filters people without a photo', function () {
     Storage::fake('public');
+    Storage::fake('local');
     $withPhoto = Person::factory()->create();
     personPhoto($withPhoto);
     $without = Person::factory()->create();
@@ -173,6 +174,7 @@ it('filters people with an empty biography', function () {
 
 it('falls back to the original photo while WebP conversions are not generated', function () {
     Storage::fake('public');
+    Storage::fake('local');
     Queue::fake();
     config(['media-library.queue_conversions_by_default' => true]);
 
@@ -192,6 +194,7 @@ it('falls back to the original photo while WebP conversions are not generated', 
 
 it('generates WebP conversions for the photo and keeps a single photo', function () {
     Storage::fake('public');
+    Storage::fake('local');
 
     $person = Person::factory()->create();
     personPhoto($person);

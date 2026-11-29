@@ -2,7 +2,9 @@
 
 namespace App\Models\Concerns;
 
+use App\Settings\SeoSettings;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * SEO title, description and OG image with automatic fallbacks.
@@ -43,15 +45,33 @@ trait HasSeo
         return rtrim(mb_substr($text, 0, self::SEO_DESCRIPTION_LENGTH - 1)).'…';
     }
 
+    /**
+     * Sharing image: the SEO og_image original, else ogFallbackImageUrl(), else the site-wide default.
+     * Originals only: crawlers do not reliably render WebP conversions.
+     */
     public function ogImageUrl(): ?string
     {
         $url = method_exists($this, 'getFirstMediaUrl') ? $this->getFirstMediaUrl('og_image') : '';
 
-        if ($url === '' && method_exists($this, 'coverUrl')) {
-            $url = (string) $this->coverUrl();
+        if ($url === '') {
+            $url = (string) $this->ogFallbackImageUrl();
         }
 
-        return $url === '' ? null : $url;
+        if ($url !== '') {
+            return $url;
+        }
+
+        $default = app(SeoSettings::class)->default_og_image_path;
+
+        return filled($default) ? Storage::disk('public')->url($default) : null;
+    }
+
+    /**
+     * Original (never a WebP conversion) image used when there is no SEO og_image; the cover by default.
+     */
+    protected function ogFallbackImageUrl(): ?string
+    {
+        return method_exists($this, 'getFirstMediaUrl') ? $this->getFirstMediaUrl('cover') : null;
     }
 
     /**

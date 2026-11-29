@@ -55,6 +55,7 @@ class PartnerInstitution extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('logo')
+            ->useDisk('public')
             ->singleFile()
             ->acceptsMimeTypes(self::LOGO_MIME_TYPES);
     }

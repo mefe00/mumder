@@ -43,3 +43,25 @@ it('does not truncate large bodies', function () {
     expect(strlen($html))->toBeGreaterThan(50_000)
         ->and(RichText::clean($html))->toBe($html);
 });
+
+it('keeps subscript and superscript', function () {
+    $html = '<p>H<sub>2</sub>O, m<sup>2</sup></p>';
+    expect(RichText::clean($html))->toBe($html);
+});
+
+it('unwraps non-allowed wrappers and keeps their text', function () {
+    expect(RichText::clean('<div>a</div><span>b</span>'))->toBe('ab')
+        ->and(RichText::clean('<section><font color="red">c</font> <center>d</center></section>'))->toBe('c d')
+        ->and(RichText::clean('<article><p>e</p></article>'))->toBe('<p>e</p>');
+});
+
+it('demotes h1 to h2', function () {
+    expect(RichText::clean('<h1>x</h1>'))->toBe('<h2>x</h2>')
+        ->and(RichText::clean('<H1 class="a">y</H1>'))->toBe('<h2>y</h2>');
+});
+
+it('removes dangerous elements together with their content', function () {
+    $clean = RichText::clean('<p>a</p><script>alert(1)</script><style>p{x:y}</style><iframe>zzz</iframe><object>ooo</object><embed><svg><title>svgt</title></svg>');
+
+    expect($clean)->toBe('<p>a</p>');
+});

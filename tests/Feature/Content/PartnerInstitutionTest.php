@@ -193,6 +193,7 @@ it('keeps the logo optional but requires alt text with a logo', function () {
 
 it('refuses an svg logo in the logo collection', function () {
     Storage::fake('public');
+    Storage::fake('local');
     $institution = PartnerInstitution::factory()->create();
 
     expect(fn () => partnerLogo($institution, 'svg'))->toThrow(FileUnacceptableForCollection::class)
@@ -201,6 +202,7 @@ it('refuses an svg logo in the logo collection', function () {
 
 it('generates WebP conversions for the logo and keeps a single logo', function () {
     Storage::fake('public');
+    Storage::fake('local');
     $institution = PartnerInstitution::factory()->create();
 
     partnerLogo($institution);
@@ -216,6 +218,7 @@ it('generates WebP conversions for the logo and keeps a single logo', function (
 
 it('falls back to the original logo while WebP conversions are not generated', function () {
     Storage::fake('public');
+    Storage::fake('local');
     Queue::fake();
     config(['media-library.queue_conversions_by_default' => true]);
 

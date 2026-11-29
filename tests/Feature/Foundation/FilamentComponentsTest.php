@@ -55,6 +55,12 @@ it('shows the publish state as a coloured badge', function () {
         ->and(StatusColumn::stateFor($scheduled))->toBe('scheduled');
 });
 
+it('labels the scheduled state like the publish filter', function () {
+    $scheduled = Article::create(['title' => 'b', 'status' => 'published', 'published_at' => '2026-12-02 10:00']);
+
+    expect(StatusColumn::make()->record($scheduled)->formatState(StatusColumn::stateFor($scheduled)))->toBe('Zamanlanmış');
+});
+
 it('links the preview action to the signed url in a new tab', function () {
     $article = Article::create(['title' => 'a']);
     $action = PreviewAction::make()->record($article);
