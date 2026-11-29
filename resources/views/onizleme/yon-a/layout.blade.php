@@ -192,7 +192,7 @@
 
                                 <div class="mt-6 flex flex-col gap-3 sm:flex-row">
                                     @foreach ($buttons as $node)
-                                        <{{ $node->url ? 'a' : 'span' }} @if ($node->url) href="{{ $node->url }}" @endif class="inline-flex h-12 flex-1 items-center justify-center rounded-sm px-4 text-base font-semibold transition-colors duration-150 {{ $buttonClass($node) }}">{{ $node->label }}</{{ $node->url ? 'a' : 'span' }}>
+                                        <{{ $node->url ? 'a' : 'span' }} @if ($node->url) href="{{ $node->url }}" @endif class="inline-flex h-12 shrink-0 items-center justify-center sm:flex-1 rounded-sm px-4 text-base font-semibold transition-colors duration-150 {{ $buttonClass($node) }}">{{ $node->label }}</{{ $node->url ? 'a' : 'span' }}>
                                     @endforeach
                                 </div>
                             </nav>
