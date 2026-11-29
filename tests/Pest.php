@@ -28,6 +28,10 @@ pest()->extend(TestCase::class)
 pest()->beforeEach(fn () => FixtureTables::ensure())
     ->in('Feature/Foundation');
 
+// The preview pages ask Vite for their assets; CI has no build, so the tags are left out of the tests.
+pest()->beforeEach(fn () => $this->withoutVite())
+    ->in('Feature/Preview');
+
 /*
 |--------------------------------------------------------------------------
 | Helpers

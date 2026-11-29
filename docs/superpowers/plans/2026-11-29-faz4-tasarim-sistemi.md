@@ -31,7 +31,7 @@ Composer paketi eklenmez.
 ## Global Constraints
 
 - **Renk (SPEC §5):** Tek kurum rengi `#003366`, ondan türetilmiş 2–3 ton (hover ve açık zemin). Nötrler: beyaz, açık gri zemin `#F5F7FA` civarı, koyu gri metin `#1F2933` civarı, çizgi `#E4E7EB` civarı. **`#1565C0` hiçbir yerde kullanılmaz.** Durum renkleri (hata, başarı) yalnız form bileşenlerinde.
-- **Font (SPEC §5, Efe onayı):** Başlıklar Source Serif 4, metin Inter. En fazla bu iki aile. `@fontsource/*` paketlerinden **yalnız `latin` ve `latin-ext` alt kümeleri**, woff2, kendi sunucumuzdan, `font-display: swap`. Ağırlıklar: Inter 400, 500, 600; Source Serif 4 400, 600. CDN font (bunny, Google) yoktur.
+- **Font (SPEC §5, Efe onayı):** Başlıklar Source Serif 4, metin Inter. En fazla bu iki aile. `@fontsource/*` paketlerinden **yalnız `latin` ve `latin-ext` alt kümeleri**, woff2, kendi sunucumuzdan, `font-display: swap`. Ağırlıklar: Inter 400, 500, 600; Source Serif 4 400, 600. CDN font (bunny, Google) yoktur. **Düzeltme (2026-11-29, Görev 3 incelemesi):** fontsource'un `latin-{w}.css` dosyalarında `unicode-range` olmadığı için bu dosyalar import edilmez; `resources/css/fonts.css` elle yazılmış `@font-face` bloklarıdır (yalnız woff2, `unicode-range` değerleri fontsource'un `{w}.css` dosyasındaki latin ve latin-ext bloklarından).
 - **Yazı ölçeği (SPEC §5):** 14 / 16 / 18 / 24 / 32 / 40 px. Mobilde (< 768 px) en büyük iki kademe 28 / 32 px. Satır yüksekliği metinde 1.6, başlıklarda 1.2.
 - **Boşluk ve genişlik:** 4 px tabanlı ölçek (Tailwind `--spacing: 0.25rem`). Bölümler arası dikey boşluk 48–64 px (`py-12` / `md:py-16`). Bölümler zemin rengiyle ayrılır. İçerik genişliği en fazla 1200 px.
 - **Bileşen dili:** Köşe yarıçapı 4–6 px. Gölge yok ya da çok hafif. Tek kart tipi: görsel + tarih + başlık + özet, kartın tamamı tıklanır. İç sayfa başlığı ince bir şerittir: H1, tek satır açıklama, breadcrumb.
@@ -203,9 +203,7 @@ Expected: PASS.
 **Files:**
 - Modify: `package.json`, `package-lock.json`: `@alpinejs/csp` ^3.17.5 (`dependencies`), `@fontsource/inter` ^5.3.0, `@fontsource/source-serif-4` ^5.3.1. `docker compose exec node npm install <paket>@<sürüm>` ile.
 - Modify: `vite.config.js`: `input`'a `resources/js/site.js`, `resources/css/onizleme/yon-a.css` ve `resources/css/onizleme/yon-b.css` eklenir. `app.css`, `app.js` ve bunny satırı bu görevde **değişmez**.
-- Create: `resources/css/fonts.css`. Yalnız şu dosyaları `@import` eder:
-  - `@fontsource/inter/latin-{400,500,600}.css` ve `latin-ext-{400,500,600}.css`;
-  - `@fontsource/source-serif-4/latin-{400,600}.css` ve `latin-ext-{400,600}.css`.
+- Create: `resources/css/fonts.css`: elle yazılmış 10 `@font-face` bloğu (Inter 400/500/600, Source Serif 4 400/600; her biri latin ve latin-ext). `src` yalnız `@fontsource/*/files/*-{latin|latin-ext}-{w}-normal.woff2`, `unicode-range` fontsource'un `{w}.css` dosyasından, `font-display: swap` (Global Constraints → Font, düzeltme notu).
 - Create: `resources/js/site.js`: `import Alpine from '@alpinejs/csp'`, `import.meta.glob('./components/*.js', { eager: true })`, `window.Alpine = Alpine`, `Alpine.start()`.
 - Create: `resources/views/components/logo.blade.php` (Global Constraints → Logo). Prop: `tone: 'dark'|'light'` (koyu zemin için açık renk).
   - `logo_path` doluysa `<img src="{{ Storage::disk('public')->url($logo_path) }}" alt="MÜMDER">`.
