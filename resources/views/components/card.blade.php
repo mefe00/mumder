@@ -60,7 +60,7 @@
 
     $rootClasses = [
         'group relative flex h-full rounded-md',
-        'has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-navy',
+        'has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-navy in-data-[surface=dark]:has-focus-visible:outline-white',
         'flex-col' => ! $compact,
         'flex-row items-center gap-4' => $compact && $hasImage,
         'flex-col justify-center bg-navy p-6 transition-colors duration-200 hover:bg-navy-dark md:p-8' => ! $hasImage,
@@ -91,7 +91,7 @@
                 :alt="$imageAlt ?? ''"
                 :redundant-with="$title"
                 :eager="$eager"
-                class="size-full object-cover transition-transform duration-200 motion-safe:group-hover:scale-[1.03] motion-safe:group-has-focus-visible:scale-[1.03]"
+                class="size-full object-cover transition-transform duration-200 motion-safe:group-hover:scale-103 motion-safe:group-has-focus-visible:scale-103"
             />
         </div>
     @endif

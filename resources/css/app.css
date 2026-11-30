@@ -2,7 +2,9 @@
 @import './fonts.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+/* Tests and docs hold deliberately bad class names (the ban tests), and compiled views vary from machine to machine: none of them may reach the stylesheet. */
+@source not '../../tests';
+@source not '../../docs';
 
 /*
  * MÜMDER design tokens. Values come from docs/tasarim/YONLER.md ("Seçim" and "Karakter yönergesi"),

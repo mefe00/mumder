@@ -156,3 +156,12 @@ it('has the slider script with the reduced motion guard, the 7 second delay and 
         ->and($script)->toContain('focusWasInside')
         ->and($script)->toMatch('/schedule\(\)\s*\{\s*clearTimeout\(this\.timer\);\s*if \(this\.reducedMotion/s');
 });
+
+it('draws the focus ring navy on a light surface and white inside a dark one, and zooms with a native scale step', function () {
+    $html = renderSlider(2);
+
+    expect($html)->toContain('has-focus-visible:outline-navy')
+        ->and($html)->toContain('in-data-[surface=dark]:has-focus-visible:outline-white')
+        ->and($html)->toContain('motion-safe:group-hover:scale-103')
+        ->and($html)->not->toContain('scale-[');
+});

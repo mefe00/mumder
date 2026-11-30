@@ -7,9 +7,11 @@
     text     text under the heading; printed as stored (escaped).
     actions  slot. With actions the strip is a split: title and text on the left, the actions on the right (stacked on mobile).
              Without them the strip is one centred block: a small heading line, then the text.
+    id       id of the heading (the section is named by it). Default: "band-" and the slug of the title, the same on every render.
+             Two bands with the same title on one page need different ids.
     On navy no button variant has contrast (the buttons are navy); use the strip without actions there.
 --}}
-@props(['tone' => 'muted', 'title', 'text' => null, 'level' => 2])
+@props(['tone' => 'muted', 'title', 'text' => null, 'level' => 2, 'id' => null])
 
 @php
     [$surface, $dark] = match ($tone) {
@@ -23,7 +25,7 @@
     $split = isset($actions) && trim((string) $actions) !== '';
     $heading = 'h'.min(6, max(2, (int) $level));
     $containerClass = $split ? 'flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-12' : 'text-center';
-    $headingId = 'band-'.\Illuminate\Support\Str::lower(\Illuminate\Support\Str::random(8));
+    $headingId = filled($id) ? $id : 'band-'.(\Illuminate\Support\Str::slug($title) ?: 'section');
 @endphp
 
 <section

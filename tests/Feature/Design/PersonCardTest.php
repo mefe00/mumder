@@ -48,3 +48,12 @@ it('is fully clickable when href is given', function () {
         ->and(Dom::count($html, '//article//a[@href="/hakkimizda/yonetim-kurulu"][contains(@class, "after:inset-0")]'))->toBe(1)
         ->and($html)->toContain('has-focus-visible:outline-2');
 });
+
+it('draws the focus ring navy on a light surface and white inside a dark one, and zooms with a native scale step', function () {
+    $html = Blade::render('<x-person-card name="Ayşe Yılmaz" photo-src="/a.jpg" />');
+
+    expect($html)->toContain('has-focus-visible:outline-navy')
+        ->and($html)->toContain('in-data-[surface=dark]:has-focus-visible:outline-white')
+        ->and($html)->toContain('motion-safe:group-hover:scale-103')
+        ->and($html)->not->toContain('scale-[');
+});

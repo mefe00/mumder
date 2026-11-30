@@ -45,7 +45,7 @@
                     @if (! $loop->first) hidden @endif
                     @class([
                         'group relative grid grid-cols-1 rounded-md',
-                        'has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-navy',
+                        'has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-navy in-data-[surface=dark]:has-focus-visible:outline-white',
                         'lg:grid-cols-12',
                         'lg:min-h-110' => ! $hasCover,
                     ])
@@ -59,7 +59,7 @@
                                 :alt="$slide['imageAlt'] ?? ''"
                                 :redundant-with="$slide['title']"
                                 :eager="$loop->first"
-                                class="absolute inset-0 size-full object-cover transition-transform duration-200 motion-safe:group-hover:scale-[1.03] motion-safe:group-has-focus-visible:scale-[1.03]"
+                                class="absolute inset-0 size-full object-cover transition-transform duration-200 motion-safe:group-hover:scale-103 motion-safe:group-has-focus-visible:scale-103"
                             />
                         </div>
                     @endif

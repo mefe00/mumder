@@ -10,7 +10,12 @@ document.addEventListener('alpine:init', () => {
             this.width = Number(this.$root.dataset.width);
             // The x-ref elements below are registered after init() runs.
             this.$nextTick(() => this.fit());
-            window.addEventListener('resize', () => this.fit());
+            this.onResize = () => this.fit();
+            window.addEventListener('resize', this.onResize);
+        },
+
+        destroy() {
+            window.removeEventListener('resize', this.onResize);
         },
 
         get scaleLabel() {
