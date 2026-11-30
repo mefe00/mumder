@@ -1,9 +1,14 @@
 <?php
 
 use App\Enums\PublishStatus;
+use App\Models\Alumnus;
 use App\Models\Board;
 use App\Models\BoardMember;
+use App\Models\Event;
+use App\Models\Gallery;
+use App\Models\GalleryItem;
 use App\Models\Page;
+use App\Models\PartnerInstitution;
 use App\Models\Person;
 use App\Models\Service;
 use App\Models\Stat;
@@ -152,4 +157,110 @@ it('does not seed services into a table that already has some', function () {
     $this->seed(HomepageContentSeeder::class);
 
     expect(Service::query()->count())->toBe(1);
+});
+
+function homeImage(object $model, string $collection): void
+{
+    $path = sys_get_temp_dir().'/home-content-'.uniqid().'.png';
+    $image = imagecreatetruecolor(64, 48);
+    imagepng($image, $path);
+    imagedestroy($image);
+    $model->addMedia($path)->toMediaCollection($collection);
+}
+
+it('takes gallery photos round-robin from published galleries only', function () {
+    // Two galleries with two photos each: the round-robin takes one from each gallery first.
+    $first = Gallery::factory()->published()->create(['title' => 'Birinci galeri', 'published_at' => now()->subDay()]);
+    $second = Gallery::factory()->published()->create(['title' => 'İkinci galeri', 'published_at' => now()->subDays(2)]);
+    $draft = Gallery::factory()->create(['title' => 'Taslak galeri']);
+
+    foreach ([$first, $second, $draft] as $gallery) {
+        foreach ([1, 2] as $order) {
+            $item = GalleryItem::factory()->create(['gallery_id' => $gallery->id, 'alt' => 'Galeri fotoğrafı', 'sort_order' => $order]);
+            homeImage($item, 'image');
+        }
+    }
+
+    $photos = homeContent()->galleryPhotos();
+
+    expect($photos)->toHaveCount(4)
+        ->and(array_column($photos, 'galleryTitle'))->toBe(['Birinci galeri', 'İkinci galeri', 'Birinci galeri', 'İkinci galeri'])
+        ->and($photos[0])->toHaveKeys(['url', 'srcset', 'alt', 'galleryTitle', 'galleryUrl'])
+        ->and($photos[0]['alt'])->toBe('Galeri fotoğrafı')
+        ->and($photos[0]['galleryUrl'])->toBeNull()
+        ->and(homeContent()->galleryPhotos(3))->toHaveCount(3);
+});
+
+it('lists only alumni with a photo, featured first', function () {
+    $plain = Alumnus::factory()->create(['current_position' => 'Avukat']);
+    $plain->person->update(['name' => 'Fotoğraflı Mezun']);
+    homeImage($plain->person, 'photo');
+
+    $featured = Alumnus::factory()->create(['is_featured' => true, 'current_position' => null]);
+    $featured->person->update(['name' => 'Öne Çıkan Mezun', 'title' => 'Mühendis']);
+    homeImage($featured->person, 'photo');
+
+    Alumnus::factory()->create(['person_id' => Person::factory()->create(['name' => 'Fotoğrafsız Mezun'])->id]);
+
+    $alumni = homeContent()->alumni();
+
+    expect(array_column($alumni, 'name'))->toBe(['Öne Çıkan Mezun', 'Fotoğraflı Mezun'])
+        ->and($alumni[0])->toHaveKeys(['name', 'title', 'photoUrl', 'photoSrcset', 'photoAlt'])
+        ->and($alumni[0]['title'])->toBe('Mühendis')
+        ->and($alumni[1]['title'])->toBe('Avukat')
+        ->and(homeContent()->alumni(1))->toHaveCount(1);
+});
+
+it('lists upcoming published events only', function () {
+    Event::factory()->published()->create(['title' => 'Yaklaşan etkinlik', 'starts_at' => now()->addWeek(), 'location' => 'Ankara']);
+    Event::factory()->published()->create(['title' => 'Geçmiş etkinlik', 'starts_at' => now()->subWeek()]);
+    Event::factory()->create(['title' => 'Taslak etkinlik', 'starts_at' => now()->addDays(2)]);
+
+    $events = homeContent()->events();
+
+    expect(array_column($events, 'title'))->toBe(['Yaklaşan etkinlik'])
+        ->and($events[0])->toHaveKeys(['title', 'startsAt', 'endsAt', 'location', 'imageUrl', 'imageSrcset', 'imageAlt', 'upcoming'])
+        ->and($events[0]['upcoming'])->toBeTrue()
+        ->and($events[0]['location'])->toBe('Ankara');
+});
+
+it('falls back to the latest three past events when none is upcoming', function () {
+    foreach ([1, 2, 3, 4] as $weeks) {
+        Event::factory()->published()->create(['title' => "Geçmiş {$weeks}", 'starts_at' => now()->subWeeks($weeks)]);
+    }
+
+    $events = homeContent()->events();
+
+    expect(array_column($events, 'title'))->toBe(['Geçmiş 1', 'Geçmiş 2', 'Geçmiş 3'])
+        ->and($events[0]['upcoming'])->toBeFalse();
+});
+
+it('leaves out partner institutions whose benefit has expired', function () {
+    PartnerInstitution::factory()->create(['name' => 'Kurum', 'url' => 'https://example.com']);
+    PartnerInstitution::factory()->create(['name' => 'Süresi dolmuş', 'valid_until' => now()->subDay()]);
+
+    $partners = homeContent()->partners();
+
+    expect(array_column($partners, 'name'))->toBe(['Kurum'])
+        ->and($partners[0])->toMatchArray(['url' => 'https://example.com'])
+        ->and($partners[0])->toHaveKeys(['name', 'logoUrl', 'logoAlt', 'url']);
+});
+
+it('builds four quick links with fixed fallback addresses while the pages are missing', function () {
+    $links = homeContent()->quickLinks();
+
+    expect(array_column($links, 'title'))->toBe(['Burs Başvurusu', 'Üye Ol', 'Etkinlikler', 'Destek Ol'])
+        ->and(array_column($links, 'url'))->toBe(['/burs/burs-basvurusu', '/uye-ol', '/faaliyetler/etkinlikler', '/destek-ol'])
+        ->and($links[0])->toHaveKeys(['title', 'description', 'url']);
+});
+
+it('builds the quick link addresses from the pages, drafts included', function () {
+    $scholarship = Page::factory()->create(['title' => 'Burs', 'slug' => 'burs']);
+    Page::factory()->create(['title' => 'Burs Başvurusu', 'slug' => 'burs-basvurusu', 'parent_id' => $scholarship->id]);
+    Page::factory()->published()->create(['title' => 'Üye Ol', 'slug' => 'uye-ol']);
+    $support = Page::factory()->published()->create(['title' => 'Destek', 'slug' => 'destek']);
+    Page::factory()->create(['title' => 'Destek Ol', 'slug' => 'destek-ol', 'parent_id' => $support->id]);
+
+    expect(array_column(homeContent()->quickLinks(), 'url'))
+        ->toBe(['/burs/burs-basvurusu', '/uye-ol', '/faaliyetler/etkinlikler', '/destek/destek-ol']);
 });

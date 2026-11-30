@@ -31,6 +31,11 @@ class HomepageSettings extends Settings
         'president' => 'Başkan mesajı',
         'public_benefit' => 'Kamu yararı',
         'membership_band' => 'Üyelik bandı',
+        'welcome' => 'Karşılama ve hızlı erişim',
+        'events' => 'Etkinlik kartı',
+        'gallery' => 'Fotoğraflarla MÜMDER',
+        'alumni' => 'Değerli Mezunlarımız',
+        'partners' => 'İş birliği kurumları',
     ];
 
     public static function group(): string

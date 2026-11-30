@@ -1,5 +1,10 @@
 <?php
 
+use App\Models\Alumnus;
+use App\Models\Event;
+use App\Models\Gallery;
+use App\Models\GalleryItem;
+use App\Models\PartnerInstitution;
 use App\Models\Post;
 use App\Models\Service;
 use App\Models\Stat;
@@ -17,6 +22,15 @@ function homeSettings(array $values): void
     $settings->save();
 }
 
+function homeTestImage(object $model, string $collection): void
+{
+    $path = sys_get_temp_dir().'/home-'.uniqid().'.png';
+    $image = imagecreatetruecolor(64, 48);
+    imagepng($image, $path);
+    imagedestroy($image);
+    $model->addMedia($path)->toMediaCollection($collection);
+}
+
 function seedAllHomeSections(): void
 {
     Post::factory()->published()->create(['title' => 'Öne çıkan haber', 'is_featured' => true]);
@@ -24,6 +38,13 @@ function seedAllHomeSections(): void
     Stat::factory()->create();
     Service::factory()->create();
     homeSettings(['president_name' => 'Ad Soyad', 'president_quote' => 'Bir alıntı.']);
+
+    $item = GalleryItem::factory()->create(['gallery_id' => Gallery::factory()->published()->create()->id]);
+    homeTestImage($item, 'image');
+    $alumnus = Alumnus::factory()->create();
+    homeTestImage($alumnus->person, 'photo');
+    Event::factory()->published()->create(['starts_at' => now()->addWeek()]);
+    PartnerInstitution::factory()->create();
 }
 
 it('answers 200 on / with a single h1 and the route name home', function () {
@@ -75,7 +96,12 @@ it('sends the view variables with their types', function () {
         ->and($data['services'])->toBeArray()
         ->and($data['president'])->toBeArray()
         ->and($data['publicBenefitText'])->toBeString()
-        ->and($data['sections'])->toBeArray();
+        ->and($data['sections'])->toBeArray()
+        ->and($data['galleryPhotos'])->toBeArray()->not->toBeEmpty()
+        ->and($data['alumni'])->toBeArray()->not->toBeEmpty()
+        ->and($data['events'])->toBeArray()->not->toBeEmpty()
+        ->and($data['partners'])->toBeArray()->not->toBeEmpty()
+        ->and($data['quickLinks'])->toBeArray()->toHaveCount(4);
 });
 
 it('prints every section marker when all sections are on and have data', function () {
@@ -112,7 +138,41 @@ it('sends empty data for a section that is switched off', function () {
         ->and($response->viewData('stats'))->toBe([])
         ->and($response->viewData('services'))->toBe([])
         ->and($response->viewData('president'))->toBeNull()
-        ->and($response->viewData('publicBenefitText'))->toBeNull();
+        ->and($response->viewData('publicBenefitText'))->toBeNull()
+        ->and($response->viewData('galleryPhotos'))->toBe([])
+        ->and($response->viewData('alumni'))->toBe([])
+        ->and($response->viewData('events'))->toBe([])
+        ->and($response->viewData('partners'))->toBe([])
+        ->and($response->viewData('quickLinks'))->toBe([]);
+});
+
+it('sends the data of each new section only while its switch is on', function (string $section, string $variable) {
+    seedAllHomeSections();
+    $sections = app(HomepageSettings::class)->sections;
+
+    expect($this->get('/')->viewData($variable))->not->toBeEmpty();
+
+    $sections[$section] = false;
+    homeSettings(['sections' => $sections]);
+
+    expect($this->get('/')->viewData($variable))->toBeEmpty();
+})->with([
+    ['welcome', 'quickLinks'],
+    ['events', 'events'],
+    ['gallery', 'galleryPhotos'],
+    ['alumni', 'alumni'],
+    ['partners', 'partners'],
+]);
+
+it('shows five latest news besides the slider post', function () {
+    Post::factory()->published()->create(['title' => 'Öne çıkan', 'is_featured' => true]);
+    Post::factory()->published()->count(8)->create();
+
+    $response = $this->get('/')->assertOk();
+
+    expect($response->viewData('slides'))->toHaveCount(1)
+        ->and($response->viewData('latestPosts'))->toHaveCount(5)
+        ->and($response->viewData('latestPosts')->pluck('title')->all())->not->toContain('Öne çıkan');
 });
 
 it('shows the latest news even when the slider is off, without hiding slider posts', function () {
