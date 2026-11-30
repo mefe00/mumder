@@ -115,7 +115,7 @@ Genel kurallar:
 - **Referans:** İlim Yayma Cemiyeti ve İlim Yayma Vakfı sitelerinin yapısı ve ağırbaşlı tonu. Görsellerini, logosunu ve metinlerini kopyalama.
 - **Renk:** Tek kurum rengi #003366, hover ve açık zemin için ondan türetilmiş 2–3 ton. Nötrler: beyaz, açık gri zemin (#F5F7FA civarı), koyu gri metin (#1F2933 civarı), çizgiler (#E4E7EB civarı). #1565C0 hiçbir yerde kullanılmayacak. Durum renkleri (hata, başarı vb.) sadece formlarda.
 - **Font:** Başlıklar Source Serif 4, metin Inter. ui-ux-pro-max Türkçe karakter desteği doğrulanmış, gerekçeli bir alternatif önerebilir, ama en fazla 2 font ailesi. Fontlar kendi sunucumuzdan woff2 olarak, Latin + Latin Extended alt kümesiyle ve `font-display: swap` ile yüklenir.
-- **Yazı ölçeği (6 kademe):** 14 / 16 / 18 / 24 / 32 / 40 px. Mobilde en büyük iki kademe 28 / 32 px. Satır yüksekliği metinde 1.6, başlıklarda 1.2.
+- **Yazı ölçeği (7 kademe; Efe yönergesi, 2026-11-30: "fazla soluk ve küçük"):** 15 / 18 / 21 / 26 / 34 / 46 / 64 px (masaüstü). Mobilde 15 / 17 / 20 / 24 / 28 / 34 / 42 px. Gövde metni 17–18 px; okunacak hiçbir metin 14 px'in altında değildir, gri küçük etiketler azaltılır. Satır yüksekliği metinde 1.6, başlıklarda 1.1–1.2. 64 px kademesi yalnız kayan alan başlığı ve Sayılarla rakamları içindir.
 - **Boşluk:** 4 px tabanlı ölçek. Bölümler arası dikey boşluk 48–64 px. Bölümler zemin rengiyle ayrılır. İçerik genişliği en fazla 1200 px.
 - **Bileşen dili:**
   - Küçük köşe yarıçapı (4–6 px), gölge ya yok ya çok hafif.
@@ -129,6 +129,7 @@ Genel kurallar:
   - Kaydırınca beliren animasyonlar, yükleme ekranı, giriş videosu
   - Stok görseller, özellikle üzerinde İngilizce yazı olanlar
   - Raptiye/not kağıdı efektleri, el yazısı fontu
+- **Canlılık (Efe yönergesi, 2026-11-30):** Sadelik kalır ama site canlı görünür. Header belirgindir (büyük logo alanı, 15–16 px menü). Kayan alan sayfanın en güçlü ilk izlenimidir: geniş, büyük görsel; metin görselin üzerinde, okunurluk için alttan yumuşak koyu degrade. Kartlarda görseller büyük, başlıklar güçlüdür; görselsiz tipografik kart istisnadır. Bölüm ritmi fotoğraf ve zemin tonu değişimiyle kurulur. Eski sitenin canlılığı ve görsel kullanımı korunur; yalnız revizyon listesindeki süsler (emoji, ikon yağmuru, ağ deseni, kaydırınca beliren animasyon, yükleme ekranı) kalkar.
 - **Hareket:** Sadece hover/focus geçişleri (150–200 ms) ve kayan haber alanı. Kayan alanda otomatik geçiş, durdurma düğmesi ve klavyeyle gezinme olacak. `prefers-reduced-motion` ayarına uyulacak.
 - **Akış:** ui-ux-pro-max ile bu kısıtlar içinde ana sayfa ve bir iç sayfa için 2 tasarım yönü üret. Birini ben seçeceğim. Ardından design token'ları sabitle.
 
