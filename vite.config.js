@@ -8,10 +8,11 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/site.js',
-                // Home page design directions (local previews, /_onizleme/ana-sayfa/{a,b,c}).
+                // Home page design directions (local previews, /_onizleme/ana-sayfa/{a,b,c,d}).
                 'resources/css/onizleme/ana-sayfa-a.css',
                 'resources/css/onizleme/ana-sayfa-b.css',
                 'resources/css/onizleme/ana-sayfa-c.css',
+                'resources/css/onizleme/ana-sayfa-d.css',
             ],
             refresh: true,
         }),

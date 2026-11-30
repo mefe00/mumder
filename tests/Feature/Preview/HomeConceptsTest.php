@@ -18,24 +18,24 @@ function previewImage(object $model, string $collection): void
     $model->addMedia($path)->toMediaCollection($collection);
 }
 
-it('serves the three home page directions in local and testing', function (string $env, string $direction) {
+it('serves the four home page directions in local and testing', function (string $env, string $direction) {
     app()->detectEnvironment(fn () => $env);
 
     $this->get("/_onizleme/ana-sayfa/{$direction}")
         ->assertOk()
         ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
         ->assertSee('<title>Yön '.strtoupper($direction), false);
-})->with(['local', 'testing'])->with(['a', 'b', 'c']);
+})->with(['local', 'testing'])->with(['a', 'b', 'c', 'd']);
 
-it('has no fourth direction', function (string $path) {
+it('has no fifth direction', function (string $path) {
     $this->get($path)->assertNotFound();
-})->with(['/_onizleme/ana-sayfa/d', '/_onizleme/ana-sayfa', '/_onizleme/ana-sayfa/a/b']);
+})->with(['/_onizleme/ana-sayfa/e', '/_onizleme/ana-sayfa', '/_onizleme/ana-sayfa/a/b']);
 
 it('is a 404 in production and staging', function (string $env, string $direction) {
     app()->detectEnvironment(fn () => $env);
 
     $this->get("/_onizleme/ana-sayfa/{$direction}")->assertNotFound();
-})->with(['production', 'staging'])->with(['a', 'b', 'c']);
+})->with(['production', 'staging'])->with(['a', 'b', 'c', 'd']);
 
 it('hands the home page variables, menus, settings and photo data to the view', function () {
     Post::factory()->published()->count(9)->create();

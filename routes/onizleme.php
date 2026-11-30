@@ -12,7 +12,7 @@ Route::middleware(LocalOnly::class)->prefix('_onizleme')->name('onizleme.')->gro
         ->name('cerceve');
 
     Route::get('ana-sayfa/{yon}', [OnizlemeController::class, 'anaSayfa'])
-        ->whereIn('yon', ['a', 'b', 'c'])
+        ->whereIn('yon', ['a', 'b', 'c', 'd'])
         ->name('ana-sayfa');
 
     Route::get('bilesenler', [OnizlemeController::class, 'bilesenler'])->name('bilesenler');

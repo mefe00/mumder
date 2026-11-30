@@ -1,0 +1,482 @@
+@import 'tailwindcss';
+@import '../fonts.css';
+
+/* Only this direction's markup plus the shared components it reuses: the other directions' classes must not reach this sheet. */
+@source '../../views/onizleme/ana-sayfa/d.blade.php';
+@source '../../views/components';
+@source not '../../views/onizleme/ana-sayfa/a.blade.php';
+@source not '../../views/onizleme/ana-sayfa/b.blade.php';
+@source not '../../views/onizleme/ana-sayfa/c.blade.php';
+@source not '../../../tests';
+@source not '../../../docs';
+
+/*
+ * Direction D, "Sıcak Kurumsal": the three earlier directions combined with what the reference sites do well.
+ * Navy #003366 carries the page, a warm gold marks it (short bars, numerals, the "Üye Ol" and "Destek Ol" buttons),
+ * and the light grounds (paper, sky, sand) change from section to section so the page has a rhythm without a rainbow.
+ * 12 to 24 px corners, layered navy-tinted shadows, Source Serif 4 and Inter only.
+ * Every value lives in the tokens below; Tailwind's default palette, type scale, radii, shadows and animations are off.
+ */
+@theme {
+    /*
+     * Colour. Contrast: ink on paper 15:1; ink-muted on sand and on sky 7:1; navy on sky 10.9:1; white on navy 12.6:1.
+     * Text on light grounds in gold uses gold-deep (4.8:1 on sky and on sand, 5.5:1 on white); on navy it is gold-light (7.2:1).
+     * Navy text on the gold fill is navy-deep (6.7:1).
+     */
+    --color-*: initial;
+    --color-transparent: transparent;
+    --color-current: currentColor;
+    --color-white: #ffffff;
+    --color-navy: #003366;
+    --color-navy-dark: #00264d;
+    --color-navy-deep: #001a33;
+    --color-navy-mid: #2e5c8a;
+    --color-navy-line: #c8d5e3;
+    --color-gold: #c49a3a;
+    --color-gold-deep: #86631f;
+    --color-gold-light: #e3c06b;
+    --color-sky: #e6f0f9;
+    --color-sand: #f6f0e4;
+    --color-paper: #fbfaf7;
+    --color-ink: #14202b;
+    --color-ink-muted: #44505e;
+    --color-line: #e3dccb;
+    --color-line-cool: #d5e1ee;
+
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Source Serif 4', ui-serif, serif;
+
+    /*
+     * Type scale in px, mobile first, then from 768 px (and the hero from 1024 / 1280):
+     * 14 / 15 / 17 → 18 / 20 → 21 / 24 → 26 / 28 → 34 / 32 → 44 / 36 → 46, plus the named display sizes below.
+     * Nothing that is read is below 14 px.
+     */
+    --text-*: initial;
+    --text-xs: 0.875rem;
+    --text-xs--line-height: 1.5;
+    --text-menu: 1rem;
+    --text-menu--line-height: 1.4;
+    --text-sm: 0.9375rem;
+    --text-sm--line-height: 1.6;
+    --text-base: 1.0625rem;
+    --text-base--line-height: 1.65;
+    --text-lg: 1.25rem;
+    --text-lg--line-height: 1.6;
+    --text-xl: 1.5rem;
+    --text-xl--line-height: 1.25;
+    --text-2xl: 1.75rem;
+    --text-2xl--line-height: 1.15;
+    --text-3xl: 2rem;
+    --text-3xl--line-height: 1.1;
+    --text-4xl: 2.25rem;
+    --text-4xl--line-height: 1.1;
+    /* Hero title: 40 on a phone, 56 from 768, 48 from 1024 (the title column is 5/12 there, the framed picture 7/12). */
+    --text-display: 2.5rem;
+    --text-display--line-height: 1.05;
+    --text-display--letter-spacing: -0.015em;
+    /* The welcome sentence: 30 on a phone, 44 from 768, 52 from 1024. */
+    --text-statement: 1.875rem;
+    --text-statement--line-height: 1.25;
+    --text-statement--letter-spacing: -0.01em;
+    /* The president's quotation: 24 on a phone, 32 from 1024. */
+    --text-quote: 1.5rem;
+    --text-quote--line-height: 1.4;
+    /* The big figures of Sayılarla MÜMDER, the day of an event, and the numerals of the service tiles. */
+    --text-figure: 2.75rem;
+    --text-figure--line-height: 1;
+    --text-day: 2.5rem;
+    --text-day--line-height: 1;
+    --text-numeral: 2.5rem;
+    --text-numeral--line-height: 1;
+    --text-glyph: 7rem;
+    --text-glyph--line-height: 1;
+
+    /* Corners: 12 for buttons and small controls, 16 for cards, 24 for large panels. */
+    --radius-*: initial;
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.5rem;
+    --radius-full: 9999px;
+
+    /* Layered shadows: a hairline contact shadow under a long, soft, navy-tinted one. */
+    --shadow-*: initial;
+    --shadow-header: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -8px rgb(0 38 77 / 0.2);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 28px -8px rgb(0 38 77 / 0.16);
+    --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.05), 0 22px 44px -10px rgb(0 38 77 / 0.3);
+    --shadow-panel: 0 2px 6px rgb(0 0 0 / 0.06), 0 28px 56px -12px rgb(0 38 77 / 0.34);
+    --shadow-frame: 0 2px 6px rgb(0 0 0 / 0.2), 0 32px 64px -16px rgb(0 10 25 / 0.7);
+    --inset-shadow-*: initial;
+    --drop-shadow-*: initial;
+
+    --animate-*: initial;
+    --default-transition-duration: 200ms;
+    --ease-*: initial;
+    --ease-out: cubic-bezier(0.2, 0.6, 0.2, 1);
+
+    /* Breakpoints: Tailwind's own (sm 640, md 768, lg 1024, xl 1280) plus xs for the phone menu label. */
+    --breakpoint-xs: 26rem;
+    --breakpoint-3xl: 90rem;
+
+    --container-content: 75rem;
+    --container-prose: 44rem;
+
+    /* Sizes the layout needs by name, so no value is written in the markup. */
+    --header-h: 4.5rem;
+    --hero-h: 40rem;
+    --bento-row: 10rem;
+}
+
+@media (width >= 48rem) {
+    :root {
+        --text-base: 1.125rem;
+        --text-lg: 1.3125rem;
+        --text-xl: 1.625rem;
+        --text-2xl: 2.125rem;
+        --text-3xl: 2.75rem;
+        --text-4xl: 2.875rem;
+        --text-display: 3.5rem;
+        --text-statement: 2.75rem;
+        --text-quote: 1.75rem;
+        --text-figure: 4.5rem;
+        --text-day: 3rem;
+        --text-numeral: 3rem;
+        --text-glyph: 9rem;
+        --bento-row: 11rem;
+    }
+}
+
+@media (width >= 64rem) {
+    :root {
+        --text-display: 3rem;
+        --text-statement: 3.25rem;
+        --text-quote: 2rem;
+        --text-figure: 5rem;
+        --header-h: 6rem;
+        --bento-row: 13rem;
+    }
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: calc(var(--header-h) + 1rem);
+        background: var(--color-paper);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+    }
+
+    body {
+        font-family: var(--font-sans);
+        font-size: var(--text-base);
+        line-height: var(--text-base--line-height);
+        color: var(--color-ink);
+        background: var(--color-paper);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    :where(h1, h2, h3, h4) {
+        font-family: var(--font-serif);
+        font-weight: 600;
+        text-wrap: balance;
+    }
+
+    :where(p, li, blockquote, dd) {
+        text-wrap: pretty;
+    }
+
+    /* Focus ring: navy on the light grounds (12.6:1 on white), light gold on the dark ones. */
+    :where(a, button, summary):focus-visible {
+        outline: 3px solid var(--color-navy);
+        outline-offset: 3px;
+    }
+
+    [data-surface='dark'] :where(a, button, summary):focus-visible {
+        outline-color: var(--color-gold-light);
+    }
+
+    /* The header sits on the dark hero until the page moves; its panels and the drawer are light again. */
+    .d-header:not([data-scrolled='true']) :where(a, button, summary):focus-visible {
+        outline-color: var(--color-gold-light);
+    }
+
+    .d-header [data-surface='light'] :where(a, button, summary):focus-visible {
+        outline-color: var(--color-navy);
+    }
+
+    .d-header [data-surface='light'] [data-surface='dark'] :where(a, button, summary):focus-visible {
+        outline-color: var(--color-gold-light);
+    }
+
+    /* Buttons and tiles press in a little. */
+    :where(button, [data-press]):active {
+        scale: 0.98;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    /* ---------- Hero: the framed news ---------- */
+
+    .d-hero-slide {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        align-items: center;
+        min-height: var(--hero-h);
+        /* Content starts below the header plus 8 px, always; the bottom keeps clear of the controls. */
+        padding-top: calc(var(--header-h) + 0.5rem);
+        padding-bottom: 7.5rem;
+        overflow: hidden;
+    }
+
+    @media (width >= 64rem) {
+        .d-hero-slide {
+            /* The hero fills the first screen (never shorter than its tallest content, never taller than 58 rem); the next section's rounded top overlaps its last 2 rem. */
+            --hero-h: clamp(40rem, 100svh, 58rem);
+        }
+    }
+
+    /* The cover again, enlarged and blurred behind everything: the colours of the picture without its edges. */
+    .d-hero-blur {
+        position: absolute;
+        inset: 0;
+        z-index: -20;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: blur(40px) saturate(1.2);
+        transform: scale(1.25);
+    }
+
+    /* Navy over the blur: the text side sits on at least 88 % navy (white keeps 8:1 even over a white poster), the picture side lets the cover's colours through. */
+    .d-hero-veil {
+        position: absolute;
+        inset: 0;
+        z-index: -10;
+        background:
+            radial-gradient(ellipse 55% 70% at 88% 0%, color-mix(in srgb, var(--color-gold) 14%, transparent) 0%, transparent 70%),
+            linear-gradient(100deg, color-mix(in srgb, var(--color-navy-deep) 94%, transparent) 0%, color-mix(in srgb, var(--color-navy-dark) 88%, transparent) 48%, color-mix(in srgb, var(--color-navy) 52%, transparent) 100%);
+    }
+
+    .d-hero-ground {
+        background: linear-gradient(135deg, var(--color-navy-deep) 0%, var(--color-navy-dark) 55%, var(--color-navy) 100%);
+    }
+
+    /* A picture shown whole, never cropped: the same picture blurred fills the box around it (hero frame, news cards). */
+    .d-media {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        /* White shows through a cover with a transparent background (the association's logo is one). */
+        background: var(--color-white);
+    }
+
+    .d-media-blur {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: blur(28px) saturate(1.15);
+        transform: scale(1.3);
+    }
+
+    /* In the hero frame the blur is only a soft tint: a cover with a transparent background (the logo) would otherwise show a blue haze. */
+    .d-media-tint {
+        opacity: 0.3;
+    }
+
+    .d-media-main {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    /* ---------- Small ornaments ---------- */
+
+    /* Sections stack like sheets: each one has rounded top corners and slides 2 rem over the one before (which has padding to spare). */
+    .d-sheet {
+        position: relative;
+        margin-top: -2rem;
+        border-top-left-radius: var(--radius-xl);
+        border-top-right-radius: var(--radius-xl);
+    }
+
+    /* The president's photograph is a disc on white: zoom in so the disc fills the card and the white corners fall outside. Drop this class for a rectangular photograph. */
+    .d-portrait-zoom {
+        transform: scale(1.38);
+        transform-origin: 50% 38%;
+    }
+
+    /* The title motif: a short, thick gold bar above (or before) a section title. */
+    .d-bar {
+        display: block;
+        width: 2.5rem;
+        height: 0.25rem;
+        border-radius: var(--radius-full);
+        background: var(--color-gold);
+    }
+
+    .d-rule {
+        height: 0.125rem;
+        background: var(--color-gold);
+    }
+
+    /* A text link whose underline grows from the left on hover and focus. */
+    .d-link {
+        background-image: linear-gradient(currentColor, currentColor);
+        background-repeat: no-repeat;
+        background-position: 0 100%;
+        background-size: 0% 2px;
+        padding-bottom: 0.125rem;
+        transition: background-size 220ms var(--ease-out);
+    }
+
+    :is(a, button):hover > .d-link,
+    :is(a, button):focus-visible > .d-link,
+    a.d-link:hover,
+    a.d-link:focus-visible {
+        background-size: 100% 2px;
+    }
+
+    /* The arrow of a link or card moves 4 px on hover. */
+    .d-nudge {
+        transition: transform 200ms var(--ease-out);
+    }
+
+    /* A card lifts 3 px and deepens its shadow; the picture inside grows to 1.04 (.d-zoom). */
+    .d-lift {
+        transition:
+            transform 200ms var(--ease-out),
+            box-shadow 200ms var(--ease-out);
+    }
+
+    .d-zoom {
+        transition: transform 250ms var(--ease-out);
+    }
+
+    @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+        .d-lift:is(:hover, :focus-within) {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lift);
+        }
+
+        .group:is(:hover, :focus-within) .d-zoom {
+            transform: scale(1.04);
+        }
+
+        .group:is(:hover, :focus-within) .d-nudge {
+            transform: translateX(4px);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce), (hover: none) {
+        .d-lift:hover {
+            box-shadow: var(--shadow-lift);
+        }
+    }
+
+    /* A card with one main link: the heading link covers the whole card, and the ring is drawn on the card instead of on the text. */
+    .d-stretch::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+    }
+
+    a.d-stretch:focus-visible {
+        outline: none;
+    }
+
+    :is(.d-lift, .d-row):has(a.d-stretch:focus-visible) {
+        outline: 3px solid var(--color-navy);
+        outline-offset: 3px;
+    }
+
+    [data-surface='dark'] :is(.d-lift, .d-row):has(a.d-stretch:focus-visible) {
+        outline-color: var(--color-gold-light);
+    }
+
+    /* ---------- Grounds ---------- */
+
+    .d-navy-ground {
+        background: linear-gradient(160deg, var(--color-navy-dark) 0%, var(--color-navy) 130%);
+    }
+
+    /* Sayılarla MÜMDER: a faint gallery photograph under the navy (8 to 12 % shows through). */
+    .d-stats-photo {
+        position: absolute;
+        inset: 0;
+        z-index: -20;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.1;
+        filter: grayscale(1);
+    }
+
+    /* Membership band: the text sits on the left, where the shade is 90 % or more. */
+    .d-band-shade {
+        background: linear-gradient(100deg, color-mix(in srgb, var(--color-navy-deep) 96%, transparent) 0%, color-mix(in srgb, var(--color-navy-dark) 90%, transparent) 45%, color-mix(in srgb, var(--color-navy) 62%, transparent) 100%);
+    }
+
+    @media (width < 48rem) {
+        .d-band-shade {
+            background: color-mix(in srgb, var(--color-navy-deep) 90%, transparent);
+        }
+    }
+
+    .d-caption-shade {
+        background: linear-gradient(to top, color-mix(in srgb, var(--color-navy-deep) 88%, transparent) 0%, color-mix(in srgb, var(--color-navy-deep) 45%, transparent) 55%, transparent 100%);
+    }
+
+    .d-bento {
+        grid-auto-rows: var(--bento-row);
+    }
+
+    /* ---------- Header: transparent and white over the hero, white with a shadow once the page has moved. ---------- */
+
+    .d-header {
+        transition:
+            background-color 200ms,
+            box-shadow 200ms,
+            color 200ms;
+    }
+
+    .d-header[data-scrolled='true'] {
+        background: var(--color-white);
+        box-shadow: var(--shadow-header);
+    }
+
+    /* ---------- Hero dots: the active one is longer and fills in 7 s, the slider's delay. ---------- */
+
+    .d-dot-fill {
+        transform-origin: left center;
+        transform: scaleX(0);
+    }
+
+    .d-dot[aria-current='true'] .d-dot-fill {
+        transform: scaleX(1);
+    }
+
+    .d-dots[data-running='true'] .d-dot[aria-current='true'] .d-dot-fill {
+        animation: d-progress 7s linear forwards;
+    }
+
+    @keyframes d-progress {
+        from {
+            transform: scaleX(0);
+        }
+        to {
+            transform: scaleX(1);
+        }
+    }
+}
