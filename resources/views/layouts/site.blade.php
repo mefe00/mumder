@@ -6,7 +6,7 @@
     description  optional meta description.
     noindex      adds <meta name="robots" content="noindex, nofollow"> (local previews).
     header slot: the site header. Empty, it is <x-site-header> with the header menu and the current path; a filled slot replaces it.
-    footer slot: the site footer; nothing is printed when it is empty.
+    footer slot: the site footer. Empty, it is <x-site-footer> (it reads its own data and the footer menu); a filled slot replaces it.
 --}}
 @props(['title', 'description' => null, 'noindex' => false])
 
@@ -37,8 +37,10 @@
         {{ $slot }}
     </main>
 
-    @isset($footer)
+    @if (isset($footer) && trim((string) $footer) !== '')
         {{ $footer }}
-    @endisset
+    @else
+        <x-site-footer :current-path="request()->path()" />
+    @endif
 </body>
 </html>

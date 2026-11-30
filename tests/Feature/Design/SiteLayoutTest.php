@@ -59,7 +59,7 @@ it('prints the noindex meta only when asked', function () {
         ->and(pageHtml('welcome'))->not->toContain('name="robots"');
 });
 
-it('prints the default header for an empty header slot, nothing for an empty footer slot, and the slots when given', function () {
+it('prints the default header and footer for empty slots, and the slots when given', function () {
     $bare = Blade::render('<x-layouts::site title="A">x</x-layouts::site>');
     $full = Blade::render(<<<'BLADE'
         <x-layouts::site title="A">
@@ -75,7 +75,7 @@ it('prints the default header for an empty header slot, nothing for an empty foo
         </x-layouts::site>
         BLADE);
 
-    expect($bare)->toContain('<nav aria-label="Ana menü"')->not->toContain('<footer')
+    expect($bare)->toContain('<nav aria-label="Ana menü"')->toContain('data-footer-legal')
         ->and($full)->toContain('<header>ÜST</header>')->toContain('<footer>ALT</footer>')
-        ->and($full)->not->toContain('<nav aria-label="Ana menü"');
+        ->and($full)->not->toContain('<nav aria-label="Ana menü"')->not->toContain('data-footer-legal');
 });

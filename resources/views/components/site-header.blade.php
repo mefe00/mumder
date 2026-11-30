@@ -7,6 +7,7 @@
     a dropdown (<x-nav.dropdown>), any other item is a link. Below 1024 px: logo, "Menü" and a small solid button; the menu
     opens as a full-screen drawer (<x-nav.mobile-menu>).
 
+    Fitting 320 and 360 px (logo, "Menü", "Destek Ol" in one row, no sideways scroll): smaller gap and padding below 640 px, and "Menü" is icon-only below 368 px.
     Fitting 1024 px is done with spacing, not smaller type: 8 px padding on items up to 1280 px, 12 px from there.
 
     menu          Collection<MenuNode>, the header tree.
@@ -22,7 +23,7 @@
 @endphp
 
 <header class="relative z-40 border-b border-line bg-white">
-    <x-container class="relative flex h-16 items-center justify-between gap-4 lg:h-20">
+    <x-container class="relative flex h-16 items-center justify-between gap-2 sm:gap-4 lg:h-20">
         <x-logo tone="dark" class="shrink-0" />
 
         <nav aria-label="Ana menü" class="hidden h-full lg:block">
@@ -72,7 +73,7 @@
             <x-nav.mobile-menu :links="$links" :buttons="$buttons" :current-path="$currentPath" />
 
             @if ($primary)
-                <x-button size="sm" variant="solid" :href="$primary->url" :as="$primary->url ? null : 'span'">{{ $primary->label }}</x-button>
+                <x-button size="sm" variant="solid" :href="$primary->url" :as="$primary->url ? null : 'span'" class="max-sm:px-3">{{ $primary->label }}</x-button>
             @endif
         </div>
     </x-container>

@@ -95,6 +95,19 @@
     $members = $content->boardMembers()->reject(fn ($member) => $member->is_chair);
     $hasPhoto = fn ($member) => filled($member->person->photoUrl('480'));
     $people = $members->filter($hasPhoto)->take(8)->concat($members->reject($hasPhoto)->take(2))->values();
+
+    // Home page sections whose content is not in the database yet (Sayılarla MÜMDER, Neler Sunuyoruz, the president's message)
+    // come from the preview content as marked placeholders; filled records replace them without a change here.
+    $stats = collect($content->stats())->map(fn ($stat) => ['value' => $stat['value'].$stat['suffix'], 'label' => $stat['label']])->all();
+    $services = $content->services();
+    $president = $content->president();
+    $placeholderNote = fn (bool $dark = false) => '<p class="mb-6 inline-block rounded-sm border border-current px-2 text-sm font-medium '.($dark ? 'text-navy-tint' : 'text-ink-muted').'">Yer tutucu</p>';
+
+    $pageTrail = [
+        ['label' => 'Hakkımızda', 'url' => '/hakkimizda'],
+        ['label' => 'Yönetim', 'url' => '/hakkimizda/yonetim'],
+        ['label' => 'Yönetim Kurulu', 'url' => null],
+    ];
 @endphp
 
 <x-layouts::site title="Bileşen vitrini" description="MÜMDER tasarım sistemi: renkler, yazı ölçeği, boşluklar, ikonlar ve bileşenler." :noindex="true">
@@ -111,7 +124,7 @@
 
             <nav aria-label="Bu sayfadaki bölümler" class="mt-8">
                 <ul class="flex flex-wrap gap-x-6 gap-y-2">
-                    @foreach (['ornek-ana-sayfa' => 'Örnek ana sayfa', 'renkler' => 'Renkler', 'yazi-olcegi' => 'Yazı ölçeği', 'bosluk' => 'Boşluk ölçeği', 'yuzey' => 'Köşe ve gölge', 'ikonlar' => 'İkonlar', 'kartlar' => 'Kartlar', 'haber-listesi' => 'Haber listesi', 'kayan-alan' => 'Kayan alan', 'kisi-karti' => 'Kişi kartı', 'gorsel' => 'Görsel', 'ust-menu' => 'Üst menü ve düğmeler'] as $anchor => $label)
+                    @foreach (['ornek-ana-sayfa' => 'Örnek ana sayfa', 'renkler' => 'Renkler', 'yazi-olcegi' => 'Yazı ölçeği', 'bosluk' => 'Boşluk ölçeği', 'yuzey' => 'Köşe ve gölge', 'ikonlar' => 'İkonlar', 'kartlar' => 'Kartlar', 'haber-listesi' => 'Haber listesi', 'kayan-alan' => 'Kayan alan', 'kisi-karti' => 'Kişi kartı', 'gorsel' => 'Görsel', 'ust-menu' => 'Üst menü ve düğmeler', 'sayfa-basligi' => 'Şerit başlık ve sayfa yolu', 'bantlar' => 'Bantlar', 'sayilarla-ve-alinti' => 'Sayılarla bandı ve alıntı', 'alt-bilgi' => 'Alt bilgi'] as $anchor => $label)
                         <li>
                             <a href="#{{ $anchor }}" class="inline-flex min-h-11 items-center font-medium text-navy underline underline-offset-4 transition-colors hover:text-navy-dark">{{ $label }}</a>
                         </li>
@@ -125,13 +138,19 @@
         <x-container>
             <p class="text-sm font-semibold text-navy-soft">Bileşim</p>
             <h2 id="ornek-ana-sayfa-baslik" class="mt-2 max-w-3xl text-3xl tracking-tight text-navy">Örnek ana sayfa</h2>
-            <p class="mt-3 max-w-2xl text-lg text-ink-muted">Sayfanın en üstündeki üst menü sitenin gerçek menüsüdür. Aşağıda ana sayfanın haber bölümleri, sitenin gerçek haberleriyle: öne çıkan haberlerin kayan alanı ve dergi düzeninde Son Haberler.</p>
+            <p class="mt-3 max-w-2xl text-lg text-ink-muted">Sayfanın en üstündeki üst menü sitenin gerçek menüsüdür. Aşağıda ana sayfa, bölümlerinin sırasıyla kurulmuştur: kayan alan, Sayılarla MÜMDER, Son Haberler, Neler Sunuyoruz, Başkan'dan Mesaj, kamu yararı şeridi ve üyelik bandı. Haberler ve kamu yararı metni sitenin gerçek içeriğidir; "Yer tutucu" yazan bölümlerin içeriği henüz girilmemiştir. Sayfanın en altındaki alt bilgi de gerçektir.</p>
 
             @if ($slides !== [])
                 <x-slider :slides="$slides" label="Öne çıkan haberler" :level="3" class="mt-8" />
             @endif
         </x-container>
     </x-section>
+
+    <x-stat-band title="Sayılarla MÜMDER" :stats="$stats" :level="3">
+        @if (collect($content->stats())->contains('placeholder', true))
+            <x-slot:eyebrow>{!! $placeholderNote(true) !!}</x-slot:eyebrow>
+        @endif
+    </x-stat-band>
 
     <x-section tone="muted" labelledby="son-haberler-baslik">
         <x-container>
@@ -150,6 +169,61 @@
             <x-news-layout :posts="$sample" :level="4" class="mt-8" />
         </x-container>
     </x-section>
+
+    <x-section labelledby="neler-sunuyoruz-baslik">
+        <x-container>
+            @if (collect($services)->contains('placeholder', true))
+                {!! $placeholderNote() !!}
+            @endif
+            <div class="mb-3 h-px w-6 bg-navy-soft"></div>
+            <p class="text-sm font-medium text-navy-soft">Hizmetler</p>
+            <h3 id="neler-sunuyoruz-baslik" class="mt-1 text-3xl tracking-tight text-navy">Neler Sunuyoruz</h3>
+
+            <ul role="list" class="mt-8 grid gap-x-12 md:grid-cols-2">
+                @foreach ($services as $service)
+                    <li class="relative border-t border-line py-6 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-navy">
+                        <h4 class="font-serif text-xl font-semibold text-navy">
+                            @if (filled($service['link']))
+                                <a href="{{ $service['link'] }}" class="underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 after:absolute after:inset-0 hover:decoration-current focus-visible:outline-none">{{ $service['title'] }}</a>
+                            @else
+                                {{ $service['title'] }}
+                            @endif
+                        </h4>
+                        <p class="mt-2 text-base">{{ $service['description'] }}</p>
+                    </li>
+                @endforeach
+            </ul>
+        </x-container>
+    </x-section>
+
+    <x-section tone="muted" labelledby="baskandan-mesaj-baslik">
+        <x-container>
+            <div class="mx-auto max-w-3xl">
+                @if ($president['placeholder'])
+                    {!! $placeholderNote() !!}
+                @endif
+                <h3 id="baskandan-mesaj-baslik" class="text-3xl tracking-tight text-navy">Başkan'dan Mesaj</h3>
+
+                <x-quote
+                    class="mt-8"
+                    :text="$president['quote']"
+                    :name="$president['name']"
+                    :role="$president['title']"
+                    :photo-src="$president['photoUrl']"
+                    :photo-alt="(string) $homepage->president_photo_alt"
+                    href="/hakkimizda/baskandan-mesaj"
+                />
+            </div>
+        </x-container>
+    </x-section>
+
+    <x-band tone="white" title="Kamu yararına çalışan dernek" :text="$content->publicBenefitText()" :level="3" />
+
+    <x-band tone="tint" title="Aramıza katılın" text="MÜMDER'e üye olun, mezunlar topluluğunun bir parçası olun." :level="3">
+        <x-slot:actions>
+            <x-button href="/uye-ol">Üye Ol</x-button>
+        </x-slot:actions>
+    </x-band>
 
     <x-section id="renkler" labelledby="renkler-baslik">
         <x-container>
@@ -532,11 +606,106 @@
             </dl>
 
             <p class="mt-8">
-                <x-button variant="outline" href="{{ route('onizleme.cerceve', ['genislik' => 375, 'yol' => '/_onizleme/bilesenler'], false) }}">
+                <x-button variant="outline" class="max-sm:h-auto max-sm:py-2 max-sm:whitespace-normal" href="{{ route('onizleme.cerceve', ['genislik' => 375, 'yol' => '/_onizleme/bilesenler'], false) }}">
                     Bu sayfayı 375 piksel genişlikte aç
                     <x-icon name="arrow-right" class="size-4" />
                 </x-button>
             </p>
         </x-container>
     </x-section>
+
+    <x-section tone="muted" id="sayfa-basligi" labelledby="sayfa-basligi-baslik">
+        <x-container>
+            <h2 id="sayfa-basligi-baslik" class="text-3xl tracking-tight text-navy">Şerit başlık ve sayfa yolu</h2>
+            <p class="mt-3 max-w-2xl text-lg text-ink-muted">İç sayfaların başlığı ince bir şerittir: sayfa yolu, sayfanın tek H1'i ve tek satırlık açıklama. Görsel ve yüksek blok yoktur. "Ana Sayfa" sayfa yoluna kendiliğinden eklenir; son öğe bulunulan sayfadır ve bağlantı değildir.</p>
+
+            <h3 class="mt-10 text-xl text-navy">Yönetim Kurulu sayfası</h3>
+            <p class="mt-2 max-w-2xl text-ink-muted">Bu sayfanın kendi H1'i olduğu için örnekte başlık bir alt başlık düzeyinde basılır; gerçek sayfalarda H1'dir.</p>
+            <div class="mt-6 overflow-hidden rounded-md border border-line">
+                <x-page-header title="Yönetim Kurulu" lead="Derneğimizin güncel yönetim kurulu üyeleri." :breadcrumbs="$pageTrail" :level="4" />
+            </div>
+
+            <h3 class="mt-12 text-xl text-navy">Açıklamasız ve tek düzeyli</h3>
+            <div class="mt-6 overflow-hidden rounded-md border border-line">
+                <x-page-header title="Haberler" :breadcrumbs="[['label' => 'Haberler', 'url' => null]]" :level="4" />
+            </div>
+        </x-container>
+    </x-section>
+
+    <x-section id="bantlar" labelledby="bantlar-baslik">
+        <x-container>
+            <h2 id="bantlar-baslik" class="text-3xl tracking-tight text-navy">Bantlar</h2>
+            <p class="mt-3 max-w-2xl text-lg text-ink-muted">Kamu yararı şeridi ve üyelik bandı tek bileşenle kurulur. Yalnız zemin rengi vardır; kutu, gölge ya da süs yoktur. Eylem verilirse başlık solda, eylem sağda durur (telefonda alt alta); verilmezse tek ortalı blok olur. Lacivert zeminde düğme kullanılmaz, çünkü düğmeler de lacivert.</p>
+
+            <div class="mt-10 space-y-8">
+                @foreach ([
+                    ['white', 'Beyaz', 'Kamu yararı şeridi: alt ve üstte ince çizgi.'],
+                    ['muted', 'Açık gri', 'Beyaz bölümler arasında soluk bir ayrım.'],
+                    ['navy', 'Lacivert', 'Yalnız metinli; beyaz metin ve beyaz odak halkası.'],
+                ] as [$tone, $name, $use])
+                    <div>
+                        <h3 class="text-xl text-navy">{{ $name }}</h3>
+                        <p class="mt-1 text-ink-muted">{{ $use }}</p>
+                        <div class="mt-4 overflow-hidden rounded-md border border-line">
+                            <x-band :tone="$tone" title="Kamu yararına çalışan dernek" :text="$content->publicBenefitText()" :level="4" />
+                        </div>
+                    </div>
+                @endforeach
+
+                <div>
+                    <h3 class="text-xl text-navy">Açık ton ve eylemli</h3>
+                    <p class="mt-1 text-ink-muted">Üyelik bandı: footer'ın hemen üstünde durur.</p>
+                    <div class="mt-4 overflow-hidden rounded-md border border-line">
+                        <x-band tone="tint" title="Aramıza katılın" text="MÜMDER'e üye olun, mezunlar topluluğunun bir parçası olun." :level="4">
+                            <x-slot:actions>
+                                <x-button href="/uye-ol">Üye Ol</x-button>
+                            </x-slot:actions>
+                        </x-band>
+                    </div>
+                </div>
+            </div>
+        </x-container>
+    </x-section>
+
+    <x-section tone="muted" id="sayilarla-ve-alinti" labelledby="sayilarla-ve-alinti-baslik">
+        <x-container>
+            <h2 id="sayilarla-ve-alinti-baslik" class="text-3xl tracking-tight text-navy">Sayılarla bandı ve alıntı</h2>
+            <p class="mt-3 max-w-2xl text-lg text-ink-muted">İkisi de <a href="#ornek-ana-sayfa" class="font-medium text-navy underline underline-offset-4 hover:text-navy-dark">Örnek ana sayfa</a> bileşiminde görülür.</p>
+
+            <dl class="mt-8 grid gap-x-10 gap-y-6 md:grid-cols-2">
+                @foreach ([
+                    ['Sayılarla MÜMDER', 'Sayfanın en güçlü anıdır: koyu lacivert zemin, beyaz serif rakamlar, rakamların altında açık renkli küçük etiketler. Rakamlar aralarında ince çizgilerle ayrılır. Telefonda ve tablette iki sütun, 1024 pikselden itibaren tek satırdır. Ekran okuyucu önce etiketi, sonra rakamı okur.'],
+                    ['Başkan alıntısı', 'Büyük serif alıntı, en fazla 768 piksel genişlikte; açılış tırnağı süs değil, metindir ve ekran okuyucuya okunmaz. Altında 64 piksellik yuvarlak fotoğraf, ad, görev ve "Mesajın tamamı" bağlantısı. Fotoğraf yoksa adın baş harfleri gösterilir.'],
+                ] as [$term, $text])
+                    <div class="border-t border-line pt-4">
+                        <dt class="font-serif text-lg font-semibold text-navy">{{ $term }}</dt>
+                        <dd class="mt-2 text-ink">{{ $text }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+        </x-container>
+    </x-section>
+
+    <x-section id="alt-bilgi-aciklama" labelledby="alt-bilgi-baslik">
+        <x-container>
+            <h2 id="alt-bilgi-baslik" class="text-3xl tracking-tight text-navy">Alt bilgi</h2>
+            <p class="mt-3 max-w-2xl text-lg text-ink-muted">Bu sayfanın en altındaki <a href="#alt-bilgi" class="font-medium text-navy underline underline-offset-4 hover:text-navy-dark">alt bilgi</a> gerçektir: lacivert zeminde beyaz metin.</p>
+
+            <dl class="mt-8 grid gap-x-10 gap-y-6 md:grid-cols-2">
+                @foreach ([
+                    ['Kurum ve iletişim', 'Kurum sütununda logo, tam unvan ve adres; iletişim sütununda telefon, e-posta ve sosyal medya hesapları bulunur. Hepsi yönetim panelindeki ayarlardan gelir; boş ya da geçersiz hesap gösterilmez.'],
+                    ['Menü sütunları', 'Yönetim panelinde alt öğesi olan her alt bilgi menüsü öğesi bir sütun olur ve başlığı öğenin adıdır. Alt öğesi olmayan öğeler en alt satırda, telif satırının yanında sıralanır.'],
+                ] as [$term, $text])
+                    <div class="border-t border-line pt-4">
+                        <dt class="font-serif text-lg font-semibold text-navy">{{ $term }}</dt>
+                        <dd class="mt-2 text-ink">{{ $text }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+        </x-container>
+    </x-section>
+
+    <x-slot:footer>
+        <x-site-footer id="alt-bilgi" :menu="$footerMenu" />
+    </x-slot:footer>
 </x-layouts::site>

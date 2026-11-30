@@ -44,7 +44,7 @@
                     aria-label="{{ $loop->iteration }} / {{ $count }}"
                     @if (! $loop->first) hidden @endif
                     @class([
-                        'group relative grid rounded-md',
+                        'group relative grid grid-cols-1 rounded-md',
                         'has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-navy',
                         'lg:grid-cols-12',
                         'lg:min-h-110' => ! $hasCover,
