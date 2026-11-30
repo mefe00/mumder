@@ -1,0 +1,86 @@
+@import 'tailwindcss';
+@import '../fonts.css';
+
+@source '../../views/onizleme/ana-sayfa/b.blade.php';
+@source '../../views/components';
+/* Tests and docs hold deliberately bad class names (the ban tests), and compiled views vary from machine to machine: none of them may reach the stylesheet. */
+@source not '../../../tests';
+@source not '../../../docs';
+
+/*
+ * MÜMDER design tokens. Values come from docs/tasarim/YONLER.md ("Seçim" and "Karakter yönergesi"),
+ * the chosen direction B "Akademik Sade". The default palette, type scale, radii, shadows and animations
+ * of Tailwind are switched off, so only the tokens below exist and no other value can be reached by accident.
+ */
+@theme {
+    /* Colour: one brand colour with three tones derived from it, plus the neutrals. */
+    --color-*: initial;
+    --color-transparent: transparent;
+    --color-current: currentColor;
+    --color-white: #ffffff;
+    --color-navy: #003366;
+    --color-navy-dark: #002952;
+    --color-navy-tint: #eef3f8;
+    --color-navy-soft: #4d7099;
+    --color-surface-muted: #f5f7fa;
+    --color-ink: #1f2933;
+    --color-ink-muted: #52606d;
+    --color-line: #e4e7eb;
+    /* Status colours: forms only. */
+    --color-danger: #b42318;
+    --color-success: #1e6b3a;
+
+    /* Type: Inter for text, Source Serif 4 for headings. Nothing else is loaded (resources/css/fonts.css). */
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Source Serif 4', ui-serif, serif;
+
+    /*
+     * Scale in px, mobile first: 15 / 17 / 20 / 24 / 28 / 34 / 42. From 768 px the same seven steps are 15 / 18 / 21 /
+     * 26 / 34 / 46 / 64 (see below). Nothing that is read is smaller than 15 px. 4xl is the slider headline and the
+     * figures of "Sayılarla MÜMDER" only. Line height: 1.6 for text, 1.05 to 1.2 for headings.
+     */
+    --text-*: initial;
+    --text-sm: 0.9375rem;
+    --text-sm--line-height: 1.6;
+    --text-base: 1.0625rem;
+    --text-base--line-height: 1.6;
+    --text-lg: 1.25rem;
+    --text-lg--line-height: 1.6;
+    --text-xl: 1.5rem;
+    --text-xl--line-height: 1.2;
+    --text-2xl: 1.75rem;
+    --text-2xl--line-height: 1.15;
+    --text-3xl: 2.125rem;
+    --text-3xl--line-height: 1.1;
+    --text-4xl: 2.625rem;
+    --text-4xl--line-height: 1.05;
+    --text-4xl--letter-spacing: -0.01em;
+
+    --radius-*: initial;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+
+    /* The one shadow: open menu panels. */
+    --shadow-*: initial;
+    --shadow-sm: 0 4px 12px rgb(31 41 51 / 0.08);
+    --inset-shadow-*: initial;
+    --drop-shadow-*: initial;
+
+    /* No animations: the slider is moved by script, hover and focus use transitions only. */
+    --animate-*: initial;
+    --default-transition-duration: 150ms;
+
+    --container-content: 75rem;
+}
+
+/* From 768 px the type steps reach their desktop size. */
+@media (width >= 48rem) {
+    :root {
+        --text-base: 1.125rem;
+        --text-lg: 1.3125rem;
+        --text-xl: 1.625rem;
+        --text-2xl: 2.125rem;
+        --text-3xl: 2.875rem;
+        --text-4xl: 4rem;
+    }
+}

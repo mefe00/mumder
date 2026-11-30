@@ -5,7 +5,14 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/site.js'],
+            input: [
+                'resources/css/app.css',
+                'resources/js/site.js',
+                // Home page design directions (local previews, /_onizleme/ana-sayfa/{a,b,c}).
+                'resources/css/onizleme/ana-sayfa-a.css',
+                'resources/css/onizleme/ana-sayfa-b.css',
+                'resources/css/onizleme/ana-sayfa-c.css',
+            ],
             refresh: true,
         }),
         tailwindcss(),

@@ -7,6 +7,7 @@ use App\Settings\FooterSettings;
 use App\Settings\GeneralSettings;
 use App\Settings\HomepageSettings;
 use App\Settings\SocialSettings;
+use App\Support\HomeContent;
 use App\Support\Preview\PreviewContent;
 use App\Support\SiteMenu;
 use Illuminate\Contracts\View\View;
@@ -22,6 +23,26 @@ class OnizlemeController extends Controller
     public function bilesenler(PreviewContent $content): View
     {
         return $this->page('onizleme.bilesenler', $content);
+    }
+
+    /**
+     * Home page design direction (a, b or c): the real home page content, seven latest posts, menus with drafts.
+     * Every direction is a full HTML document and builds its own header and footer.
+     */
+    public function anaSayfa(HomeContent $home, PreviewContent $content, string $yon): View
+    {
+        return view("onizleme.ana-sayfa.{$yon}", [
+            ...$home->pageData(latestLimit: 7),
+            'galleryPhotos' => $content->galleryPhotos(),
+            'alumni' => $content->alumni(),
+            'events' => $content->events(),
+            'partners' => $content->partners(),
+            'headerMenu' => SiteMenu::tree(MenuLocation::Header, includeDrafts: true),
+            'footerMenu' => SiteMenu::tree(MenuLocation::Footer, includeDrafts: true),
+            'general' => app(GeneralSettings::class),
+            'social' => app(SocialSettings::class),
+            'footer' => app(FooterSettings::class),
+        ]);
     }
 
     /**

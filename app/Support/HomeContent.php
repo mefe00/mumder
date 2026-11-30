@@ -114,6 +114,27 @@ class HomeContent
     }
 
     /**
+     * Variables of the home page view. The data of a section that is switched off is empty.
+     *
+     * @return array<string, mixed>
+     */
+    public function pageData(int $latestLimit = 4): array
+    {
+        $sections = $this->sections();
+        $open = fn (string $section): bool => $sections[$section] ?? false;
+
+        return [
+            'slides' => $open('slider') ? $this->sliderPosts() : new Collection,
+            'latestPosts' => $open('latest_news') ? $this->latestPosts($latestLimit, excludeSlider: $open('slider')) : new Collection,
+            'stats' => $open('stats') ? $this->stats() : [],
+            'services' => $open('services') ? $this->services() : [],
+            'president' => $open('president') ? $this->president() : null,
+            'publicBenefitText' => $open('public_benefit') ? $this->publicBenefitText() : null,
+            'sections' => $sections,
+        ];
+    }
+
+    /**
      * @return array<string, bool>
      */
     public function sections(): array

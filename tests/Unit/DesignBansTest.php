@@ -24,6 +24,15 @@ function matchLines(string $text, string $pattern): array
 }
 
 /**
+ * The home page design directions are experiments (local previews); the chosen one is moved into the real
+ * components later, and those are scanned. Hence these two folders are left out.
+ */
+function isPreviewDirection(string $path): bool
+{
+    return str_starts_with($path, 'views/onizleme/ana-sayfa/') || str_starts_with($path, 'css/onizleme/');
+}
+
+/**
  * "path:line" of every match in the front-end sources.
  *
  * @param  list<string>  $directories  directories of resources/ to read
@@ -40,7 +49,7 @@ function scanFor(string $pattern, array $directories = ['views', 'css', 'js'], s
         foreach ($files as $file) {
             $path = str_replace(resource_path().'/', '', $file->getPathname());
 
-            if (! $file->isFile() || ! str_starts_with($path, $under)) {
+            if (! $file->isFile() || ! str_starts_with($path, $under) || isPreviewDirection($path)) {
                 continue;
             }
 
