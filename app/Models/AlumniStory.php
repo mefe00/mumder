@@ -63,6 +63,14 @@ class AlumniStory extends Model implements HasMedia, Previewable
         return PreviewController::urlFor($this);
     }
 
+    /**
+     * Public address (site-relative).
+     */
+    public function url(): string
+    {
+        return route('mezun-hikayeleri.show', ['slug' => $this->slug], absolute: false);
+    }
+
     protected function seoDescriptionSource(): ?string
     {
         return filled($this->excerpt) ? $this->excerpt : $this->body;

@@ -42,6 +42,14 @@ class Project extends Model implements HasMedia
         ];
     }
 
+    /**
+     * Public address (site-relative).
+     */
+    public function url(): string
+    {
+        return route('projeler.show', ['slug' => $this->slug], absolute: false);
+    }
+
     public function slugSource(): string
     {
         return 'name';

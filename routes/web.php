@@ -1,9 +1,9 @@
 <?php
 
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\PreviewController;
 use App\Http\Controllers\PrivateMediaController;
-use App\Http\Controllers\RedirectFallbackController;
 use App\Http\Middleware\AuthenticatePanelFile;
 use Illuminate\Support\Facades\Route;
 
@@ -18,8 +18,11 @@ Route::get('/panel-dosya/{media}', PrivateMediaController::class)
     ->middleware(['signed', AuthenticatePanelFile::class])
     ->name('private-media');
 
+// Public content modules (news, events, projects, galleries, alumni ...).
+require __DIR__.'/icerik.php';
+
 // Local-only design previews (404 elsewhere); before the fallback so they never reach the redirect table.
 require __DIR__.'/onizleme.php';
 
-// Keep last: unknown paths are looked up in the redirect table, everything else is a 404.
-Route::fallback(RedirectFallbackController::class);
+// Keep last: a published fixed page by its path, else the redirect table, else a 404.
+Route::fallback(PageController::class);

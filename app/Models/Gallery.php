@@ -76,6 +76,14 @@ class Gallery extends Model implements HasMedia, Previewable
     }
 
     /**
+     * Public address (site-relative).
+     */
+    public function url(): string
+    {
+        return route('galeri.show', ['slug' => $this->slug], absolute: false);
+    }
+
+    /**
      * Preview and SEO read `body`; a gallery only has a plain-text description.
      *
      * @return Attribute<string, never>
