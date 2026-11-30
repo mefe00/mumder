@@ -1,14 +1,13 @@
 <?php
 
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PreviewController;
 use App\Http\Controllers\PrivateMediaController;
 use App\Http\Controllers\RedirectFallbackController;
 use App\Http\Middleware\AuthenticatePanelFile;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', HomeController::class)->name('home');
 
 Route::get('/onizleme/{type}/{id}', PreviewController::class)
     ->middleware('signed')
