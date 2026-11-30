@@ -100,11 +100,11 @@ Genel kurallar:
   - Panel adresi `/panel`.
 
 ## 4. Bilgi mimarisi
-- **Header:** Logo · Hakkımızda ▾ · Burs ▾ · Faaliyetler ▾ · Mezunlar ▾ · Medya ▾ · İletişim · [Üye Ol: çerçeveli] · [Destek Ol: dolu lacivert]
+- **Header:** Logo · Hakkımızda ▾ · Burs ▾ · Faaliyetler ▾ · Mezunlar ▾ · Medya ▾ · İletişim · [Üye Ol: çerçeveli] · [Destek Ol: dolu, altın vurgu rengi (Efe kararı, 2026-11-30)]
 - **Alt menüler:** Revizyon listesinin 1. Bölümüyle birebir aynı. Hakkımızda iki kademeli mega menü olacak.
 - **Footer:** Kurumun tam unvanı ve tam adresi, iletişim bilgileri, hızlı linkler, "Logo ve Basın Kiti", KVKK ve çerez politikası linkleri, sosyal medya (NSosyal dahil; LinkedIn: linkedin.com/in/mumderorgtr), otomatik güncellenen © yılı.
 - **URL yapısı:** Türkçe ve hiyerarşik. Örnekler: `/hakkimizda/tarihcemiz`, `/burs/burs-ver`, `/medya/haberler/{slug}`, `/faaliyetler/etkinlikler/{slug}`. Her haberin ve her etkinliğin kendi URL'si olacak.
-- **Ana sayfa sırası:** kayan haber/duyuru → Sayılarla MÜMDER → Son Haberler → Neler Sunuyoruz → Başkan'dan Mesaj (küçük fotoğraf, kısa alıntı) → kamu yararı şeridi → üyelik bandı → footer. Masaüstünde toplam yükseklik yaklaşık 4.000 px.
+- **Ana sayfa sırası:** kayan haber/duyuru (yanında son/yaklaşan etkinlik kartı) → karşılama cümlesi ve hızlı erişim → Sayılarla MÜMDER → Son Haberler → Neler Sunuyoruz → Başkan'dan Mesaj (küçük fotoğraf, kısa alıntı) → kamu yararı şeridi → üyelik bandı → footer. Masaüstünde toplam yükseklik yaklaşık 4.000 px.
 - **Bağış sayfaları** (Efe kararı, 2026-11-29; revizyon listesi 1. Bölüm · Burs sayfası 2, çakışmada Yusuf'un notları geçerli):
   - `/burs/burs-ver` asıl burs bağışı sayfasıdır: burs taahhüt formu ve hesap bilgileri.
   - `/destek-ol` genel bağış sayfasıdır. İlk seçenek "Burs Ver" ve `/burs/burs-ver`'e gider; diğer destek türleri altında yer alır.
@@ -113,13 +113,15 @@ Genel kurallar:
 
 ## 5. Tasarım sistemi
 - **Referans:** İlim Yayma Cemiyeti ve İlim Yayma Vakfı sitelerinin yapısı ve ağırbaşlı tonu. Görsellerini, logosunu ve metinlerini kopyalama.
-- **Renk:** Tek kurum rengi #003366, hover ve açık zemin için ondan türetilmiş 2–3 ton. Nötrler: beyaz, açık gri zemin (#F5F7FA civarı), koyu gri metin (#1F2933 civarı), çizgiler (#E4E7EB civarı). #1565C0 hiçbir yerde kullanılmayacak. Durum renkleri (hata, başarı vb.) sadece formlarda.
+- **Renk (Efe kararı, 2026-11-30: tasarım yönü D "Sıcak Kurumsal"):** Kurum rengi #003366 ve ondan türetilen tonlar (koyu #00264D / #001A33, orta #2E5C8A). Tek vurgu rengi altın: dolgu ve çizgide #C49A3A civarı; metinde açık zeminde #86631F, koyu zeminde #E3C06B (AA sağlanır). Açık zemin tonları: gökyüzü #E6F0F9, kum #F6F0E4, kâğıt #FBFAF7, beyaz. Metin #14202B civarı. Degrade serbest, ölçülü (hero, bantlar). #1565C0 hiçbir yerde kullanılmayacak. Durum renkleri (hata, başarı vb.) sadece formlarda.
 - **Font:** Başlıklar Source Serif 4, metin Inter. ui-ux-pro-max Türkçe karakter desteği doğrulanmış, gerekçeli bir alternatif önerebilir, ama en fazla 2 font ailesi. Fontlar kendi sunucumuzdan woff2 olarak, Latin + Latin Extended alt kümesiyle ve `font-display: swap` ile yüklenir.
 - **Yazı ölçeği (7 kademe; Efe yönergesi, 2026-11-30: "fazla soluk ve küçük"):** 15 / 18 / 21 / 26 / 34 / 46 / 64 px (masaüstü). Mobilde 15 / 17 / 20 / 24 / 28 / 34 / 42 px. Gövde metni 17–18 px; okunacak hiçbir metin 14 px'in altında değildir, gri küçük etiketler azaltılır. Satır yüksekliği metinde 1.6, başlıklarda 1.1–1.2. 64 px kademesi yalnız kayan alan başlığı ve Sayılarla rakamları içindir.
 - **Boşluk:** 4 px tabanlı ölçek. Bölümler arası dikey boşluk mobilde 64, masaüstünde 96 px (Efe yönergesi, 2026-11-30). Bölümler zemin rengiyle ayrılır. İçerik genişliği en fazla 1200 px.
 - **Bileşen dili:**
-  - Küçük köşe yarıçapı (4–6 px), gölge ya yok ya çok hafif.
-  - Tek bir kart tipi: görsel + tarih + başlık + özet; kartın tamamı tıklanır.
+  - Köşeler 12–24 px (kart 16, büyük panel ve bölüm üst köşeleri 24, butonlar hap). Yumuşak, katmanlı, lacivert tonlu gölge. Kartlar hover'da hafif yükselir, görsel hafif büyür (150–250 ms).
+  - Haber kartı: görsel + tarih + başlık + özet; kartın tamamı tıklanır. Afiş/logo oranındaki görseller kırpılmaz: bulanık kopyası zemin, kendisi `object-contain`.
+  - Bölüm başlığı motifi: başlığın üstünde kısa, kalın altın çizgi.
+  - Header: kenarlardan içeride, yuvarlak köşeli, gölgeli "yüzen" beyaz bar (yapışkan); Üye Ol çerçeveli, Destek Ol altın dolu. Mega menü yuvarlak köşeli gölgeli panel, sağda lacivert tanıtım kutusu.
   - İç sayfa başlığı ince bir şerit: H1, tek satır açıklama, breadcrumb.
   - Değerli Mezunlarımız: 4–5 sütunlu, eşit boyutlu kart ızgarası.
 - **Yasaklar:**
@@ -131,7 +133,7 @@ Genel kurallar:
   - Raptiye/not kağıdı efektleri, el yazısı fontu
 - **Canlılık (Efe yönergesi, 2026-11-30):** Sadelik kalır ama site canlı görünür. Header belirgindir (büyük logo alanı, 15–16 px menü). Kayan alan sayfanın en güçlü ilk izlenimidir: geniş, büyük görsel; metin görselin üzerinde, okunurluk için alttan yumuşak koyu degrade. Kartlarda görseller büyük, başlıklar güçlüdür; görselsiz tipografik kart istisnadır. Bölüm ritmi fotoğraf ve zemin tonu değişimiyle kurulur. Eski sitenin canlılığı ve görsel kullanımı korunur; yalnız revizyon listesindeki süsler (emoji, ikon yağmuru, ağ deseni, kaydırınca beliren animasyon, yükleme ekranı) kalkar.
 - **Hareket:** Sadece hover/focus geçişleri (150–200 ms) ve kayan haber alanı. Kayan alanda otomatik geçiş, durdurma düğmesi ve klavyeyle gezinme olacak. `prefers-reduced-motion` ayarına uyulacak.
-- **Akış:** ui-ux-pro-max ile bu kısıtlar içinde ana sayfa ve bir iç sayfa için 2 tasarım yönü üret. Birini ben seçeceğim. Ardından design token'ları sabitle.
+- **Akış:** Dört yön denendi (A Kurumsal Premium, B Editoryal, C Canlı Topluluk, D Sıcak Kurumsal). Seçim (Efe, 2026-11-30): D ana gövde; header ve "kayan haber + son etkinlik" yan yana düzeni C'den; D ile A harmanlanır (A'nın mega menüsü, koyu fotoğraf bandı, katmanlı derinliği). B elendi.
 
 ## 6. Teknik kalite
 - **SEO:** Her sayfada tek H1. Sekme başlığı formatı "Sayfa Adı | MÜMDER". Canonical, otomatik OG/Twitter kartları, sitemap.xml, robots.txt. schema.org işaretlemesi: NGO, NewsArticle, Event, BreadcrumbList. Eski URL'lerin hepsi 301 ile yönlenir.
