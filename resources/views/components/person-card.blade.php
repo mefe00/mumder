@@ -9,7 +9,7 @@
 
 <article {{ $attributes->class([
     'group relative flex h-full flex-col rounded-md',
-    'has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-navy',
+    'has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-navy in-data-[surface=dark]:has-focus-visible:outline-white',
 ]) }}>
     @if (filled($photoSrc))
         <div data-person-photo class="aspect-square overflow-hidden rounded-md bg-surface-muted">
@@ -18,7 +18,7 @@
                 :srcset="$photoSrcset"
                 sizes="(min-width: 80rem) 14rem, (min-width: 64rem) 17rem, (min-width: 48rem) 15rem, 50vw"
                 :alt="$photoAlt ?? ''"
-                class="size-full object-cover object-top transition-transform duration-200 motion-safe:group-hover:scale-[1.03] motion-safe:group-has-focus-visible:scale-[1.03]"
+                class="size-full object-cover object-top transition-transform duration-200 motion-safe:group-hover:scale-103 motion-safe:group-has-focus-visible:scale-103"
             />
         </div>
     @else

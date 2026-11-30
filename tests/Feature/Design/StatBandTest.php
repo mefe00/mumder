@@ -58,3 +58,14 @@ it('prints the eyebrow slot above the heading', function () {
 
     expect(Dom::count($html, '//section//*[@data-note]/following-sibling::h2'))->toBe(1);
 });
+
+it('derives the heading id from the title, the same on every render', function () {
+    expect(renderStats())->toBe(renderStats())
+        ->and(Dom::count(renderStats(), '//section[@aria-labelledby="stat-band-sayilarla-mumder"]//h2[@id="stat-band-sayilarla-mumder"]'))->toBe(1);
+});
+
+it('takes an explicit id', function () {
+    $html = Blade::render('<x-stat-band id="rakamlar" title="Sayılarla MÜMDER" :stats="$stats" />', ['stats' => STATS]);
+
+    expect(Dom::count($html, '//section[@aria-labelledby="rakamlar"]//h2[@id="rakamlar"]'))->toBe(1);
+});

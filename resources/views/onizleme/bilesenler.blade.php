@@ -47,16 +47,11 @@
         'Sosyal medya' => ['instagram', 'facebook', 'linkedin', 'x', 'youtube', 'nsosyal'],
     ];
 
-    // Excerpt as written, otherwise the start of the text.
-    $excerptOf = fn ($post) => filled($post->excerpt)
-        ? $post->excerpt
-        : \Illuminate\Support\Str::limit(trim(html_entity_decode(strip_tags((string) $post->body))), 200);
-
     $slideOf = fn ($post, bool $cover = true) => [
-        'href' => '/medya/haberler/'.$post->slug,
+        'href' => $post->url(),
         'title' => $post->title,
         'date' => $post->published_at,
-        'excerpt' => $excerptOf($post),
+        'excerpt' => $post->excerptText(),
         'imageSrc' => $cover ? $post->coverUrl('1440') : null,
         'imageSrcset' => $cover ? $post->coverSrcset() : null,
         'imageAlt' => $cover ? (string) $post->cover_alt : null,
@@ -77,7 +72,7 @@
     $longPost = $photos->sortByDesc(fn ($post) => mb_strlen($post->title))->first();
     $photos = $photos->reject(fn ($post) => $post->is($longPost))->values();
     $texts = $pool->reject(fn ($post) => $photos->contains($post) || $post->is($longPost))->values();
-    $texts = ($texts->isEmpty() ? $pool : $texts)->sortByDesc(fn ($post) => mb_strlen($excerptOf($post)))->values();
+    $texts = ($texts->isEmpty() ? $pool : $texts)->sortByDesc(fn ($post) => mb_strlen($post->excerptText()))->values();
     // The n-th item of a list, starting again from the first when the list is shorter.
     $nth = fn ($list, int $n) => $list->isEmpty() ? null : $list->values()[$n % $list->count()];
     $photoA = $nth($photos, 0);
@@ -404,10 +399,10 @@
                 <x-grid cols="3" class="mt-6">
                     <li>
                         <x-card
-                            :href="'/medya/haberler/'.$photoA->slug"
+                            :href="$photoA->url()"
                             :title="$photoA->title"
                             :date="$photoA->published_at"
-                            :excerpt="$excerptOf($photoA)"
+                            :excerpt="$photoA->excerptText()"
                             :image-src="$photoA->coverUrl('960')"
                             :image-srcset="$photoA->coverSrcset()"
                             :image-alt="(string) $photoA->cover_alt"
@@ -416,19 +411,19 @@
                     </li>
                     <li>
                         <x-card
-                            :href="'/medya/haberler/'.$textB->slug"
+                            :href="$textB->url()"
                             :title="$textB->title"
                             :date="$textB->published_at"
-                            :excerpt="$excerptOf($textB)"
+                            :excerpt="$textB->excerptText()"
                             :level="4"
                         />
                     </li>
                     <li>
                         <x-card
-                            :href="'/medya/haberler/'.$longPost->slug"
+                            :href="$longPost->url()"
                             :title="$longPost->title"
                             :date="$longPost->published_at"
-                            :excerpt="$excerptOf($longPost)"
+                            :excerpt="$longPost->excerptText()"
                             :image-src="$longPost->coverUrl('960')"
                             :image-srcset="$longPost->coverSrcset()"
                             :image-alt="(string) $longPost->cover_alt"
@@ -443,10 +438,10 @@
                     <li>
                         <x-card
                             variant="feature"
-                            :href="'/medya/haberler/'.$photoD->slug"
+                            :href="$photoD->url()"
                             :title="$photoD->title"
                             :date="$photoD->published_at"
-                            :excerpt="$excerptOf($photoD)"
+                            :excerpt="$photoD->excerptText()"
                             :image-src="$photoD->coverUrl('960')"
                             :image-srcset="$photoD->coverSrcset()"
                             :image-alt="(string) $photoD->cover_alt"
@@ -457,10 +452,10 @@
                     <li>
                         <x-card
                             variant="feature"
-                            :href="'/medya/haberler/'.$textE->slug"
+                            :href="$textE->url()"
                             :title="$textE->title"
                             :date="$textE->published_at"
-                            :excerpt="$excerptOf($textE)"
+                            :excerpt="$textE->excerptText()"
                             :level="4"
                         />
                     </li>
@@ -472,7 +467,7 @@
                     <li>
                         <x-card
                             variant="compact"
-                            :href="'/medya/haberler/'.$photoF->slug"
+                            :href="$photoF->url()"
                             :title="$photoF->title"
                             :date="$photoF->published_at"
                             :image-src="$photoF->coverUrl('480')"
@@ -483,7 +478,7 @@
                     <li>
                         <x-card
                             variant="compact"
-                            :href="'/medya/haberler/'.$textG->slug"
+                            :href="$textG->url()"
                             :title="$textG->title"
                             :date="$textG->published_at"
                             :level="4"
@@ -692,7 +687,7 @@
                         <h3 class="text-xl text-navy">{{ $name }}</h3>
                         <p class="mt-1 text-ink-muted">{{ $use }}</p>
                         <div class="mt-4 overflow-hidden rounded-md border border-line">
-                            <x-band :tone="$tone" title="Kamu yararına çalışan dernek" :text="$content->publicBenefitText()" :level="4" />
+                            <x-band :tone="$tone" :id="'band-ornek-'.$tone" title="Kamu yararına çalışan dernek" :text="$content->publicBenefitText()" :level="4" />
                         </div>
                     </div>
                 @endforeach
@@ -701,7 +696,7 @@
                     <h3 class="text-xl text-navy">Açık ton ve eylemli</h3>
                     <p class="mt-1 text-ink-muted">Üyelik bandı: footer'ın hemen üstünde durur.</p>
                     <div class="mt-4 overflow-hidden rounded-md border border-line">
-                        <x-band tone="tint" title="Aramıza katılın" text="MÜMDER'e üye olun, mezunlar topluluğunun bir parçası olun." :level="4">
+                        <x-band tone="tint" id="band-ornek-eylemli" title="Aramıza katılın" text="MÜMDER'e üye olun, mezunlar topluluğunun bir parçası olun." :level="4">
                             <x-slot:actions>
                                 <x-button href="/uye-ol">Üye Ol</x-button>
                             </x-slot:actions>

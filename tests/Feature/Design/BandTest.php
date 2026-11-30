@@ -54,3 +54,17 @@ it('has no actions area without actions, and no box, shadow or paper look', func
     expect(Dom::count($html, '//*[@data-band-actions]'))->toBe(0)
         ->and($html)->not->toContain('shadow')->not->toContain('rotate');
 });
+
+it('derives the heading id from the title, the same on every render', function () {
+    $render = fn (): string => Blade::render('<x-band tone="muted" title="Kamu yararına çalışan dernek" text="B" />');
+
+    expect($render())->toBe($render())
+        ->and(Dom::count($render(), '//section[@aria-labelledby="band-kamu-yararina-calisan-dernek"]//h2[@id="band-kamu-yararina-calisan-dernek"]'))->toBe(1);
+});
+
+it('takes an explicit id, so two bands with one title do not clash', function () {
+    $html = Blade::render('<x-band id="ilk" title="Aynı" /><x-band id="ikinci" title="Aynı" />');
+
+    expect(Dom::count($html, '//section[@aria-labelledby="ilk"]//h2[@id="ilk"]'))->toBe(1)
+        ->and(Dom::count($html, '//section[@aria-labelledby="ikinci"]//h2[@id="ikinci"]'))->toBe(1);
+});

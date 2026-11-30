@@ -10,6 +10,8 @@ class GeneralSettings extends Settings
 
     public ?string $logo_path;
 
+    public ?string $logo_light_path;
+
     public ?string $favicon_path;
 
     public string $address;

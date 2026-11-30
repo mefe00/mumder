@@ -23,26 +23,26 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | Yükleme ekranı kaldırılsın | F4 | — | Bekliyor | |
-| 2 | İkonlar kaldırılsın (yalnız işlevsel ikon) | F4 | — | Bekliyor | |
-| 3 | Hareketli giriş videosu kaldırılsın | F4 | — | Bekliyor | |
-| 4 | Referans site İlim Yayma | F4 | — | Sürüyor (iki yön önizlemede, seçim bekleniyor) | 073fb1b |
-| 5 | Yeni logo: menü, footer, favicon | F2 (ayar alanı) · F4 | ★ Logo (SVG) ve favicon | Sürüyor (F2 altyapısı hazır) | d39aa28 |
+| 1 | Yükleme ekranı kaldırılsın | F4 | — | Tamam | 446b7a0 |
+| 2 | İkonlar kaldırılsın (yalnız işlevsel ikon) | F4 | — | Tamam | 446b7a0 |
+| 3 | Hareketli giriş videosu kaldırılsın | F4 | — | Tamam | 446b7a0 |
+| 4 | Referans site İlim Yayma | F4 | — | Tamam | 3a26ff6 |
+| 5 | Yeni logo: menü, footer, favicon | F2 (ayar alanı) · F4 | ★ Logo (SVG) ve favicon | Sürüyor (F4 bileşeni hazır: koyu ve açık logo alanı) | da9ddce |
 
 ### Üst menü
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | "Kurumsal" → "Hakkımızda" | F2 (menü verisi) · F4 | — | Sürüyor (F2 altyapısı hazır) | fe7391a |
-| 2 | Gereksiz başlıklar kalksın; Kurumlar → Mezunlar, Projeler → Faaliyetler | F2 · F4 | — | Sürüyor (F2 altyapısı hazır) | fe7391a |
-| 3 | Alt menüler (Burs, Faaliyetler, Mezunlar, Medya) | F2 · F4 | — | Sürüyor (F2 altyapısı hazır) | fe7391a |
-| 4 | Sağda iki buton: Üye Ol çerçeveli, Destek Ol dolu; Destek Ol → `/destek-ol` (genel bağış sayfası), ilk seçenek Burs Ver → `/burs/burs-ver` | F2 (menü verisi) · F4 · F5 | — | Sürüyor (F2 altyapısı hazır; Efe kararı 2026-11-29) | fe7391a |
+| 1 | "Kurumsal" → "Hakkımızda" | F2 (menü verisi) · F4 | — | Sürüyor (F4 bileşeni hazır) | fb9bd93 |
+| 2 | Gereksiz başlıklar kalksın; Kurumlar → Mezunlar, Projeler → Faaliyetler | F2 · F4 | — | Sürüyor (F4 bileşeni hazır) | fb9bd93 |
+| 3 | Alt menüler (Burs, Faaliyetler, Mezunlar, Medya) | F2 · F4 | — | Sürüyor (F4 bileşeni hazır) | fb9bd93 |
+| 4 | Sağda iki buton: Üye Ol çerçeveli, Destek Ol dolu; Destek Ol → `/destek-ol` (genel bağış sayfası), ilk seçenek Burs Ver → `/burs/burs-ver` | F2 (menü verisi) · F4 · F5 | — | Sürüyor (F4 bileşeni hazır) | fb9bd93 |
 
 ### Hakkımızda alt menüsü
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | İki kademeli yeni yapı (6 madde) | F2 · F4 (mega menü) · F5 | — | Sürüyor (F2 altyapısı hazır) | fe7391a |
+| 1 | İki kademeli yeni yapı (6 madde) | F2 · F4 (mega menü) · F5 | — | Sürüyor (F4 bileşeni hazır) | fb9bd93 |
 | 2 | Kurumsal Kimlik footer'a "Logo ve Basın Kiti" olarak; Rektörlerimiz "Marmara Üniversitesi ve MÜMDER" içine (karar: kalıyor, SPEC §2) | F2 (`boards` liste) · F5 | — | Sürüyor (F2 altyapısı hazır) | 8454b7f |
 | 3 | Yeni sayfalar: Komisyonlar; Tüzük ve Raporlar | F2 (boards, documents) · F5 | ★ Komisyon içerikleri, tüzük ve rapor dosyaları | Sürüyor (F2 altyapısı hazır) | 8454b7f |
 
@@ -50,14 +50,14 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | Karşılama alanı kayan haber/duyuru (fotoğraf/video yok) | F2 (`is_featured`) · F4 (kayan alan) · F5 | — | Sürüyor (F2 altyapısı hazır) | c964623 |
+| 1 | Karşılama alanı kayan haber/duyuru (fotoğraf/video yok) | F2 (`is_featured`) · F4 (kayan alan) · F5 | — | Sürüyor (F4 bileşeni hazır) | 7184dde |
 | 2 | Sayılarla MÜMDER, duyuru bandının altında | F2 (`stats`) · F5 | ★ Rakamlar | Sürüyor (F2 altyapısı hazır) | c9fc03d |
-| 3 | Kamu yararı bilgisi sade kurumsal şerit (metin aynı) | F2 (ayar) · F4 · F5 | — | Sürüyor (F2 altyapısı hazır) | d39aa28 |
+| 3 | Kamu yararı bilgisi sade kurumsal şerit (metin aynı) | F2 (ayar) · F4 · F5 | — | Sürüyor (F4 bileşeni hazır) | 94e4302 |
 | 4 | Başkan mesajı kalsın, fotoğraf küçülsün | F2 (ayar) · F5 | ★ Başkanın yeni fotoğrafı | Sürüyor (F2 altyapısı hazır) | d39aa28 |
 | 5 | Instagram bölümü silinsin | F5 | — | Bekliyor | |
-| 6 | "Neler Sunuyoruz" revize (stok görsel, dengesiz satır, okunmayan yazı) | F2 (`services`) · F4 · F5 | — | Bekliyor | |
+| 6 | "Neler Sunuyoruz" revize (stok görsel, dengesiz satır, okunmayan yazı) | F2 (`services`) · F4 · F5 | — | Sürüyor (F4 bileşeni hazır) | 94e4302 |
 | 7 | "Faaliyetlerimize Destek Olabilirsiniz" butonu kalksın | F5 | — | Bekliyor | |
-| 8 | Son Haberler yukarı ve daha zarif | F4 (kart) · F5 | — | Sürüyor (F2 altyapısı hazır) | c964623 |
+| 8 | Son Haberler yukarı ve daha zarif | F4 (kart) · F5 | — | Sürüyor (F4 bileşeni hazır) | 7184dde |
 
 ### Burs sayfası
 
@@ -76,8 +76,8 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | NSosyal eklensin | F2 (ayar) · F4 | ★ NSosyal hesap linki | Sürüyor (F2 altyapısı hazır) | d39aa28 |
-| 2 | LinkedIn: linkedin.com/in/mumderorgtr | F2 (ayar) · F4 | — | Sürüyor (F2 altyapısı hazır) | d39aa28 |
+| 1 | NSosyal eklensin | F2 (ayar) · F4 | ★ NSosyal hesap linki | Sürüyor (F4 bileşeni hazır) | 94e4302 |
+| 2 | LinkedIn: linkedin.com/in/mumderorgtr | F2 (ayar) · F4 | — | Sürüyor (F4 bileşeni hazır) | 94e4302 |
 
 ---
 
@@ -87,16 +87,16 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | Yazı tipleri tekleşsin (1 başlık + 1 metin fontu) | F4 | — | Bekliyor | |
+| 1 | Yazı tipleri tekleşsin (1 başlık + 1 metin fontu) | F4 | — | Tamam | 446b7a0 |
 
 ### Üst menü ve Hakkımızda
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | ~1024 px'te menü taşması | F4 · F7 (görsel test) | — | Bekliyor | |
-| 2 | Menü her sayfada olsun | F4 (ortak yerleşim) | — | Bekliyor | |
+| 1 | ~1024 px'te menü taşması | F4 · F7 (görsel test) | — | Sürüyor (F4 bileşeni hazır) | fb9bd93 |
+| 2 | Menü her sayfada olsun | F4 (ortak yerleşim) | — | Sürüyor (F4 bileşeni hazır) | fb9bd93 |
 | 3 | Logo seti .zip ya da PDF | F2 (`documents`: basın kiti) · F5 | ★ Logo seti dosyası | Sürüyor (F2 altyapısı hazır) | fe7391a |
-| 4 | Tarihçe'deki neon başlık (Orbitron) kalksın | F4 · F5 | — | Bekliyor | |
+| 4 | Tarihçe'deki neon başlık (Orbitron) kalksın | F4 · F5 | — | Sürüyor (F4 bileşeni hazır) | 446b7a0 |
 
 ### Ana sayfa
 
@@ -104,8 +104,8 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 |---|---|---|---|---|---|
 | 1 | Ana sayfa sırası (SPEC §4) | F5 | — | Bekliyor | |
 | 2 | Geçmiş etkinlikler otomatik "Geçmiş Etkinlikler"e | F2 (sorgu kapsamı + test) · F5 | — | Sürüyor (F2 altyapısı hazır: `upcoming()`/`past()` testli) | 81a04b8 |
-| 3 | Son Haberler kartları eşit ve tamamen tıklanır | F4 | — | Bekliyor | |
-| 4 | "Neler Sunuyoruz" düzeni (son satır, boş görsel) | F4 · F5 | — | Bekliyor | |
+| 3 | Son Haberler kartları eşit ve tamamen tıklanır | F4 | — | Tamam | 7184dde |
+| 4 | "Neler Sunuyoruz" düzeni (son satır, boş görsel) | F4 · F5 | — | Sürüyor (F4 bileşeni hazır) | 94e4302 |
 
 ### Burs sayfası
 
@@ -129,7 +129,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 |---|---|---|---|---|---|
 | 1 | Projeler'deki İngilizce yazılı stok görseller, istockphoto lisansı | F5 | ★ Proje fotoğrafları | Bekliyor | |
 | 2 | Başkan'dan Mesaj sayfası (tek blok metin, çift isim, fazla tırnak, bulanıklaşma) | F5 · İçerik | ★ Sabit sayfa metni | Bekliyor | |
-| 3 | Footer: otomatik © yılı, tam adres | F2 (ayar) · F4 | ★ Derneğin tam adresi | Sürüyor (F2 altyapısı hazır) | d39aa28 |
+| 3 | Footer: otomatik © yılı, tam adres | F2 (ayar) · F4 | ★ Derneğin tam adresi | Sürüyor (F4 bileşeni hazır) | 94e4302 |
 
 ### Gizlilik ve KVKK (numarasız paragraf)
 
@@ -141,7 +141,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | Her sayfada tek H1 | F4 · F5 · F7 (otomatik test) | — | Bekliyor | |
+| 1 | Her sayfada tek H1 | F4 · F5 · F7 (otomatik test) | — | Sürüyor (F4 bileşeni hazır) | 94e4302 |
 | 2 | Sekme başlığı "Sayfa Adı \| MÜMDER" | F5 · F7 (otomatik test) | — | Bekliyor | |
 | 3 | Mobil test | F7 | — | Bekliyor | |
 | 4 | Güvenlik: admin şifresi değişsin; kod GitHub'da mı | Hotfix (şifre değişince oturumlar kapanır) · Müşteri (şifre değişimi) | ★ Şifre değişikliği müşteride | Bekliyor | |
@@ -174,20 +174,20 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
-| 1 | Arka plandaki ağ deseni kalksın | F4 | — | Bekliyor | |
-| 2 | Emojiler kalksın | F4 (otomatik yasak testi) | — | Bekliyor | |
-| 3 | Tek lacivert (#003366), #1565C0 hiçbir yerde | F4 (otomatik yasak testi) | — | Bekliyor | |
-| 4 | Yazı ölçeği 6 kademe | F4 | — | Bekliyor | |
-| 5 | Web fontu her cihazda aynı; Caveat ve Georgia kalksın | F4 | — | Bekliyor | |
-| 6 | Kayarken beliren animasyonlar kalksın | F4 | — | Bekliyor | |
+| 1 | Arka plandaki ağ deseni kalksın | F4 | — | Tamam | 446b7a0 |
+| 2 | Emojiler kalksın | F4 (otomatik yasak testi) | — | Tamam | 446b7a0 |
+| 3 | Tek lacivert (#003366), #1565C0 hiçbir yerde | F4 (otomatik yasak testi) | — | Tamam | 446b7a0 |
+| 4 | Yazı ölçeği 6 kademe | F4 | — | Tamam | 446b7a0 |
+| 5 | Web fontu her cihazda aynı; Caveat ve Georgia kalksın | F4 | — | Tamam | 446b7a0 |
+| 6 | Kayarken beliren animasyonlar kalksın | F4 | — | Tamam | 446b7a0 |
 
 ### Sayfa uzunluğu ve boşluk
 
 | No | Madde | Faz | Müşteri girdisi | Durum | Commit |
 |---|---|---|---|---|---|
 | 1 | Ana sayfa masaüstünde ~4.000 px | F5 · F7 (ölçüm) | — | Bekliyor | |
-| 2 | Bölüm boşlukları 48–64 px, zemin rengiyle ayrım | F4 | — | Bekliyor | |
-| 3 | İç sayfa başlığı ince şerit + breadcrumb | F4 | — | Bekliyor | |
+| 2 | Bölüm boşlukları 48–64 px, zemin rengiyle ayrım | F4 | — | Tamam | 446b7a0 |
+| 3 | İç sayfa başlığı ince şerit + breadcrumb | F4 | — | Tamam | 94e4302 |
 
 ### Ana sayfa
 
@@ -206,7 +206,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | 3 | Projeler IBAN'la açılmasın | F5 | — | Bekliyor | |
 | 4 | Proje isimleri Türkçe; hâlâ yürüyor mu | F3 · İçerik | ★ Türkçe isimler, güncel durum | Sürüyor (F3: 6 proje taslak ve görselsiz aktarıldı, her biri raporda işaretli; Türkçe ad ve durum girilince yayımlanır) | e22dc9b |
 | 5 | Bağış penceresi sayfaya taşınsın (`/destek-ol` ve `/burs/burs-ver`, ortak bileşen; SPEC §4) | F5 | — | Bekliyor | |
-| 6 | Değerli Mezunlarımız 4–5 sütunlu eşit ızgara, kartın tamamı tıklanır | F4 · F5 | — | Bekliyor | |
+| 6 | Değerli Mezunlarımız 4–5 sütunlu eşit ızgara, kartın tamamı tıklanır | F4 · F5 | — | Sürüyor (F4 bileşeni hazır) | 7184dde |
 
 ---
 
@@ -224,9 +224,9 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | KVKK metni, saklama süresi girilmeden yayımlanamasın (`{{KVKK_SAKLAMA_SURESI}}` yer tutucusu dolmadan "Yayınla" kapalı) | FORMS_PLAN §5 · Faz 2 Görev 10 | F6'da form açılışıyla yapılacak | — |
 | Zamanlanmış işler (ek): `activitylog:clean` günlük, işlem kayıtları 365 gün saklanır (Efe onayı, 2026-11-29) | Faz 2 son inceleme (2026-11-29) | F7 yayın planına eklenecek (`schedule:run` cron'u kapsar) | `adfbf8d` |
 | Onaylanmış üyelik başvuruları saklama süresi dolunca silinmez (Efe onayı, 2026-11-29); üye kaydının saklama süresi üye sistemiyle belirlenecek | Faz 2 son inceleme (2026-11-29) | F6'da karara bağlanacak | `adfbf8d` |
-| Zengin metin: hizalama düğmeleri editörden kaldırılacak (temizleyici hizalamayı siliyor) | Faz 2 son inceleme (2026-11-29) | F4'te editör araç çubuğuyla birlikte | — |
+| Zengin metin: hizalama düğmeleri editörden kaldırılacak (temizleyici hizalamayı siliyor) | Faz 2 son inceleme (2026-11-29) | Tamam (hizalama, kod bloğu, dosya ekleme ve tablo birleştirme düğmeleri kapalı; ortak `RichBody` alanı) | `2cde387` |
 | Eski içerik aktarımı: blok öğeleri açılırken kelimeler birleşiyor (`<div>a</div><div>b</div>` → "ab"); aktarım HTML'i temizlemeden önce normalleştirmeli, temizleyici test ile düzeltilmeli. Ayrılmış kök slug'lar aktarımda da doğrulanmalı | Faz 2 son inceleme (2026-11-29) | Tamam (temizleyici blok sonlarına boşluk bırakır; aktarım sayfa oluşturmaz, yalnız mevcut sayfaların gövdesini doldurur, kök slug çakışması olamaz) | `15c301b` |
-| Galeri kalıcı silinince bağlı haberlerin galeri bağı uyarısız boşalıyor; sayfa/kurul korumasının aynısı eklenecek. Toplu kurul uyarısında tekil/çoğul düzeltmesi | Faz 2 son inceleme (2026-11-29) | F4'te | — |
+| Galeri kalıcı silinince bağlı haberlerin galeri bağı uyarısız boşalıyor; sayfa/kurul korumasının aynısı eklenecek. Toplu kurul uyarısında tekil/çoğul düzeltmesi | Faz 2 son inceleme (2026-11-29) | Tamam (tekil ve toplu kalıcı silme bağlı haber varken engellenir; kurul uyarısı tekil/çoğul) | `2cde387` |
 | İçerik başına OG görseli ve kapak WebP kabul ediyor; OG görseli WebP orijinaline düşebilir (sosyal ağlar için JPEG/PNG gerekir) | Faz 2 son inceleme (2026-11-29) | F5 SEO işinde | — |
 | `mumder:create-admin` rol atamasını işlem kaydına yazsın | Faz 2 son inceleme (2026-11-29) | F7 güvenlik sertleştirmesinde | — |
 | "Neler Sunuyoruz" kart bağlantısı `/` ile başlayan site içi yolu da kabul eder (`//`, `/\` ve tehlikeli şemalar reddedilir); SPEC §2 | Efe kararı (2026-11-29) | Tamam | `79667ad` |
@@ -241,6 +241,12 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | F7 (aktarım, kod ve test): iki ayrı metin kaybı denetimi var (`ContentStep::textLost` ve `LegacyHtml::textLost`), birleştirilmeli; ham HTML'de kaçışsız `<` sahte "metin kaybı" işareti verir; "MUMDER" (Ü'süz) büyük harf kuralına takılmıyor; eksik testler: etkinlik için tekrar çalıştırma, `fopen` hatası, sayfa gövdelerinin tekrar çalıştırmada değişmediği, dry-run rapor yolunun klasörü; `FullImportTest`'te sabit `62` ve keyfi `> 100` eşiği | Faz 3 son inceleme (2026-11-29) | F7'de yapılacak | — |
 | F7 (zengin metin): boşluk zaten varken de boşluk ekleniyor (`a  b`); boşluk korunan kapların içine düşüyor (`<li>x </li>`), saklanan HTML biraz değişti; `trim`, çift boşluk ve `li`/`td` içindeki `div` için test yok; eklenen boşluklar 2 MB sınırına çok yakın girdiyi sınırın üstüne itebilir | Faz 3 son inceleme (2026-11-29) | F7'de yapılacak | — |
 | F7 (güvenlik): eski görsel adresi çözümünde istek yolu için uzunluk sınırı yok (istek sınırlamasıyla birlikte ele alınacak) | Faz 3 son inceleme (2026-11-29) | F7'de yapılacak | — |
+| F5 (Faz 4'ten): ana sayfanın tek H1'i belirlenecek (kayan alan başlığı h2; görünür ya da görsel olarak gizli bir H1) | Faz 4 son inceleme (2026-11-30) | F5'te ana sayfa şablonuyla | — |
+| F5 (Faz 4'ten): haber adresi `Post::url()` içinde elle yazılı (`/medya/haberler/{slug}`); haber rotası kurulunca rota adına geçecek. Vitrindeki `PreviewContent` ana sayfa denetleyicisine taşınacak ya da yeniden yazılacak | Faz 4 (2026-11-30) | F5'te | `da9ddce` |
+| F5 (Faz 4'ten): JS kapalıyken mega menü, açılır listeler ve mobil çekmece açılmaz (`x-cloak`); alt sayfalara yalnız üst başlığın sayfası ve footer'dan ulaşılır. Üst başlık sayfalarında alt sayfa listesi olacak | Faz 4 bütün inceleme (2026-11-30) | F5'te sayfa şablonlarıyla | — |
+| İçerik (Faz 4'ten): başkanın fotoğrafı kaynakta yuvarlak kırpılmış; panelden kare yüklenmeli. Footer'daki kurum tam unvanı ve adresi (`{{KURUM_TAM_UNVANI}}`, `{{KURUM_ADRESI}}`) ayarlardan doldurulmalı; yer tutucuyla yayına çıkılmaz | Faz 4 (2026-11-30) | İçerik (müşteri girdisi ★ adres) | — |
+| Karar bekliyor (Faz 4'ten): Inter `cv05` (kuyruklu l) web fontumuzda yok; Fontsource dosyaları bu özelliği taşımıyor. Seçenekler: resmi Inter'den `cv05` dahil alt küme üretmek (dosya indirme izni gerekir) ya da gereksinimi kaldırmak | Faz 4 (2026-11-30) | Efe kararı bekleniyor | — |
+| Yazı ölçeğine tek ek kademe: `--text-4xl` 56/40 px, yalnız Sayılarla rakamları ve görselsiz kayan alan başlığı (SPEC §5 14–40 ölçeğinden bilinçli sapma, Efe'nin karakter yönergesi) | Efe yönergesi (2026-11-30) | Tamam | `446b7a0` |
 
 ## Açık noktalar
 

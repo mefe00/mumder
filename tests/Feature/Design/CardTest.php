@@ -36,7 +36,7 @@ it('shows the image box, with a lazy image, when there is an image', function ()
     $html = renderCard(':image-src="$src" image-alt="Kapak görseli"', ['src' => '/kapak.webp']);
 
     expect(Dom::count($html, '//*[@data-card-media]//img[@alt="Kapak görseli"][@loading="lazy"]'))->toBe(1)
-        ->and($html)->toContain('scale-[1.03]')->toContain('motion-safe:');
+        ->and($html)->toContain('scale-103')->toContain('motion-safe:');
 });
 
 it('clamps long titles', function () {
@@ -107,3 +107,12 @@ it('sets the typographic headline one step bigger than the card with a picture',
     expect(Dom::count($html, '//article[@data-card="typographic"]//h3[contains(@class, "'.$titleClass.'")]'))->toBe(1)
         ->and(Dom::count($html, '//article[@data-card="typographic"]//p[contains(@class, "text-navy-tint")]'))->toBe($variant === 'compact' ? 0 : 1);
 })->with([['default', 'text-2xl'], ['feature', 'text-3xl'], ['compact', 'text-xl']]);
+
+it('draws the focus ring navy on a light surface and white inside a dark one, and zooms with a native scale step', function () {
+    $html = renderCard('image-src="/a.jpg"');
+
+    expect($html)->toContain('has-focus-visible:outline-navy')
+        ->and($html)->toContain('in-data-[surface=dark]:has-focus-visible:outline-white')
+        ->and($html)->toContain('motion-safe:group-hover:scale-103')
+        ->and($html)->not->toContain('scale-[');
+});

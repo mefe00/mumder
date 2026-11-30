@@ -40,3 +40,7 @@ it('has the remaining defaults', function () {
         ->and(app(SeoSettings::class)->title_suffix)->toBe('MÜMDER')
         ->and(app(DonationSettings::class)->bank_accounts)->toBe([]);
 });
+
+it('has no light logo until one is uploaded', function () {
+    expect(app(GeneralSettings::class)->logo_light_path)->toBeNull();
+});

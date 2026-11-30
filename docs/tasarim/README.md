@@ -1,8 +1,54 @@
-# Faz 4 · Tasarım yönleri: ekran görüntüleri ve karşılaştırma
+# Faz 4 · Tasarım sistemi: vitrin ve ekran görüntüleri
 
-Yön kartlarının ayrıntısı [YONLER.md](YONLER.md) dosyasında. Bu sayfada iki yönün tarayıcı kontrolü, ölçümleri ve ekran görüntüleri var.
+Seçilen yön B "Akademik Sade", Yön A'nın lacivert footer'ı ile ([YONLER.md](YONLER.md) → "Seçim" ve "Karakter yönergesi"). Aşağıda önce bileşen vitrini, sonra seçimden önceki iki yönün karşılaştırması var.
 
-## Önizleme adresleri (yalnız yerelde)
+## Bileşen vitrini (yalnız yerelde)
+
+http://127.0.0.1:8090/_onizleme/bilesenler · çerçeveyle: `http://127.0.0.1:8090/_onizleme/cerceve/{375|768|1024|1366|1920}?yol=/_onizleme/bilesenler`
+
+Üstte gerçek haberlerle kurulmuş "Örnek ana sayfa" (header, kayan alan, Sayılarla MÜMDER, Son Haberler, Neler Sunuyoruz, Başkan'dan Mesaj, kamu yararı şeridi, üyelik bandı, footer), altında bileşen kataloğu. "Yer tutucu" etiketli bölümlerin içeriği henüz girilmedi.
+
+Görüntüler headless Chrome ile 1:1 alındı (30.11.2026). Kayan alan, hareket azaltma açıkken ilk slaytta durur; bu yüzden Durdur düğmesi görünmez.
+
+| Genişlik | Örnek ana sayfa (yukarıdan aşağı, son kare footer) |
+|---|---|
+| 375 | [01](bilesenler/vitrin-375-01.png) · [02](bilesenler/vitrin-375-02.png) · [03](bilesenler/vitrin-375-03.png) · [04](bilesenler/vitrin-375-04.png) · [05](bilesenler/vitrin-375-05.png) · [06](bilesenler/vitrin-375-06.png) · [07](bilesenler/vitrin-375-07.png) · [08](bilesenler/vitrin-375-08.png) |
+| 768 | [01](bilesenler/vitrin-768-01.png) · [02](bilesenler/vitrin-768-02.png) · [03](bilesenler/vitrin-768-03.png) · [04](bilesenler/vitrin-768-04.png) · [05](bilesenler/vitrin-768-05.png) · [06](bilesenler/vitrin-768-06.png) · [07](bilesenler/vitrin-768-07.png) |
+| 1024 | [01](bilesenler/vitrin-1024-01.png) · [02](bilesenler/vitrin-1024-02.png) · [03](bilesenler/vitrin-1024-03.png) · [04](bilesenler/vitrin-1024-04.png) · [05](bilesenler/vitrin-1024-05.png) · [06](bilesenler/vitrin-1024-06.png) |
+| 1366 | [01](bilesenler/vitrin-1366-01.png) · [02](bilesenler/vitrin-1366-02.png) · [03](bilesenler/vitrin-1366-03.png) · [04](bilesenler/vitrin-1366-04.png) · [05](bilesenler/vitrin-1366-05.png) · [06](bilesenler/vitrin-1366-06.png) |
+| 1920 | [01](bilesenler/vitrin-1920-01.png) · [02](bilesenler/vitrin-1920-02.png) · [03](bilesenler/vitrin-1920-03.png) · [04](bilesenler/vitrin-1920-04.png) · [05](bilesenler/vitrin-1920-05.png) · [06](bilesenler/vitrin-1920-06.png) |
+
+Menüler: [mega menü, 1366](bilesenler/mega-menu-1366.png) · [mobil çekmece, 375](bilesenler/mobil-menu-375.png) · [çekmecede alt menü açık, 375](bilesenler/mobil-menu-alt-375.png)
+
+| Katalog bölümü | 1366 | 375 |
+|---|---|---|
+| Renkler | [1366](bilesenler/katalog-renkler-1366.png) | [375](bilesenler/katalog-renkler-375.png) |
+| Yazı ölçeği | [1366](bilesenler/katalog-yazi-olcegi-1366.png) | [375](bilesenler/katalog-yazi-olcegi-375.png) |
+| Boşluk ölçeği | [1366](bilesenler/katalog-bosluk-1366.png) | [375](bilesenler/katalog-bosluk-375.png) |
+| Köşe ve gölge | [1366](bilesenler/katalog-yuzey-1366.png) | [375](bilesenler/katalog-yuzey-375.png) |
+| İkonlar | [1366](bilesenler/katalog-ikonlar-1366.png) | [375](bilesenler/katalog-ikonlar-375.png) |
+| Kartlar | [1366](bilesenler/katalog-kartlar-1366.png) | [375](bilesenler/katalog-kartlar-375.png) |
+| Haber listesi | [1366](bilesenler/katalog-haber-listesi-1366.png) | [375](bilesenler/katalog-haber-listesi-375.png) |
+| Kayan alan | [1366](bilesenler/katalog-kayan-alan-1366.png) | [375](bilesenler/katalog-kayan-alan-375.png) |
+| Kişi kartı | [1366](bilesenler/katalog-kisi-karti-1366.png) | [375](bilesenler/katalog-kisi-karti-375.png) |
+| Görsel | [1366](bilesenler/katalog-gorsel-1366.png) | [375](bilesenler/katalog-gorsel-375.png) |
+| Üst menü ve düğmeler | [1366](bilesenler/katalog-ust-menu-1366.png) | [375](bilesenler/katalog-ust-menu-375.png) |
+| Şerit başlık ve sayfa yolu | [1366](bilesenler/katalog-sayfa-basligi-1366.png) | [375](bilesenler/katalog-sayfa-basligi-375.png) |
+| Bantlar | [1366](bilesenler/katalog-bantlar-1366.png) | [375](bilesenler/katalog-bantlar-375.png) |
+| Sayılarla bandı ve alıntı | [1366](bilesenler/katalog-sayilarla-ve-alinti-1366.png) | [375](bilesenler/katalog-sayilarla-ve-alinti-375.png) |
+| Formlar | [1366](bilesenler/katalog-formlar-1366.png) | [375](bilesenler/katalog-formlar-375.png) |
+| Metin gövdesi | [1366](bilesenler/katalog-metin-govdesi-1366.png) | [375](bilesenler/katalog-metin-govdesi-375.png) |
+| Alt bilgi | [1366](bilesenler/katalog-alt-bilgi-aciklama-1366.png) | [375](bilesenler/katalog-alt-bilgi-aciklama-375.png) |
+
+**Ölçüm (30.11.2026):** 320, 375, 768, 1024, 1366 ve 1920 px'te yatay taşma yok (klasik kaydırma çubuğuyla da), her genişlikte tek H1, yinelenen id yok, konsol hatası yok. 1024 px ve üstünde header tek satır (81 px), altında çekmece; Destek Ol her genişlikte görünür.
+
+---
+
+# Seçimden önce: iki tasarım yönü
+
+Bu bölümdeki önizleme adresleri Görev 6'da kaldırıldı; görüntüler karar kaydı olarak duruyor.
+
+## Önizleme adresleri (kaldırıldı)
 
 `docker compose up` sonrasında açılır. Üretimde ve staging'de 404 döner.
 
@@ -63,7 +109,7 @@ Tablodaki değerler sayfa yüksekliğidir.
 - **Mobil çekmece butonları:** 343×48 px (dokunma hedefi ≥ 44). Kontrol sırasında 26–28 px'e ezildikleri görüldü, düzeltildi ve teste bağlandı.
 - **Ana sayfa yüksekliği:** 1366'da yaklaşık 3400 px, yani hedeflenen ~4000 px'in altında. Sebebi, Sayılarla MÜMDER, Hizmetler ve Başkan'dan Mesaj bölümlerinin kısa yer tutucu metinlerle dolu olması.
 
-## Açık noktalar (seçimden sonra Aşama B'de ele alınacak)
+## Açık noktalar (seçim anında; Aşama B'de ele alındı)
 
 - **Inter'de küçük "l":** "Üye Ol" yazısında "I" gibi okunuyor. Aşama B'de çözülecek: font-feature `cv05` (tek katlı l) ya da başka bir yol.
 - **Yön B mega menü tanıtım cümlesi:** "Derneğimizin tarihçesi, değerleri, kurulları ve temsilcilikleri." Önizleme için ajan yazdı, onay gerekiyor.

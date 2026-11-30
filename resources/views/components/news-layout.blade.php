@@ -10,17 +10,12 @@
     level   heading level of the card titles (default 3).
     eager   true when the feature picture is above the fold.
 
-    The news page address is /medya/haberler/{slug}; picture URLs come from the model (coverUrl(), coverSrcset()).
+    The excerpt, the news address and the picture URLs come from the model (excerptText(), url(), coverUrl(), coverSrcset()).
 --}}
 @props(['posts', 'level' => 3, 'eager' => false])
 
 @php
     $posts = collect($posts)->take(4)->values();
-
-    // The excerpt as written, otherwise the start of the text.
-    $excerptOf = fn ($post) => filled($post->excerpt)
-        ? $post->excerpt
-        : \Illuminate\Support\Str::limit(trim(html_entity_decode(strip_tags((string) $post->body))), 200);
 
     $feature = $posts->first();
     $list = $posts->slice(1);
@@ -31,10 +26,10 @@
         <div data-news-feature @class(['lg:col-span-7' => $list->isNotEmpty(), 'max-w-3xl lg:col-span-12' => $list->isEmpty()])>
             <x-card
                 variant="feature"
-                :href="'/medya/haberler/'.$feature->slug"
+                :href="$feature->url()"
                 :title="$feature->title"
                 :date="$feature->published_at"
-                :excerpt="$excerptOf($feature)"
+                :excerpt="$feature->excerptText()"
                 :image-src="$feature->coverUrl('960')"
                 :image-srcset="$feature->coverSrcset()"
                 :image-alt="(string) $feature->cover_alt"
@@ -49,7 +44,7 @@
                     <li class="min-w-0 md:last:odd:col-span-2 lg:flex-1 lg:border-t lg:border-line lg:py-6 lg:first:border-t-0 lg:first:pt-0 lg:last:pb-0">
                         <x-card
                             variant="compact"
-                            :href="'/medya/haberler/'.$post->slug"
+                            :href="$post->url()"
                             :title="$post->title"
                             :date="$post->published_at"
                             :image-src="$post->coverUrl('480')"

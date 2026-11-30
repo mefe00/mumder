@@ -6,16 +6,17 @@
     title  section heading (h2; level="3" lowers it).
     stats  list of array{value: string, label: string}. Two columns up to 1024 px (2×2 for four), one row from 1024 px
            (up to four columns). A line above each cell on small screens, a vertical line between cells from 1024 px.
+    id     id of the heading. Default: "stat-band-" and the slug of the title, the same on every render.
     eyebrow  optional slot printed above the heading inside the band (a small label; the previews put the "Yer tutucu" note there).
     A figure that is too wide for its cell breaks inside the word (break-words) and, below 368 px, steps down to 3xl.
     Prints nothing without stats.
 --}}
-@props(['title', 'stats' => [], 'level' => 2])
+@props(['title', 'stats' => [], 'level' => 2, 'id' => null])
 
 @php
     $stats = array_values($stats instanceof \Illuminate\Support\Collection ? $stats->all() : (array) $stats);
     $heading = 'h'.min(6, max(2, (int) $level));
-    $headingId = 'stat-band-'.\Illuminate\Support\Str::lower(\Illuminate\Support\Str::random(8));
+    $headingId = filled($id) ? $id : 'stat-band-'.(\Illuminate\Support\Str::slug($title) ?: 'section');
 
     $columns = match (min(count($stats), 4)) {
         1 => 'lg:grid-cols-1',
