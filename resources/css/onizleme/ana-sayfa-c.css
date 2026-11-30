@@ -8,27 +8,34 @@
 @source not '../../../docs';
 
 /*
- * MÜMDER design tokens. Values come from docs/tasarim/YONLER.md ("Seçim" and "Karakter yönergesi"),
- * the chosen direction B "Akademik Sade". The default palette, type scale, radii, shadows and animations
- * of Tailwind are switched off, so only the tokens below exist and no other value can be reached by accident.
+ * Direction C, "Canlı Topluluk": a warm, photo-led community site with the soft, tactile finish of a modern product
+ * site, kept at corporate restraint. One brand colour (#003366) and the tones derived from it; large corners,
+ * pill buttons, soft shadows; section grounds change between white, ice blue and navy.
+ * The default palette, type scale, radii, shadows and animations of Tailwind are switched off, so only the tokens
+ * below exist and no other value can be reached by accident.
  */
 @theme {
-    /* Colour: one brand colour with three tones derived from it, plus the neutrals. */
+    /* Colour: navy, its derived tones (mid, ice, ice deep, eight stepped service tones) and the neutrals. */
     --color-*: initial;
     --color-transparent: transparent;
     --color-current: currentColor;
     --color-white: #ffffff;
     --color-navy: #003366;
     --color-navy-dark: #002952;
-    --color-navy-tint: #eef3f8;
-    --color-navy-soft: #4d7099;
-    --color-surface-muted: #f5f7fa;
+    --color-navy-mid: #2e5c8a;
+    --color-ice: #eaf1f8;
+    --color-ice-soft: #f4f8fc;
+    --color-ice-deep: #d6e4f2;
+    --color-tone-1: #eaf1f8;
+    --color-tone-2: #e2ecf6;
+    --color-tone-3: #dae7f3;
+    --color-tone-4: #d2e2f1;
+    --color-tone-5: #cadeee;
+    --color-tone-6: #c1d8ec;
+    --color-tone-7: #b8d1e8;
+    --color-tone-8: #afc9e4;
     --color-ink: #1f2933;
     --color-ink-muted: #52606d;
-    --color-line: #e4e7eb;
-    /* Status colours: forms only. */
-    --color-danger: #b42318;
-    --color-success: #1e6b3a;
 
     /* Type: Inter for text, Source Serif 4 for headings. Nothing else is loaded (resources/css/fonts.css). */
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -36,12 +43,13 @@
 
     /*
      * Scale in px, mobile first: 15 / 17 / 20 / 24 / 28 / 34 / 42. From 768 px the same seven steps are 15 / 18 / 21 /
-     * 26 / 34 / 46 / 64 (see below). Nothing that is read is smaller than 15 px. 4xl is the slider headline and the
-     * figures of "Sayılarla MÜMDER" only. Line height: 1.6 for text, 1.05 to 1.2 for headings.
+     * 26 / 34 / 46 / 64 (see below). Nothing that is read is smaller than 15 px. "menu" is the 16 px of the header menu.
      */
     --text-*: initial;
     --text-sm: 0.9375rem;
     --text-sm--line-height: 1.6;
+    --text-menu: 1rem;
+    --text-menu--line-height: 1.4;
     --text-base: 1.0625rem;
     --text-base--line-height: 1.6;
     --text-lg: 1.25rem;
@@ -49,28 +57,33 @@
     --text-xl: 1.5rem;
     --text-xl--line-height: 1.2;
     --text-2xl: 1.75rem;
-    --text-2xl--line-height: 1.15;
+    --text-2xl--line-height: 1.2;
     --text-3xl: 2.125rem;
     --text-3xl--line-height: 1.1;
     --text-4xl: 2.625rem;
     --text-4xl--line-height: 1.05;
     --text-4xl--letter-spacing: -0.01em;
 
+    /* Corners: big and soft. Pills use rounded-full. */
     --radius-*: initial;
-    --radius-sm: 4px;
-    --radius-md: 6px;
+    --radius-tile: 1.25rem;
+    --radius-card: 1.5rem;
+    --radius-panel: 2rem;
 
-    /* The one shadow: open menu panels. */
+    /* Soft, navy-tinted shadows: resting, lifted (hover) and the floating header bar. */
     --shadow-*: initial;
-    --shadow-sm: 0 4px 12px rgb(31 41 51 / 0.08);
+    --shadow-soft: 0 0.5rem 1.75rem color-mix(in oklab, var(--color-navy) 8%, transparent);
+    --shadow-lift: 0 1.25rem 2.75rem color-mix(in oklab, var(--color-navy) 18%, transparent);
+    --shadow-bar: 0 0.5rem 1.5rem color-mix(in oklab, var(--color-navy) 14%, transparent);
     --inset-shadow-*: initial;
     --drop-shadow-*: initial;
 
     /* No animations: the slider is moved by script, hover and focus use transitions only. */
     --animate-*: initial;
-    --default-transition-duration: 150ms;
+    --default-transition-duration: 200ms;
 
     --container-content: 75rem;
+    --container-wide: 90rem;
 }
 
 /* From 768 px the type steps reach their desktop size. */
@@ -82,5 +95,108 @@
         --text-2xl: 2.125rem;
         --text-3xl: 2.875rem;
         --text-4xl: 4rem;
+    }
+}
+
+@layer base {
+    body {
+        @apply bg-white font-sans text-base text-ink;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        @apply font-serif font-semibold;
+        line-height: 1.2;
+    }
+
+    /* Visible focus everywhere: 2 px navy ring, 2 px offset (white on dark surfaces, see data-surface). */
+    :focus-visible {
+        outline: 2px solid var(--color-navy);
+        outline-offset: 2px;
+    }
+
+    [data-surface='dark'] :focus-visible,
+    [data-surface='dark']:focus-visible {
+        outline-color: var(--color-white);
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            transition-duration: 0s !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+/* Hero card height: the window minus the floating header, never below 34 rem or above 46 rem. */
+@utility h-hero {
+    height: clamp(34rem, calc(100svh - 7rem), 46rem);
+}
+
+/*
+ * Very soft, large, blurred "light" on a section ground (a ground colour sits underneath; these are not patterns).
+ * glow-ice is for light grounds, glow-navy for navy ones.
+ */
+@utility glow-ice {
+    background-image:
+        radial-gradient(60rem 36rem at 100% 0%, color-mix(in oklab, var(--color-ice-deep) 75%, transparent), transparent 70%),
+        radial-gradient(48rem 32rem at 0% 100%, color-mix(in oklab, var(--color-white) 85%, transparent), transparent 70%);
+}
+
+/* Under the header: the light sits low, so the section's top edge shows no seam against the page ground. */
+@utility glow-hero {
+    background-image:
+        radial-gradient(52rem 28rem at 100% 70%, color-mix(in oklab, var(--color-ice-deep) 80%, transparent), transparent 70%),
+        radial-gradient(44rem 26rem at 0% 100%, color-mix(in oklab, var(--color-ice) 90%, transparent), transparent 70%);
+}
+
+@utility glow-white {
+    background-image:
+        radial-gradient(56rem 32rem at 0% 0%, color-mix(in oklab, var(--color-ice) 90%, transparent), transparent 70%),
+        radial-gradient(44rem 30rem at 100% 100%, color-mix(in oklab, var(--color-ice-deep) 45%, transparent), transparent 70%);
+}
+
+@utility glow-navy {
+    background-image:
+        radial-gradient(48rem 30rem at 100% 0%, color-mix(in oklab, var(--color-navy-mid) 70%, transparent), transparent 70%),
+        radial-gradient(36rem 26rem at 0% 100%, color-mix(in oklab, var(--color-navy-dark) 90%, transparent), transparent 70%);
+}
+
+/* Hero photo shade: from the bottom up, so white text keeps its contrast on any photograph. */
+@utility shade-hero {
+    background-image: linear-gradient(to top, color-mix(in oklab, var(--color-navy-dark) 96%, transparent) 0%, color-mix(in oklab, var(--color-navy-dark) 82%, transparent) 40%, transparent 85%);
+}
+
+@utility shade-card {
+    background-image: linear-gradient(to top, color-mix(in oklab, var(--color-navy-dark) 92%, transparent) 0%, color-mix(in oklab, var(--color-navy-dark) 55%, transparent) 50%, transparent 85%);
+}
+
+/* Row heights of the photo collages (Tailwind has no spacing-scale utility for grid-auto-rows). */
+@utility rows-bento {
+    grid-auto-rows: 9rem;
+
+    @media (width >= 48rem) {
+        grid-auto-rows: 11rem;
+    }
+
+    @media (width >= 80rem) {
+        grid-auto-rows: 13rem;
+    }
+}
+
+@utility rows-band {
+    grid-auto-rows: 7rem;
+
+    @media (width >= 48rem) {
+        grid-auto-rows: 10rem;
     }
 }

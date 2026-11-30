@@ -24,7 +24,7 @@ it('serves the three home page directions in local and testing', function (strin
     $this->get("/_onizleme/ana-sayfa/{$direction}")
         ->assertOk()
         ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
-        ->assertSee('<h1>Yön '.strtoupper($direction).'</h1>', false);
+        ->assertSee('<title>Yön '.strtoupper($direction), false);
 })->with(['local', 'testing'])->with(['a', 'b', 'c']);
 
 it('has no fourth direction', function (string $path) {
