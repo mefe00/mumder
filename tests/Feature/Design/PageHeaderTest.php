@@ -50,9 +50,9 @@ it('can print the title as a lower heading when the page already has its h1 (the
         ->and(Dom::texts($html, '//h4'))->toBe(['Yönetim Kurulu']);
 });
 
-it('keeps the strip thin: py-8 and no tall minimum', function () {
+it('keeps the band short: no tall minimum', function () {
     $html = renderPageHeader();
 
-    expect(Dom::count($html, '//header[contains(@class, "py-8")]'))->toBe(1)
+    expect(Dom::count($html, '//header[contains(@class, "rounded-b-xl")]'))->toBe(1)
         ->and($html)->not->toContain('min-h-');
 });

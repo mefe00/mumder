@@ -22,7 +22,7 @@
         @required($required)
         @if (filled($message)) aria-invalid="true" @endif
         @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
-        {{ $attributes->class(['mt-2 block min-h-12 w-full rounded-md border border-ink-muted bg-white px-4 py-3 text-base text-ink transition-colors duration-150 not-aria-invalid:hover:border-navy aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-muted']) }}
+        {{ $attributes->class(['mt-2 block min-h-12 w-full rounded-md border border-ink-muted bg-white px-4 py-3 text-base text-ink transition-colors duration-150 not-aria-invalid:hover:border-navy aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger disabled:cursor-not-allowed disabled:bg-sky disabled:text-ink-muted']) }}
     >
         @if (filled($placeholder))
             <option value="" @selected($selected === '')>{{ $placeholder }}</option>

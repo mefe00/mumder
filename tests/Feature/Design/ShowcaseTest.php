@@ -11,7 +11,7 @@ function themeColors(): array
 it('shows every colour token with its name and hex, as defined in app.css', function () {
     $colors = themeColors();
 
-    expect($colors)->toHaveCount(11);
+    expect($colors)->toHaveCount(18);
 
     $html = $this->get('/_onizleme/bilesenler')->assertOk()->getContent();
 

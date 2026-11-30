@@ -7,17 +7,26 @@
 @php
     $colorGroups = [
         'Kurum rengi ve tonları' => [
-            ['navy', '#003366', 'bg-navy', 'Başlıklar, bağlantılar, dolu düğmeler ve footer zemini. Beyazda 12.6:1.'],
-            ['navy-dark', '#002952', 'bg-navy-dark', 'Üzerine gelince ve Sayılarla MÜMDER zemini. Beyaz metin 14.6:1.'],
-            ['navy-soft', '#4D7099', 'bg-navy-soft', 'Tarih metni, ince vurgu çizgileri ve ayırıcılar. Beyazda 5.1:1.'],
-            ['navy-tint', '#EEF3F8', 'bg-navy-tint', 'Kayan alan paneli, üyelik bandı ve menü tanıtım kutusu.'],
+            ['navy', '#003366', 'bg-navy', 'Başlıklar, bağlantılar, dolu düğmeler. Beyazda 12.6:1.'],
+            ['navy-dark', '#00264D', 'bg-navy-dark', 'Üzerine gelince, koyu bölümler ve Sayılarla MÜMDER zemini.'],
+            ['navy-deep', '#001A33', 'bg-navy-deep', 'Footer ve fotoğraf bandı zemini; altın dolgu üzerindeki metin.'],
+            ['navy-mid', '#2E5C8A', 'bg-navy-mid', 'İnce vurgu çizgileri ve ayırıcılar.'],
+            ['navy-line', '#C8D5E3', 'bg-navy-line', 'Lacivert zeminde ikincil metin.'],
         ],
-        'Nötrler' => [
-            ['white', '#FFFFFF', 'bg-white', 'Sayfa zemini; koyu zeminlerde metin.'],
-            ['surface-muted', '#F5F7FA', 'bg-surface-muted', 'Dönüşümlü bölüm zemini.'],
-            ['line', '#E4E7EB', 'bg-line', 'İnce ayırıcı çizgiler ve kenarlıklar.'],
-            ['ink-muted', '#52606D', 'bg-ink-muted', 'İkincil metin. Beyazda 6.5:1, açık gri zeminde 6.0:1.'],
-            ['ink', '#1F2933', 'bg-ink', 'Gövde metni. Beyazda 14.8:1.'],
+        'Altın vurgu' => [
+            ['gold', '#C49A3A', 'bg-gold', 'Dolgu ve çizgi: kısa başlık çizgisi, Destek Ol düğmesi.'],
+            ['gold-deep', '#86631F', 'bg-gold-deep', 'Açık zeminde altın metin. Gökyüzü ve kumda 4.8:1.'],
+            ['gold-light', '#E3C06B', 'bg-gold-light', 'Koyu zeminde altın metin. Lacivertte 7.2:1.'],
+        ],
+        'Açık zeminler ve nötrler' => [
+            ['white', '#FFFFFF', 'bg-white', 'Kart ve bölüm zemini; koyu zeminlerde metin.'],
+            ['paper', '#FBFAF7', 'bg-paper', 'Sayfa zemini.'],
+            ['sky', '#E6F0F9', 'bg-sky', 'Gökyüzü: iç sayfa başlığı, menü tanıtımı, hafif bölüm zemini.'],
+            ['sand', '#F6F0E4', 'bg-sand', 'Kum: sıcak bölüm zemini.'],
+            ['line', '#E3DCCB', 'bg-line', 'İnce ayırıcı çizgiler ve kenarlıklar.'],
+            ['line-cool', '#D5E1EE', 'bg-line-cool', 'Kart halkaları ve soğuk ayırıcılar.'],
+            ['ink-muted', '#44505E', 'bg-ink-muted', 'İkincil metin. Kâğıtta 7:1.'],
+            ['ink', '#14202B', 'bg-ink', 'Gövde metni. Kâğıtta 15:1.'],
         ],
         'Durum renkleri (yalnız formlarda)' => [
             ['danger', '#B42318', 'bg-danger', 'Hata iletileri ve geçersiz alan çerçevesi. Beyazda 6.6:1.'],
@@ -96,7 +105,7 @@
     $stats = collect($content->stats())->map(fn ($stat) => ['value' => $stat['value'].$stat['suffix'], 'label' => $stat['label']])->all();
     $services = $content->services();
     $president = $content->president();
-    $placeholderNote = fn (bool $dark = false) => '<p class="mb-6 inline-block rounded-sm border border-current px-2 text-sm font-medium '.($dark ? 'text-navy-tint' : 'text-ink-muted').'">Yer tutucu</p>';
+    $placeholderNote = fn (bool $dark = false) => '<p class="mb-6 inline-block rounded-sm border border-current px-2 text-sm font-medium '.($dark ? 'text-navy-line' : 'text-ink-muted').'">Yer tutucu</p>';
 
     // Form examples: the topics are generic, nothing is sent anywhere.
     $topics = ['uyelik' => 'Üyelik', 'burs' => 'Burs', 'etkinlik' => 'Etkinlikler', 'diger' => 'Diğer'];
@@ -158,7 +167,7 @@
 
     <x-section>
         <x-container>
-            <p class="text-sm font-semibold text-navy-soft">Tasarım sistemi</p>
+            <p class="text-sm font-semibold text-navy-mid">Tasarım sistemi</p>
             <h1 class="mt-2 max-w-3xl text-3xl tracking-tight text-navy">MÜMDER bileşen vitrini</h1>
             <p class="mt-4 max-w-2xl text-lg text-ink-muted">Marmara Üniversitesi Mezunları Derneği'nin internet sitesinde kullanılan renkler, yazı ölçeği, boşluklar, ikonlar ve bileşenler. Site bu değerlerin dışına çıkmaz.</p>
 
@@ -176,7 +185,7 @@
 
     <x-section class="border-t border-line" labelledby="ornek-ana-sayfa-baslik" id="ornek-ana-sayfa">
         <x-container>
-            <p class="text-sm font-semibold text-navy-soft">Bileşim</p>
+            <p class="text-sm font-semibold text-navy-mid">Bileşim</p>
             <h2 id="ornek-ana-sayfa-baslik" class="mt-2 max-w-3xl text-3xl tracking-tight text-navy">Örnek ana sayfa</h2>
             <p class="mt-3 max-w-2xl text-lg text-ink-muted">Sayfanın en üstündeki üst menü sitenin gerçek menüsüdür. Aşağıda ana sayfa, bölümlerinin sırasıyla kurulmuştur: kayan alan, Sayılarla MÜMDER, Son Haberler, Neler Sunuyoruz, Başkan'dan Mesaj, kamu yararı şeridi ve üyelik bandı. Haberler ve kamu yararı metni sitenin gerçek içeriğidir; "Yer tutucu" yazan bölümlerin içeriği henüz girilmemiştir. Sayfanın en altındaki alt bilgi de gerçektir.</p>
 
@@ -196,8 +205,8 @@
         <x-container>
             <div class="flex items-end justify-between gap-4">
                 <div>
-                    <div class="mb-3 h-px w-6 bg-navy-soft"></div>
-                    <p class="text-sm font-medium text-navy-soft">Haberler</p>
+                    <div class="mb-3 h-px w-6 bg-navy-mid"></div>
+                    <p class="text-sm font-medium text-navy-mid">Haberler</p>
                     <h3 id="son-haberler-baslik" class="mt-1 text-3xl tracking-tight text-navy">Son Haberler</h3>
                 </div>
                 <a href="/medya/haberler" class="inline-flex min-h-11 items-center gap-2 whitespace-nowrap font-medium text-navy underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 hover:decoration-current">
@@ -215,8 +224,8 @@
             @if (collect($services)->contains('placeholder', true))
                 {!! $placeholderNote() !!}
             @endif
-            <div class="mb-3 h-px w-6 bg-navy-soft"></div>
-            <p class="text-sm font-medium text-navy-soft">Hizmetler</p>
+            <div class="mb-3 h-px w-6 bg-navy-mid"></div>
+            <p class="text-sm font-medium text-navy-mid">Hizmetler</p>
             <h3 id="neler-sunuyoruz-baslik" class="mt-1 text-3xl tracking-tight text-navy">Neler Sunuyoruz</h3>
 
             <ul role="list" class="mt-8 grid gap-x-12 md:grid-cols-2">
@@ -362,7 +371,7 @@
                     <p class="font-semibold text-ink">md · 6 px</p>
                     <p class="mt-1 text-sm text-ink-muted">Kart, görsel, düğme ve form alanları.</p>
                 </li>
-                <li class="rounded-md border border-line bg-white p-6 shadow-sm">
+                <li class="rounded-md border border-line bg-white p-6 shadow-card">
                     <p class="font-semibold text-ink">Panel gölgesi</p>
                     <p class="mt-1 text-sm text-ink-muted">Yalnız açılır menü panelleri.</p>
                 </li>
@@ -574,7 +583,7 @@
                 <ul role="list" class="mt-8 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     <li>
                         <figure>
-                            <div class="aspect-3/2 overflow-hidden rounded-md bg-navy-tint">
+                            <div class="aspect-3/2 overflow-hidden rounded-md bg-sky">
                                 <x-image :src="$photoA->coverUrl('960')" :srcset="$photoA->coverSrcset()" sizes="(min-width: 64rem) 24rem, (min-width: 40rem) 50vw, 100vw" :alt="(string) $photoA->cover_alt" class="size-full object-cover" />
                             </div>
                             <figcaption class="mt-3 text-sm text-ink-muted">3:2, kaydırıldıkça yüklenir. Haber kapağı.</figcaption>
@@ -582,7 +591,7 @@
                     </li>
                     <li>
                         <figure>
-                            <div class="aspect-4/3 overflow-hidden rounded-md bg-navy-tint">
+                            <div class="aspect-4/3 overflow-hidden rounded-md bg-sky">
                                 <x-image :src="$photoA->coverUrl('480')" :alt="(string) $photoA->cover_alt" class="size-full object-cover" />
                             </div>
                             <figcaption class="mt-3 text-sm text-ink-muted">4:3, küçük görsel için daha küçük dosya.</figcaption>
@@ -590,7 +599,7 @@
                     </li>
                     <li>
                         <figure>
-                            <div class="aspect-square overflow-hidden rounded-md bg-navy-tint">
+                            <div class="aspect-square overflow-hidden rounded-md bg-sky">
                                 <x-image :src="$photoA->coverUrl('480')" :alt="(string) $photoA->cover_alt" class="size-full object-cover object-top" />
                             </div>
                             <figcaption class="mt-3 text-sm text-ink-muted">1:1, kişi fotoğrafı gibi kare kesim.</figcaption>

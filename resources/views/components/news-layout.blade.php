@@ -2,29 +2,33 @@
     News list with a strong top story (Efe's directive of 2026-11-30): the first post is the big feature card, the next
     three are cards of the one card type in a grid below it.
 
-    From 1024 px: the feature card is one row (picture 16:10 at 7/12, the 3xl title and excerpt beside it), then three
-    cards in a row with 3:2 pictures and xl titles. Tablet: feature on top, the cards two by two.
-    Mobile: one column. With fewer posts the grid just gets shorter; a post without a picture turns into the typographic
-    card (the exception). With one post the feature card is all there is.
+    The feature card is one row (picture 3/5, title and excerpt beside it) once its own box is 42 rem wide, stacked below that
+    (a container query, so it also works in the 8/12 column of the home page). Under it the cards in a grid: three in a row
+    from 1024 px (columns="3") or two (columns="2", for a narrow column); two on a tablet; one column on mobile.
+    With fewer posts the grid just gets shorter; a post without a picture turns into the typographic card (the exception).
+    With one post the feature card is all there is.
 
-    posts   Post models, already filtered and ordered by the caller (published, newest first). Only the first four are used.
+    posts   Post models, already filtered and ordered by the caller (published, newest first). Only the first `limit` are used.
+    limit   how many posts to print, the feature card included (default 4: the feature card and three cards).
+    columns 3 (default) or 2: columns of the card grid from 1024 px.
     level   heading level of the card titles (default 3).
     eager   true when the feature picture is above the fold.
 
     The excerpt, the news address and the picture URLs come from the model (excerptText(), url(), coverUrl(), coverSrcset()).
 --}}
-@props(['posts', 'level' => 3, 'eager' => false])
+@props(['posts', 'level' => 3, 'eager' => false, 'limit' => 4, 'columns' => 3])
 
 @php
-    $posts = collect($posts)->take(4)->values();
+    $posts = collect($posts)->take((int) $limit)->values();
+    $gridClass = (int) $columns === 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3';
 
     $feature = $posts->first();
     $list = $posts->slice(1);
 @endphp
 
 @if ($feature)
-    <div data-news-layout {{ $attributes->class('grid gap-10 lg:gap-12') }}>
-        <div data-news-feature>
+    <div data-news-layout {{ $attributes->class('grid gap-6 lg:gap-8') }}>
+        <div data-news-feature class="@container">
             <x-card
                 variant="feature"
                 :href="$feature->url()"
@@ -40,7 +44,7 @@
         </div>
 
         @if ($list->isNotEmpty())
-            <ul data-news-list role="list" class="grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+            <ul data-news-list role="list" @class(['grid gap-6 lg:gap-8', $gridClass])>
                 @foreach ($list as $post)
                     <li class="min-w-0">
                         <x-card

@@ -1,6 +1,6 @@
 {{--
-    The site footer, on the navy surface (a navy-soft line on top parts it from the navy-dark membership band above it): white text, navy-tint for secondary text, navy-soft for the divider, white focus ring
-    (data-surface="dark"). Gets its data itself: GeneralSettings (name, address, phone, e-mail, logo), SocialSettings,
+    The site footer (direction D): navy-deep, rounded top corners, a gold line on top; white text, navy-line for secondary text, navy for the
+    dividers, light gold focus ring (data-surface="dark"). A setting that still holds a "{{PLACEHOLDER}}" is not printed. Gets its data itself: GeneralSettings (name, address, phone, e-mail, logo), SocialSettings,
     FooterSettings (copyright holder, footer text) and the footer menu.
 
     menu         tree of App\Support\MenuNode (SiteMenu::tree(MenuLocation::Footer)); read here when not given. The previews pass
@@ -31,8 +31,13 @@
         ->map(fn ($name, $key) => ['icon' => $key, 'label' => 'MÜMDER '.$name, 'url' => trim((string) $social->{$key})])
         ->filter(fn ($account) => preg_match('/^https?:\/\/[^\s<>"]+$/i', $account['url']) === 1);
 
-    $phone = trim((string) $general->phone);
-    $email = trim((string) $general->email);
+    // Settings that still hold a "{{PLACEHOLDER}}" are not printed as they are.
+    $real = fn (?string $value): string => str_contains((string) $value, '{{') ? '' : trim((string) $value);
+
+    $orgName = $real($general->org_full_name);
+    $address = $real($general->address);
+    $phone = $real($general->phone);
+    $email = $real($general->email);
     $hasContact = $phone !== '' || $email !== '' || $accounts->isNotEmpty();
 
     $total = 1 + $columns->count() + ($hasContact ? 1 : 0);
@@ -43,24 +48,29 @@
         default => 'lg:grid-cols-4',
     };
 
-    $link = 'inline-flex min-h-10 items-center break-words text-white underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-150 hover:decoration-current';
-    $plain = 'inline-flex min-h-10 items-center break-words text-navy-tint';
-    $heading = 'font-serif text-xl font-semibold text-white';
+    $link = 'inline-flex min-h-11 min-w-11 items-center break-words text-base text-navy-line underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 hover:text-white hover:decoration-gold';
+    $plain = 'inline-flex min-h-11 items-center break-words text-base text-navy-line';
+    $heading = 'font-serif text-lg font-semibold text-white';
 @endphp
 
-<footer {{ $attributes->class(['border-t border-navy-soft bg-navy text-white']) }} data-surface="dark">
-    <x-container class="py-14 md:py-20">
-        <div @class(['grid gap-10 md:grid-cols-2', $grid])>
+<footer {{ $attributes->class(['rounded-t-xl border-t-2 border-gold bg-navy-deep text-white']) }} data-surface="dark">
+    <x-container class="py-16 md:py-20">
+        <div @class(['grid gap-12 md:grid-cols-2 lg:gap-10', $grid])>
             <div data-footer-org class="min-w-0">
                 <x-logo tone="light" size="lg" />
-                <p class="mt-5 text-lg font-semibold break-words text-white">{{ $general->org_full_name }}</p>
-                <address class="mt-3 text-base break-words whitespace-pre-line text-navy-tint not-italic">{{ $general->address }}</address>
+                @if ($orgName !== '')
+                    <p class="mt-5 text-lg font-semibold break-words text-white">{{ $orgName }}</p>
+                @endif
+                @if ($address !== '')
+                    <address class="mt-3 text-base break-words whitespace-pre-line text-navy-line not-italic">{{ $address }}</address>
+                @endif
             </div>
 
             @foreach ($columns as $index => $column)
                 <nav data-footer-column aria-labelledby="footer-column-{{ $index }}" class="min-w-0">
                     <h2 id="footer-column-{{ $index }}" class="{{ $heading }}">{{ $column->label }}</h2>
-                    <ul class="mt-4 space-y-1">
+                    <span aria-hidden="true" class="title-bar mt-3"></span>
+                    <ul class="mt-4">
                         @foreach ($column->children as $item)
                             <li>
                                 @if (filled($item->url))
@@ -77,9 +87,10 @@
             @if ($hasContact)
                 <div data-footer-contact class="min-w-0">
                     <h2 class="{{ $heading }}">İletişim</h2>
+                    <span aria-hidden="true" class="title-bar mt-3"></span>
 
                     @if ($phone !== '' || $email !== '')
-                        <ul class="mt-4 space-y-1">
+                        <ul class="mt-4">
                             @if ($phone !== '')
                                 @php $dialable = preg_replace('/[^\d+]/', '', $phone); @endphp
                                 <li>
@@ -97,10 +108,10 @@
                     @endif
 
                     @if ($accounts->isNotEmpty())
-                        <ul class="-ml-2.5 mt-4 flex flex-wrap gap-1">
+                        <ul class="mt-4 -ml-2.5 flex flex-wrap gap-1">
                             @foreach ($accounts as $account)
                                 <li>
-                                    <a href="{{ $account['url'] }}" rel="noopener" aria-label="{{ $account['label'] }}" class="inline-flex size-11 items-center justify-center rounded-sm text-navy-tint transition-colors duration-150 hover:bg-navy-dark hover:text-white">
+                                    <a href="{{ $account['url'] }}" rel="noopener" aria-label="{{ $account['label'] }}" class="inline-flex size-11 items-center justify-center rounded-full text-navy-line transition-colors duration-200 hover:bg-white/10 hover:text-gold-light">
                                         <x-icon :name="$account['icon']" class="size-6" />
                                     </a>
                                 </li>
@@ -111,8 +122,8 @@
             @endif
         </div>
 
-        <div data-footer-legal class="mt-10 flex flex-col gap-4 border-t border-navy-soft pt-6 text-sm md:flex-row md:items-center md:justify-between md:gap-8">
-            <p class="text-navy-tint">© {{ now('Europe/Istanbul')->year }} {{ $footerSettings->copyright_holder }}@if (filled($footerSettings->footer_text)) · {{ $footerSettings->footer_text }}@endif</p>
+        <div data-footer-legal class="mt-14 flex flex-col gap-4 border-t border-navy pt-8 text-sm md:flex-row md:items-center md:justify-between md:gap-8">
+            <p class="text-navy-line">© {{ now('Europe/Istanbul')->year }} {{ $footerSettings->copyright_holder }}@if (filled($footerSettings->footer_text)) · {{ $footerSettings->footer_text }}@endif</p>
 
             @if ($flat->isNotEmpty())
                 <nav aria-label="Yasal bağlantılar">

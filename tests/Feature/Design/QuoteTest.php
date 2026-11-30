@@ -17,7 +17,7 @@ it('uses figure, blockquote and figcaption', function () {
 it('prints the opening mark as hidden text, not an icon', function () {
     $html = Blade::render('<x-quote text="Alıntı" name="Ayşe Yılmaz" />');
 
-    expect(Dom::texts($html, '//blockquote//*[@aria-hidden="true"][contains(@class, "text-4xl")][contains(@class, "text-navy-soft")]'))->toBe(['“'])
+    expect(Dom::texts($html, '//blockquote//*[@aria-hidden="true"][contains(@class, "text-4xl")][contains(@class, "text-gold")]'))->toBe(['“'])
         ->and(Dom::count($html, '//svg'))->toBe(0)
         ->and(Dom::count($html, '//img'))->toBe(0);
 });

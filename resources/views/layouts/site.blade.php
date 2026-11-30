@@ -26,7 +26,7 @@
     @vite(['resources/css/app.css', 'resources/js/site.js'])
 </head>
 <body class="flex min-h-dvh flex-col">
-    <a href="#icerik" class="sr-only rounded-md bg-navy px-4 py-3 font-medium text-white focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50">İçeriğe atla</a>
+    <a href="#icerik" class="sr-only rounded-full bg-navy px-5 py-3 font-semibold text-white focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50">İçeriğe atla</a>
 
     @if (isset($header) && trim((string) $header) !== '')
         {{ $header }}

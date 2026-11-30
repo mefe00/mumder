@@ -5,13 +5,14 @@
     node         MenuNode of the top-level entry; its children are the links of the panel.
     panel-id     id of the panel (aria-controls of the button); unique per header.
     current-path path of the current request, or null.
-    wide         the panel is a mega menu, up to 976 px wide under the header row (it is placed against the
-                 header container, which is `relative`); then the slot holds its content instead of the plain list.
+    wide         the panel is a mega menu: a rounded panel up to 1024 px wide, centred under the header bar (the bar is `relative`);
+                 then the slot holds its content instead of the plain list. A plain dropdown is a rounded, shadowed list under its button.
 
     A plain dropdown starts with "{label} sayfası" when the item has an address of its own that none of its children
     already points to (the item itself is a button, so this is the way to its page).
 
-    The entry shows the 2 px navy underline when the current page is inside it. Hidden without JavaScript (x-cloak).
+    The entry shows a sky pill with a gold underline when the current page is inside it. Hidden without JavaScript (x-cloak).
+    The panel starts with 12 px of transparent padding, so the pointer stays inside the entry while it moves down to it.
 --}}
 @props(['node', 'panelId', 'currentPath' => null, 'wide' => false])
 
@@ -21,7 +22,7 @@
     $ownCurrent = $ownLink && $currentPath !== null && $node->isCurrent($currentPath);
 @endphp
 
-<li x-data="disclosure" x-bind="root" @class(['flex', 'relative' => ! $wide])>
+<li x-data="disclosure" x-bind="root" @class(['flex h-full items-center', 'relative' => ! $wide])>
     <button
         type="button"
         x-ref="trigger"
@@ -29,29 +30,32 @@
         aria-expanded="false"
         aria-controls="{{ $panelId }}"
         @class([
-            'group inline-flex h-full items-center gap-1 border-b-2 px-2 text-sm font-semibold whitespace-nowrap transition-colors duration-150 hover:text-navy xl:px-3 xl:text-base',
-            'border-navy text-navy' => $active,
-            'border-transparent text-ink' => ! $active,
+            'group inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-semibold whitespace-nowrap transition-colors duration-200 hover:bg-sky hover:text-navy xl:px-4 xl:text-menu',
+            'bg-sky text-navy underline decoration-gold decoration-2 underline-offset-8' => $active,
+            'text-ink' => ! $active,
         ])
     >
         {{ $node->label }}
-        <x-icon name="chevron-down" class="size-4 transition-transform duration-150 group-aria-expanded:rotate-180" />
+        <x-icon name="chevron-down" class="size-4 transition-transform duration-200 group-aria-expanded:rotate-180" />
     </button>
 
     <div
         id="{{ $panelId }}"
         x-bind="panel"
         x-cloak
+        data-surface="light"
         @class([
-            'absolute top-full left-0 z-50 rounded-b-md border border-t-0 border-line bg-white shadow-sm',
-            'right-6 left-6 max-w-244' => $wide,
-            'min-w-64 py-2' => ! $wide,
+            'absolute top-full z-50 pt-3',
+            'inset-x-0 flex justify-center' => $wide,
+            'left-0' => ! $wide,
         ])
     >
         @if ($wide)
-            {{ $slot }}
+            <div class="w-full max-w-5xl overflow-hidden rounded-xl border border-line bg-white text-ink shadow-panel">
+                {{ $slot }}
+            </div>
         @else
-            <ul>
+            <ul class="min-w-64 rounded-xl border border-line bg-white py-2 text-ink shadow-panel">
                 @if ($ownLink)
                     <li class="mb-1 border-b border-line pb-1">
                         <a
@@ -59,8 +63,8 @@
                             href="{{ $node->url }}"
                             @if ($ownCurrent) aria-current="page" @endif
                             @class([
-                                'flex min-h-11 items-center gap-1 px-4 text-base font-semibold text-navy transition-colors duration-150 hover:bg-navy-tint',
-                                'bg-navy-tint' => $ownCurrent,
+                                'flex min-h-11 items-center gap-1 px-5 text-base font-semibold text-navy transition-colors duration-200 hover:bg-sky hover:text-gold-deep',
+                                'bg-sky' => $ownCurrent,
                             ])
                         >
                             {{ $node->label }} sayfası
@@ -78,9 +82,9 @@
                             @if ($child->url) href="{{ $child->url }}" @endif
                             @if ($current) aria-current="page" @endif
                             @class([
-                                'flex min-h-11 items-center px-4 text-base transition-colors duration-150',
-                                'hover:bg-navy-tint hover:text-navy' => $child->url,
-                                'bg-navy-tint font-semibold text-navy' => $current,
+                                'flex min-h-11 items-center px-5 text-base transition-colors duration-200',
+                                'hover:bg-sky hover:text-navy' => $child->url,
+                                'bg-sky font-semibold text-navy' => $current,
                                 'text-ink' => ! $current,
                             ])
                         >{{ $child->label }}</{{ $tag }}>

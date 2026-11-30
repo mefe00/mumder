@@ -33,6 +33,15 @@ it('puts the feature card on top and three cards in a grid below it from desktop
         ->and(Dom::count($html, '//*[@data-news-list][contains(@class, "md:grid-cols-2")][contains(@class, "lg:grid-cols-3")]'))->toBe(1);
 });
 
+it('takes a limit and a column count for a narrow column', function () {
+    $posts = collect(range(1, 5))->map(fn (int $number) => Post::factory()->published()->create(['title' => "Dar haber {$number}", 'published_at' => now()->subDays($number)]));
+    $html = Blade::render('<x-news-layout :posts="$posts" :limit="3" :columns="2" />', ['posts' => $posts]);
+
+    expect(Dom::count($html, '//article'))->toBe(3)
+        ->and(Dom::count($html, '//*[@data-news-list][contains(@class, "md:grid-cols-2")]'))->toBe(1)
+        ->and($html)->not->toContain('lg:grid-cols-3');
+});
+
 it('renders well with a single post', function () {
     $html = newsLayoutHtml(1);
 
@@ -89,11 +98,11 @@ it('prints the cover URL and srcset from the model and drops a cover alt that re
 
     expect(Dom::count($html, '//article'))->toBe(4)
         ->and(Dom::count($html, '//article[@data-card="typographic"]'))->toBe(0)
-        ->and(Dom::count($html, '//article//img'))->toBe(4)
+        ->and(Dom::count($html, '//article//img[not(@data-media-blur)]'))->toBe(4)
         // The feature card carries the 1440 URL and the model's srcset; the other cards the 960 conversion and the srcset.
-        ->and(Dom::count($html, '//article[@data-variant="feature"]//img[@src="'.$posts[0]->coverUrl('1440').'"][@srcset="'.$posts[0]->coverSrcset().'"]'))->toBe(1)
-        ->and(Dom::count($html, '//article[@data-variant="default"]//img[@src="'.$posts[1]->coverUrl('960').'"][@srcset="'.$posts[1]->coverSrcset().'"]'))->toBe(1)
+        ->and(Dom::count($html, '//article[@data-variant="feature"]//img[not(@data-media-blur)][@src="'.$posts[0]->coverUrl('1440').'"][@srcset="'.$posts[0]->coverSrcset().'"]'))->toBe(1)
+        ->and(Dom::count($html, '//article[@data-variant="default"]//img[not(@data-media-blur)][@src="'.$posts[1]->coverUrl('960').'"][@srcset="'.$posts[1]->coverSrcset().'"]'))->toBe(1)
         // Alt equal to the title: empty. A real description: printed.
-        ->and(Dom::count($html, '//article[@data-variant="feature"]//img[@alt=""]'))->toBe(1)
-        ->and(Dom::count($html, '//article[@data-variant="default"]//img[@alt="Salonda toplanan mezunlar"]'))->toBe(1);
+        ->and(Dom::count($html, '//article[@data-variant="feature"]//img[not(@data-media-blur)][@alt=""]'))->toBe(1)
+        ->and(Dom::count($html, '//article[@data-variant="default"]//img[not(@data-media-blur)][@alt="Salonda toplanan mezunlar"]'))->toBe(1);
 });

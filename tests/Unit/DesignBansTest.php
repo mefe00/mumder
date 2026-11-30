@@ -24,15 +24,6 @@ function matchLines(string $text, string $pattern): array
 }
 
 /**
- * The home page design directions are experiments (local previews); the chosen one is moved into the real
- * components later, and those are scanned. Hence these two folders are left out.
- */
-function isPreviewDirection(string $path): bool
-{
-    return str_starts_with($path, 'views/onizleme/ana-sayfa/') || str_starts_with($path, 'css/onizleme/');
-}
-
-/**
  * "path:line" of every match in the front-end sources.
  *
  * @param  list<string>  $directories  directories of resources/ to read
@@ -49,7 +40,7 @@ function scanFor(string $pattern, array $directories = ['views', 'css', 'js'], s
         foreach ($files as $file) {
             $path = str_replace(resource_path().'/', '', $file->getPathname());
 
-            if (! $file->isFile() || ! str_starts_with($path, $under) || isPreviewDirection($path)) {
+            if (! $file->isFile() || ! str_starts_with($path, $under)) {
                 continue;
             }
 
@@ -218,7 +209,7 @@ it('catches background pictures', function (string $bad) {
 ]);
 
 it('lets the plain background colours and gradients through', function () {
-    expect(matchLines('class="bg-navy bg-white hover:bg-navy-dark bg-surface-muted bg-navy-tint bg-linear-to-t from-navy-dark/85 to-transparent"', BAN_BACKGROUND))->toBe([]);
+    expect(matchLines('class="bg-navy bg-white hover:bg-navy-dark bg-sand bg-sky bg-linear-to-t from-navy-dark/85 to-transparent"', BAN_BACKGROUND))->toBe([]);
 });
 
 it('uses no arbitrary value in a utility class', fn () => expect(scanFor(BAN_ARBITRARY_VALUE, ['views']))->toBe([]));

@@ -23,7 +23,7 @@ it('passes extra attributes', function () {
     expect(Dom::count($submit, '//button[@type="submit"]'))->toBe(1);
 });
 
-it('has solid, outline and text variants in two sizes', function () {
+it('has solid, gold, outline, light, ghost and text variants in three sizes', function () {
     $solid = Blade::render('<x-button>A</x-button>');
     $outline = Blade::render('<x-button variant="outline" size="sm">A</x-button>');
     $text = Blade::render('<x-button variant="text">A</x-button>');
@@ -33,9 +33,15 @@ it('has solid, outline and text variants in two sizes', function () {
         ->and(Dom::count($text, '//button[@data-variant="text"][contains(@class, "text-navy")]'))->toBe(1);
 });
 
+it('has pill buttons in gold, light and ghost looks', function (string $variant, string $classes) {
+    $html = Blade::render('<x-button variant="'.$variant.'">A</x-button>');
+
+    expect(Dom::count($html, '//button[@data-variant="'.$variant.'"][contains(@class, "rounded-full")][contains(@class, "'.$classes.'")]'))->toBe(1);
+})->with([['gold', 'bg-gold'], ['light', 'bg-white'], ['ghost', 'border-white/80'], ['outline', 'border-navy']]);
+
 it('throws on an unknown variant or size', function (string $attributes) {
     expect(fn () => Blade::render('<x-button '.$attributes.'>A</x-button>'))->toThrow(Exception::class);
-})->with(['variant="ghost"', 'size="xl"']);
+})->with(['variant="red"', 'size="xl"']);
 
 it('prints a plain span, never an empty href, when told to', function () {
     $html = Blade::render('<x-button as="span" variant="solid">Destek Ol</x-button>');

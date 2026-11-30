@@ -19,10 +19,10 @@
     {{-- Below 368 px the word is visually hidden (still read out) so "Logo + Menü + Destek Ol" fits 320 and 360 px; the 44 px square stays. --}}
     <x-button variant="outline" size="sm" type="button" data-mobile-toggle x-ref="opener" x-bind="opener" aria-expanded="false" aria-controls="{{ $id }}" class="max-sm:px-3">
         <x-icon name="menu" />
-        <span class="max-[23rem]:sr-only">Menü</span>
+        <span class="max-[26rem]:sr-only">Menü</span>
     </x-button>
 
-    <div id="{{ $id }}" x-ref="drawer" x-bind="drawer" x-cloak role="dialog" aria-modal="true" aria-label="Menü" class="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-white">
+    <div id="{{ $id }}" x-ref="drawer" x-bind="drawer" x-cloak role="dialog" aria-modal="true" aria-label="Menü" data-surface="light" class="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-paper">
         <x-container class="flex min-h-full flex-col">
             <div class="flex h-16 shrink-0 items-center justify-between gap-4">
                 <x-logo tone="dark" />
@@ -33,7 +33,7 @@
                 </x-button>
             </div>
 
-            <nav aria-label="Mobil menü" class="border-t border-line">
+            <nav aria-label="Mobil menü" class="border-t-2 border-gold">
                 <ul class="divide-y divide-line">
                     @foreach ($links as $node)
                         @php
@@ -48,15 +48,15 @@
                                     @if ($current) aria-current="page" @endif
                                     @class([
                                         'flex min-h-14 items-center font-serif text-lg font-semibold text-navy underline decoration-2 underline-offset-4',
-                                        'decoration-navy' => $current,
-                                        'decoration-transparent hover:decoration-current' => ! $current,
+                                        'decoration-gold' => $current,
+                                        'decoration-transparent hover:decoration-gold' => ! $current,
                                     ])
                                 >{{ $node->label }}</{{ $tag }}>
                             @else
                                 <details class="group" @if ($currentPath !== null && $node->containsCurrent($currentPath)) open @endif>
                                     <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-serif text-lg font-semibold text-navy [&::-webkit-details-marker]:hidden">
                                         {{ $node->label }}
-                                        <x-icon name="chevron-down" class="size-5 shrink-0 transition-transform duration-150 group-open:rotate-180" />
+                                        <x-icon name="chevron-down" class="size-5 shrink-0 transition-transform duration-200 group-open:rotate-180" />
                                     </summary>
 
                                     <ul class="space-y-1 pb-4">
@@ -68,8 +68,8 @@
                                                     @if ($current) aria-current="page" @endif
                                                     @class([
                                                         'flex min-h-11 items-center gap-1 text-base font-semibold text-navy underline decoration-2 underline-offset-4',
-                                                        'decoration-navy' => $current,
-                                                        'decoration-transparent hover:decoration-current' => ! $current,
+                                                        'decoration-gold' => $current,
+                                                        'decoration-transparent hover:decoration-gold' => ! $current,
                                                     ])
                                                 >
                                                     {{ $node->label }} sayfası
@@ -88,13 +88,13 @@
                                                     @if ($childCurrent) aria-current="page" @endif
                                                     @class([
                                                         'flex min-h-11 items-center text-base font-semibold underline decoration-2 underline-offset-4',
-                                                        'text-navy decoration-navy' => $childCurrent,
-                                                        'text-ink decoration-transparent hover:text-navy hover:decoration-current' => ! $childCurrent,
+                                                        'text-navy decoration-gold' => $childCurrent,
+                                                        'text-ink decoration-transparent hover:text-navy hover:decoration-gold' => ! $childCurrent,
                                                     ])
                                                 >{{ $child->label }}</{{ $childTag }}>
 
                                                 @if ($child->children->isNotEmpty())
-                                                    <ul class="border-l border-line pl-4">
+                                                    <ul class="ml-1 border-l border-gold pl-4">
                                                         @foreach ($child->children as $grandchild)
                                                             @php
                                                                 $grandchildCurrent = $currentPath !== null && $grandchild->isCurrent($currentPath);
@@ -106,8 +106,8 @@
                                                                     @if ($grandchildCurrent) aria-current="page" @endif
                                                                     @class([
                                                                         'flex min-h-11 items-center text-base underline decoration-2 underline-offset-4',
-                                                                        'font-semibold text-navy decoration-navy' => $grandchildCurrent,
-                                                                        'text-ink decoration-transparent hover:text-navy hover:decoration-current' => ! $grandchildCurrent,
+                                                                        'font-semibold text-navy decoration-gold' => $grandchildCurrent,
+                                                                        'text-ink decoration-transparent hover:text-navy hover:decoration-gold' => ! $grandchildCurrent,
                                                                     ])
                                                                 >{{ $grandchild->label }}</{{ $grandchildTag }}>
                                                             </li>
@@ -128,7 +128,7 @@
             <div data-drawer-buttons class="mt-auto flex flex-col gap-3 pt-8 pb-8 sm:flex-row">
                 @foreach ($buttons as $node)
                     <x-button
-                        :variant="$node->buttonStyle === \App\Enums\ButtonStyle::Solid ? 'solid' : 'outline'"
+                        :variant="$node->buttonStyle === \App\Enums\ButtonStyle::Solid ? 'gold' : 'outline'"
                         :href="$node->url"
                         :as="$node->url ? null : 'span'"
                         class="w-full sm:flex-1"
