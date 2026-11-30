@@ -219,11 +219,11 @@ Yazı kademeleri, fontlar, içerik genişliği ve odak halkası "Ortak kararlar"
 
 1. **Cesur serif başlıklar:**
    - Bölüm başlıkları `3xl` (40/32 px), sayfa H1'i `3xl`, Source Serif 4 600, `tracking-tight`.
-   - Yeni tek bir gösterim kademesi eklenir: `--text-4xl` 56 px (mobil 40 px), satır yüksekliği 1.05, harf aralığı -0.01em. Yalnız Sayılarla MÜMDER rakamları ve kayan alan başlığı (masaüstü) kullanır. SPEC §5 ölçeğine (14–40) bu tek ek kademe Efe'nin yönergesiyle eklenmiştir.
+   - Yeni tek bir gösterim kademesi eklenir: `--text-4xl` 56 px (mobil 40 px), satır yüksekliği 1.05, harf aralığı -0.01em. Yalnız Sayılarla MÜMDER rakamları ve görselsiz slaytın kayan alan başlığı kullanır (görselli slaytta başlık `3xl`). SPEC §5 ölçeğine (14–40) bu tek ek kademe Efe'nin yönergesiyle eklenmiştir.
 2. **Fotoğrafa alan:**
-   - Kayan alanda görsel 8/12 sütun, 16:10, masaüstünde en az 440 px yükseklik; metin paneli 4/12 `navy-tint`, başlık `3xl`. Mobilde görsel üstte tam genişlik.
+   - Kayan alanda görsel 7/12 sütun, masaüstünde 440 px yükseklik; metin paneli 5/12 `navy-tint`, başlık `3xl` (en çok 4 satır). Mobilde görsel üstte tam genişlik. (İlk karar 8/12 + 4/12 idi; 1366 px'te başlık 5 satıra kırıldığı için Görev 9'da değişti.)
    - Kart görselleri 3:2 ve büyük; hover'da görsel `scale-[1.03]` (200 ms, `overflow-hidden` içinde; hareket azaltmada kapalı).
-   - Görsel yoksa tipografik kart: `navy` zeminde beyaz serif başlık (öne çıkan kartta `2xl`, küçük kartta `xl`), tarih `navy-tint`. Boş gri kutu yoktur.
+   - Görsel yoksa tipografik kart: `navy` zeminde beyaz serif başlık (öne çıkan kartta `3xl`, varsayılan kartta `2xl`, yatay küçük kartta `xl`), tarih ve özet `navy-tint`. Boş gri kutu yoktur.
 3. **Dergi düzeninde haber listesi:**
    - Masaüstünde solda bir büyük öne çıkan haber (7/12: büyük görsel, `2xl` başlık, 3 satır özet), sağda alt alta 3 küçük yatay kart (5/12: solda 4:3 küçük görsel, sağda tarih + `lg` başlık).
    - Tablette öne çıkan üstte, küçükler 2 sütun; mobilde hepsi tek sütun.
