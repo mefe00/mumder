@@ -2,8 +2,9 @@
     The one card of the site (news and every other teaser): picture, date, title, excerpt. The whole card is
     clickable through a single link in the heading, stretched with after:inset-0; there is no second link or button inside.
 
-    variant="default"   picture 3:2 on top, title xl, excerpt.
-    variant="feature"   large picture 3:2, title 2xl, excerpt. The big card of <x-news-layout>.
+    variant="default"   large picture 3:2 on top, title xl (26 px), date, excerpt.
+    variant="feature"   picture 16:10 and the text in one row from 1024 px (picture 7/12, text 5/12 with a 3xl title), stacked below.
+                        The big card at the top of <x-news-layout>.
     variant="compact"   horizontal: small 4:3 picture on the left, date and title lg on the right, no excerpt.
 
     Without an image the card turns typographic: navy surface, white serif title (2xl, feature 3xl), date and excerpt in
@@ -50,7 +51,7 @@
 
     // Typographic cards have no picture to carry them, so their headline is one step bigger.
     $titleSize = match (true) {
-        $feature && $hasImage => 'text-2xl',
+        $feature && $hasImage => 'text-2xl lg:text-3xl',
         $feature => 'text-3xl',
         $compact && $hasImage => 'text-lg',
         $compact => 'text-xl',
@@ -62,6 +63,7 @@
         'group relative flex h-full rounded-md',
         'has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-navy in-data-[surface=dark]:has-focus-visible:outline-white',
         'flex-col' => ! $compact,
+        'lg:flex-row lg:items-center lg:gap-10' => $feature && $hasImage,
         'flex-row items-center gap-4' => $compact && $hasImage,
         'flex-col justify-center bg-navy p-6 transition-colors duration-200 hover:bg-navy-dark md:p-8' => ! $hasImage,
         'min-h-56' => ! $hasImage && $variant === 'default',
@@ -80,7 +82,8 @@
             data-card-media
             @class([
                 'overflow-hidden rounded-md bg-navy-tint',
-                'aspect-3/2' => ! $compact,
+                'aspect-3/2' => ! $compact && ! $feature,
+                'aspect-16/10 lg:w-7/12 lg:shrink-0' => $feature,
                 'aspect-4/3 w-28 shrink-0 sm:w-40' => $compact,
             ])
         >
@@ -98,18 +101,21 @@
 
     <div @class([
         'flex min-w-0 flex-1 flex-col',
-        'mt-4' => $hasImage && ! $compact,
+        'mt-5' => $hasImage && ! $compact,
+        'lg:mt-0' => $feature && $hasImage,
         'justify-center' => ($compact && $hasImage) || ! $hasImage,
     ])>
         @if ($day)
-            <p class="text-sm">
+            <p class="text-sm font-semibold">
                 <time datetime="{{ $day->toDateString() }}" @class(['text-navy-soft' => $hasImage, 'text-navy-tint' => ! $hasImage])>{{ $day->translatedFormat('j F Y') }}</time>
             </p>
         @endif
 
         <div @class(['mt-1' => $day && $hasImage, 'mt-3' => $day && ! $hasImage])>
             <{{ $heading }} @class([
-                'line-clamp-3 break-words font-serif font-semibold tracking-tight',
+                'break-words font-serif font-semibold tracking-tight',
+                'line-clamp-3' => ! ($feature && $hasImage),
+                'line-clamp-3 lg:line-clamp-4' => $feature && $hasImage,
                 $titleSize,
                 'text-navy' => $hasImage,
                 'text-white' => ! $hasImage,
@@ -121,7 +127,7 @@
             </{{ $heading }}>
 
             @if (filled($excerpt) && ! $compact)
-                <p @class(['mt-2 line-clamp-3 text-base', 'text-ink' => $hasImage, 'text-navy-tint' => ! $hasImage])>{{ $excerpt }}</p>
+                <p @class(['mt-3 line-clamp-3 text-base', 'text-ink' => $hasImage, 'text-navy-tint' => ! $hasImage])>{{ $excerpt }}</p>
             @endif
         </div>
     </div>

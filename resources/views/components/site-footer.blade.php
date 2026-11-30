@@ -1,5 +1,5 @@
 {{--
-    The site footer, on the navy surface: white text, navy-tint for secondary text, navy-soft for the divider, white focus ring
+    The site footer, on the navy surface (a navy-soft line on top parts it from the navy-dark membership band above it): white text, navy-tint for secondary text, navy-soft for the divider, white focus ring
     (data-surface="dark"). Gets its data itself: GeneralSettings (name, address, phone, e-mail, logo), SocialSettings,
     FooterSettings (copyright holder, footer text) and the footer menu.
 
@@ -43,18 +43,18 @@
         default => 'lg:grid-cols-4',
     };
 
-    $link = 'inline-flex min-h-8 items-center break-words text-white underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-150 hover:decoration-current';
-    $plain = 'inline-flex min-h-8 items-center break-words text-navy-tint';
-    $heading = 'font-sans text-sm font-semibold text-white';
+    $link = 'inline-flex min-h-10 items-center break-words text-white underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-150 hover:decoration-current';
+    $plain = 'inline-flex min-h-10 items-center break-words text-navy-tint';
+    $heading = 'font-serif text-xl font-semibold text-white';
 @endphp
 
-<footer {{ $attributes->class(['bg-navy text-white']) }} data-surface="dark">
-    <x-container class="py-12 md:py-16">
+<footer {{ $attributes->class(['border-t border-navy-soft bg-navy text-white']) }} data-surface="dark">
+    <x-container class="py-14 md:py-20">
         <div @class(['grid gap-10 md:grid-cols-2', $grid])>
             <div data-footer-org class="min-w-0">
-                <x-logo tone="light" />
-                <p class="mt-4 text-base font-semibold break-words text-white">{{ $general->org_full_name }}</p>
-                <address class="mt-2 text-base break-words whitespace-pre-line text-navy-tint not-italic">{{ $general->address }}</address>
+                <x-logo tone="light" size="lg" />
+                <p class="mt-5 text-lg font-semibold break-words text-white">{{ $general->org_full_name }}</p>
+                <address class="mt-3 text-base break-words whitespace-pre-line text-navy-tint not-italic">{{ $general->address }}</address>
             </div>
 
             @foreach ($columns as $index => $column)

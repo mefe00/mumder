@@ -25,11 +25,11 @@ it('keeps the brand colour and the display step in the tokens', function () {
     $css = (string) file_get_contents(resource_path('css/app.css'));
 
     expect(themeColors()['navy'])->toBe('#003366')
-        ->and($css)->toContain('--text-4xl: 2.5rem;')
-        ->and($css)->toContain('--text-4xl: 3.5rem;')
+        ->and($css)->toContain('--text-4xl: 2.625rem;')
+        ->and($css)->toContain('--text-4xl: 4rem;')
         ->and($css)->toContain('--text-4xl--line-height: 1.05;')
         ->and($css)->toContain('--text-4xl--letter-spacing: -0.01em;')
-        ->and($css)->toContain('--font-sans--font-feature-settings: "cv05";')
+        ->and($css)->not->toContain('cv05')
         ->and($css)->toContain("@import './fonts.css';");
 });
 

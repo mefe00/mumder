@@ -1,10 +1,11 @@
 {{--
-    News list in magazine layout (character directive 3): the first post is the large feature card, the next
-    three are small horizontal cards.
+    News list with a strong top story (Efe's directive of 2026-11-30): the first post is the big feature card, the next
+    three are cards of the one card type in a grid below it.
 
-    From 1024 px: feature 7/12 on the left, the three compact cards stacked on the right (5/12), stretched to the
-    height of the feature and parted by hairlines. Tablet: feature on top, compact cards in two columns. Mobile: one column.
-    With one post the feature card stays at most 768 px wide (a full-width 3:2 picture would be huge); with two or three the list simply gets shorter.
+    From 1024 px: the feature card is one row (picture 16:10 at 7/12, the 3xl title and excerpt beside it), then three
+    cards in a row with 3:2 pictures and xl titles. Tablet: feature on top, the cards two by two.
+    Mobile: one column. With fewer posts the grid just gets shorter; a post without a picture turns into the typographic
+    card (the exception). With one post the feature card is all there is.
 
     posts   Post models, already filtered and ordered by the caller (published, newest first). Only the first four are used.
     level   heading level of the card titles (default 3).
@@ -22,15 +23,15 @@
 @endphp
 
 @if ($feature)
-    <div data-news-layout {{ $attributes->class('grid gap-8 lg:grid-cols-12 lg:gap-10') }}>
-        <div data-news-feature @class(['lg:col-span-7' => $list->isNotEmpty(), 'max-w-3xl lg:col-span-12' => $list->isEmpty()])>
+    <div data-news-layout {{ $attributes->class('grid gap-10 lg:gap-12') }}>
+        <div data-news-feature>
             <x-card
                 variant="feature"
                 :href="$feature->url()"
                 :title="$feature->title"
                 :date="$feature->published_at"
                 :excerpt="$feature->excerptText()"
-                :image-src="$feature->coverUrl('960')"
+                :image-src="$feature->coverUrl('1440')"
                 :image-srcset="$feature->coverSrcset()"
                 :image-alt="(string) $feature->cover_alt"
                 :eager="$eager"
@@ -39,15 +40,16 @@
         </div>
 
         @if ($list->isNotEmpty())
-            <ul data-news-list role="list" class="grid gap-6 md:grid-cols-2 lg:col-span-5 lg:flex lg:flex-col lg:gap-0">
+            <ul data-news-list role="list" class="grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($list as $post)
-                    <li class="min-w-0 md:last:odd:col-span-2 lg:flex-1 lg:border-t lg:border-line lg:py-6 lg:first:border-t-0 lg:first:pt-0 lg:last:pb-0">
+                    <li class="min-w-0">
                         <x-card
-                            variant="compact"
                             :href="$post->url()"
                             :title="$post->title"
                             :date="$post->published_at"
-                            :image-src="$post->coverUrl('480')"
+                            :excerpt="$post->excerptText(120)"
+                            :image-src="$post->coverUrl('960')"
+                            :image-srcset="$post->coverSrcset()"
                             :image-alt="(string) $post->cover_alt"
                             :level="$level"
                         />

@@ -29,7 +29,7 @@
         aria-expanded="false"
         aria-controls="{{ $panelId }}"
         @class([
-            'group inline-flex h-full items-center gap-1 border-b-2 px-2 text-base font-medium whitespace-nowrap transition-colors duration-150 hover:text-navy xl:px-3',
+            'group inline-flex h-full items-center gap-1 border-b-2 px-2 text-sm font-semibold whitespace-nowrap transition-colors duration-150 hover:text-navy xl:px-3 xl:text-base',
             'border-navy text-navy' => $active,
             'border-transparent text-ink' => ! $active,
         ])

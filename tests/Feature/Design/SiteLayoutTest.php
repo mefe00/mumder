@@ -24,6 +24,13 @@ it('sets the tab title format', function () {
         ->and(Blade::render('<x-layouts::site title="MÜMDER">içerik</x-layouts::site>'))->toContain('<title>MÜMDER</title>');
 });
 
+it('prints a full tab title when asked, and the home page uses it', function () {
+    $page = Blade::render('<x-layouts::site title="Ana Sayfa" full-title="MÜMDER | Uzun ad">içerik</x-layouts::site>');
+
+    expect($page)->toContain('<title>MÜMDER | Uzun ad</title>')
+        ->and(homeHtml())->toContain('<title>MÜMDER | Marmara Üniversitesi Mezun ve Mensupları Derneği</title>');
+});
+
 it('declares Turkish', function () {
     expect(homeHtml())->toContain('<html lang="tr">');
 });

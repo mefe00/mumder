@@ -2,20 +2,21 @@
     Page frame of every public page: <x-layouts::site title="…"> … </x-layouts::site>
     (registered in AppServiceProvider as the "layouts" anonymous component namespace).
 
-    title        required. The tab reads "{title} | MÜMDER"; the home page passes "MÜMDER" and gets just that.
+    title        required. The tab reads "{title} | MÜMDER"; passing "MÜMDER" gets just that.
+    full-title   optional. Printed as the whole tab title instead (the home page: "MÜMDER | Marmara Üniversitesi Mezun ve Mensupları Derneği").
     description  optional meta description.
     noindex      adds <meta name="robots" content="noindex, nofollow"> (local previews).
     header slot: the site header. Empty, it is <x-site-header> with the header menu and the current path; a filled slot replaces it.
     footer slot: the site footer. Empty, it is <x-site-footer> (it reads its own data and the footer menu); a filled slot replaces it.
 --}}
-@props(['title', 'description' => null, 'noindex' => false])
+@props(['title', 'fullTitle' => null, 'description' => null, 'noindex' => false])
 
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title === 'MÜMDER' ? 'MÜMDER' : $title.' | MÜMDER' }}</title>
+    <title>{{ filled($fullTitle) ? $fullTitle : ($title === 'MÜMDER' ? 'MÜMDER' : $title.' | MÜMDER') }}</title>
     @if (filled($description))
         <meta name="description" content="{{ $description }}">
     @endif

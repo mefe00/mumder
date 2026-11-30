@@ -32,26 +32,26 @@
     /* Type: Inter for text, Source Serif 4 for headings. Nothing else is loaded (resources/css/fonts.css). */
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
     --font-serif: 'Source Serif 4', ui-serif, serif;
-    /* cv05 gives Inter a tailed lowercase "l", so "l" and "I" cannot be mistaken ("Üye Ol"). Tailwind's
-       --default-font-feature-settings reads this variable, so it reaches <html> as well as .font-sans. */
-    --font-sans--font-feature-settings: "cv05";
 
-    /* Scale in px: 14 / 16 / 18 / 24, then 28 / 32 / 40 on mobile and 32 / 40 / 56 from 768 px (see below). */
+    /*
+     * Scale in px, mobile first: 15 / 17 / 20 / 24 / 28 / 34 / 42. From 768 px the same seven steps are 15 / 18 / 21 /
+     * 26 / 34 / 46 / 64 (see below). Nothing that is read is smaller than 15 px. 4xl is the slider headline and the
+     * figures of "Sayılarla MÜMDER" only. Line height: 1.6 for text, 1.05 to 1.2 for headings.
+     */
     --text-*: initial;
-    --text-sm: 0.875rem;
+    --text-sm: 0.9375rem;
     --text-sm--line-height: 1.6;
-    --text-base: 1rem;
+    --text-base: 1.0625rem;
     --text-base--line-height: 1.6;
-    --text-lg: 1.125rem;
+    --text-lg: 1.25rem;
     --text-lg--line-height: 1.6;
     --text-xl: 1.5rem;
     --text-xl--line-height: 1.2;
     --text-2xl: 1.75rem;
-    --text-2xl--line-height: 1.2;
-    --text-3xl: 2rem;
-    --text-3xl--line-height: 1.2;
-    /* Display step, an addition to the SPEC scale by the character directive: big figures and the slider headline. */
-    --text-4xl: 2.5rem;
+    --text-2xl--line-height: 1.15;
+    --text-3xl: 2.125rem;
+    --text-3xl--line-height: 1.1;
+    --text-4xl: 2.625rem;
     --text-4xl--line-height: 1.05;
     --text-4xl--letter-spacing: -0.01em;
 
@@ -72,12 +72,24 @@
     --container-content: 75rem;
 }
 
-/* From 768 px the three largest steps reach their desktop size (32, 40 and 56 px). */
+/* From 768 px the type steps reach their desktop size. */
 @media (width >= 48rem) {
     :root {
-        --text-2xl: 2rem;
-        --text-3xl: 2.5rem;
-        --text-4xl: 3.5rem;
+        --text-base: 1.125rem;
+        --text-lg: 1.3125rem;
+        --text-xl: 1.625rem;
+        --text-2xl: 2.125rem;
+        --text-3xl: 2.875rem;
+        --text-4xl: 4rem;
+    }
+}
+
+/* Height of the slider: 78 % of the window, between 560 and 720 px (460 to 70 % of the window on a phone). */
+@utility h-hero {
+    height: clamp(28.75rem, 70svh, 45rem);
+
+    @media (width >= 48rem) {
+        height: clamp(35rem, 78svh, 45rem);
     }
 }
 

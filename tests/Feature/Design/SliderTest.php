@@ -104,21 +104,38 @@ it('puts one link on each slide, in the heading', function () {
         ->and(Dom::count($html, '//*[@role="group"][1]//time[@datetime="2026-11-28"]'))->toBe(1);
 });
 
-it('uses the 7/12 image and 5/12 panel with the 3xl headline when there is a cover', function () {
+it('is a full-bleed hero: picture fills the slide, a bottom gradient, 3xl headline (4xl from 1024 px)', function () {
     $html = renderSlider(2);
 
-    expect(Dom::count($html, '//*[@data-slide-media][contains(@class, "lg:col-span-7")][contains(@class, "aspect-16/10")][contains(@class, "lg:min-h-110")]'))->toBe(2)
-        ->and(Dom::count($html, '//*[@data-slide-panel][contains(@class, "lg:col-span-5")][contains(@class, "bg-navy-tint")]'))->toBe(2)
-        ->and(Dom::count($html, '//h2[contains(@class, "text-3xl")]'))->toBe(2);
+    expect(Dom::count($html, '//*[@role="group"][contains(@class, "h-hero")][contains(@class, "overflow-hidden")]'))->toBe(2)
+        ->and(Dom::count($html, '//*[@data-slide-media][contains(@class, "absolute")][contains(@class, "inset-0")]//img[contains(@class, "object-cover")]'))->toBe(2)
+        ->and(Dom::count($html, '//*[@data-slide-shade][@aria-hidden="true"][contains(@class, "bg-linear-to-t")][contains(@class, "from-navy-dark/90")][contains(@class, "to-transparent")]'))->toBe(2)
+        ->and(Dom::count($html, '//h2[contains(@class, "text-3xl")][contains(@class, "lg:text-4xl")][contains(@class, "line-clamp-3")][contains(@class, "text-white")]'))->toBe(2)
+        ->and(Dom::count($html, '//img[@sizes="100vw"]'))->toBe(2);
 });
 
-it('gives a slide without a cover a full-width panel and a 4xl headline', function () {
+it('prints the excerpt for two lines and hides it on a phone, with a "Haberi oku" button look', function () {
+    $html = renderSlider(2);
+
+    expect(Dom::count($html, '//p[contains(@class, "hidden")][contains(@class, "md:block")][contains(@class, "line-clamp-2")][contains(@class, "text-lg")]'))->toBe(2)
+        ->and(Dom::count($html, '//span[@aria-hidden="true"][contains(@class, "min-h-14")][normalize-space()="Haberi oku"]'))->toBe(2);
+});
+
+it('gives a slide without a cover a navy-dark surface and the same layout', function () {
     $html = renderSlider(2, covers: false);
 
     expect(Dom::count($html, '//img'))->toBe(0)
         ->and(Dom::count($html, '//*[@data-slide-media]'))->toBe(0)
-        ->and(Dom::count($html, '//*[@data-slide-panel][contains(@class, "lg:col-span-12")]'))->toBe(2)
-        ->and(Dom::count($html, '//h2[contains(@class, "text-4xl")]'))->toBe(2);
+        ->and(Dom::count($html, '//*[@data-slide-shade]'))->toBe(0)
+        ->and(Dom::count($html, '//*[@role="group"][contains(@class, "bg-navy-dark")][contains(@class, "h-hero")]'))->toBe(2)
+        ->and(Dom::count($html, '//h2[contains(@class, "lg:text-4xl")]'))->toBe(2);
+});
+
+it('puts the controls on the picture, bottom right, 44 px and up', function () {
+    $html = renderSlider(3);
+
+    expect(Dom::count($html, '//*[@data-slider-controls][contains(@class, "absolute")][contains(@class, "bottom-6")]//button[contains(@class, "size-11") or contains(@class, "min-h-11")]'))->toBe(3)
+        ->and(Dom::count($html, '//*[@data-slider-controls]//p[contains(@class, "text-white")]'))->toBe(1);
 });
 
 it('drops the cover alt when it only repeats the slide title, and keeps a real description', function () {
@@ -157,11 +174,12 @@ it('has the slider script with the reduced motion guard, the 7 second delay and 
         ->and($script)->toMatch('/schedule\(\)\s*\{\s*clearTimeout\(this\.timer\);\s*if \(this\.reducedMotion/s');
 });
 
-it('draws the focus ring navy on a light surface and white inside a dark one, and zooms with a native scale step', function () {
+it('draws the focus ring white with a navy-dark outline over the picture, and zooms with a native scale step', function () {
     $html = renderSlider(2);
 
-    expect($html)->toContain('has-focus-visible:outline-navy')
-        ->and($html)->toContain('in-data-[surface=dark]:has-focus-visible:outline-white')
+    expect(Dom::count($html, '//section[@data-surface="dark"]'))->toBe(1)
+        ->and($html)->toContain('group-has-focus-visible:opacity-100')
+        ->and($html)->toContain('border-white')->toContain('outline-navy-dark')
         ->and($html)->toContain('motion-safe:group-hover:scale-103')
         ->and($html)->not->toContain('scale-[');
 });

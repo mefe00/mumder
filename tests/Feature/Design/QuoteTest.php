@@ -22,10 +22,10 @@ it('prints the opening mark as hidden text, not an icon', function () {
         ->and(Dom::count($html, '//img'))->toBe(0);
 });
 
-it('shows the photo in a round 64 px frame', function () {
+it('shows the photo in a round 96 px frame (112 px from 768 px)', function () {
     $html = Blade::render('<x-quote text="Alıntı" name="Ayşe Yılmaz" photo-src="/foto.webp" photo-alt="Ayşe Yılmaz, Başkan" />');
 
-    expect(Dom::count($html, '//figcaption//*[@data-quote-photo][contains(@class, "rounded-full")][contains(@class, "size-16")]//img[@src="/foto.webp"][@alt="Ayşe Yılmaz, Başkan"][@loading="lazy"]'))->toBe(1)
+    expect(Dom::count($html, '//figcaption//*[@data-quote-photo][contains(@class, "rounded-full")][contains(@class, "size-24")][contains(@class, "md:size-28")]//img[@src="/foto.webp"][@alt="Ayşe Yılmaz, Başkan"][@loading="lazy"]'))->toBe(1)
         ->and(Dom::count($html, '//*[@data-initials]'))->toBe(0);
 });
 
@@ -43,6 +43,6 @@ it('has no link and no role line when they are not given', function () {
         ->and(Dom::count($html, '//*[@data-quote-role]'))->toBe(0);
 });
 
-it('is at most 768 px wide', function () {
-    expect(Blade::render('<x-quote text="A" name="B" />'))->toContain('max-w-3xl');
+it('is at most 896 px wide', function () {
+    expect(Blade::render('<x-quote text="A" name="B" />'))->toContain('max-w-4xl');
 });

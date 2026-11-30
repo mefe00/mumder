@@ -76,13 +76,6 @@ document.addEventListener('alpine:init', () => {
                 return this.playing && !this.focused ? 'off' : 'polite';
             },
 
-            // "true" or "false" as text: Alpine removes an attribute whose value is the boolean false.
-            get coverless() {
-                const slide = this.slides()[this.index];
-
-                return String(!!slide && slide.querySelector('[data-slide-media]') === null);
-            },
-
             render() {
                 const slides = this.slides();
 

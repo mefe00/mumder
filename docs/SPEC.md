@@ -116,7 +116,7 @@ Genel kurallar:
 - **Renk:** Tek kurum rengi #003366, hover ve açık zemin için ondan türetilmiş 2–3 ton. Nötrler: beyaz, açık gri zemin (#F5F7FA civarı), koyu gri metin (#1F2933 civarı), çizgiler (#E4E7EB civarı). #1565C0 hiçbir yerde kullanılmayacak. Durum renkleri (hata, başarı vb.) sadece formlarda.
 - **Font:** Başlıklar Source Serif 4, metin Inter. ui-ux-pro-max Türkçe karakter desteği doğrulanmış, gerekçeli bir alternatif önerebilir, ama en fazla 2 font ailesi. Fontlar kendi sunucumuzdan woff2 olarak, Latin + Latin Extended alt kümesiyle ve `font-display: swap` ile yüklenir.
 - **Yazı ölçeği (7 kademe; Efe yönergesi, 2026-11-30: "fazla soluk ve küçük"):** 15 / 18 / 21 / 26 / 34 / 46 / 64 px (masaüstü). Mobilde 15 / 17 / 20 / 24 / 28 / 34 / 42 px. Gövde metni 17–18 px; okunacak hiçbir metin 14 px'in altında değildir, gri küçük etiketler azaltılır. Satır yüksekliği metinde 1.6, başlıklarda 1.1–1.2. 64 px kademesi yalnız kayan alan başlığı ve Sayılarla rakamları içindir.
-- **Boşluk:** 4 px tabanlı ölçek. Bölümler arası dikey boşluk 48–64 px. Bölümler zemin rengiyle ayrılır. İçerik genişliği en fazla 1200 px.
+- **Boşluk:** 4 px tabanlı ölçek. Bölümler arası dikey boşluk mobilde 64, masaüstünde 96 px (Efe yönergesi, 2026-11-30). Bölümler zemin rengiyle ayrılır. İçerik genişliği en fazla 1200 px.
 - **Bileşen dili:**
   - Küçük köşe yarıçapı (4–6 px), gölge ya yok ya çok hafif.
   - Tek bir kart tipi: görsel + tarih + başlık + özet; kartın tamamı tıklanır.
