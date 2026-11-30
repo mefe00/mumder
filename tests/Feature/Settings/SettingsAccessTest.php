@@ -162,3 +162,28 @@ it('accepts only JPEG and PNG as the default sharing image', function () {
         ->call('save')
         ->assertHasNoFormErrors();
 });
+
+it('applies the SVG safety rule to the light logo and stores a clean one', function () {
+    Storage::fake('public');
+    Storage::fake('local');
+    $admin = userWithRole('super_admin', mfa: true);
+
+    $bad = UploadedFile::fake()->createWithContent('logo-light.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+    $good = UploadedFile::fake()->createWithContent('logo-light.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>');
+
+    Livewire::actingAs($admin)->test(GeneralSettingsPage::class)
+        ->assertFormFieldExists('logo_light_path')
+        ->fillForm(['logo_light_path' => $bad])
+        ->call('save')
+        ->assertHasFormErrors(['logo_light_path']);
+
+    expect(app(GeneralSettings::class)->logo_light_path)->toBeNull();
+
+    Livewire::actingAs($admin)->test(GeneralSettingsPage::class)
+        ->fillForm(['logo_light_path' => $good])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(app(GeneralSettings::class)->logo_light_path)->toStartWith('settings/');
+    Storage::disk('public')->assertExists(app(GeneralSettings::class)->logo_light_path);
+});

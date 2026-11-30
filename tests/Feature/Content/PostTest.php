@@ -265,3 +265,25 @@ it('leaves trashed records alone and keeps the date of an already published post
     expect($trashedPublished->fresh()->status)->toBe(PublishStatus::Published)
         ->and($draft->fresh()->status)->toBe(PublishStatus::Draft);
 });
+
+it('builds the excerpt text from the excerpt, else from the body with spaced paragraphs', function () {
+    $withExcerpt = Post::factory()->create(['excerpt' => '<p>Kısa</p><p>özet</p>', 'body' => '<p>Gövde</p>']);
+    $withoutExcerpt = Post::factory()->create(['excerpt' => null, 'body' => '<p>Birinci</p><p>İkinci</p>']);
+
+    expect($withExcerpt->excerptText())->toBe('Kısa özet')
+        ->and($withoutExcerpt->excerptText())->toBe('Birinci İkinci');
+});
+
+it('limits the excerpt text to 180 characters by default', function () {
+    $post = Post::factory()->create(['excerpt' => null, 'body' => '<p>'.str_repeat('a', 300).'</p>']);
+
+    expect(mb_strlen($post->excerptText()))->toBe(180)
+        ->and($post->excerptText())->toEndWith('…')
+        ->and(mb_strlen($post->excerptText(50)))->toBe(50);
+});
+
+it('gives the public news address', function () {
+    $post = Post::factory()->create(['slug' => 'yeni-haber']);
+
+    expect($post->url())->toBe('/medya/haberler/yeni-haber');
+});

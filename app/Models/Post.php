@@ -12,6 +12,7 @@ use App\Models\Concerns\HasUniqueSlug;
 use App\Models\Concerns\LogsChanges;
 use App\Models\Concerns\Publishable;
 use App\Models\Contracts\Previewable;
+use App\Support\PlainText;
 use Database\Factories\PostFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -83,6 +84,22 @@ class Post extends Model implements HasMedia, Previewable
     public function previewUrl(): string
     {
         return PreviewController::urlFor($this);
+    }
+
+    /**
+     * Plain-text summary for cards and lists: the excerpt, else the body; paragraphs separated by a space.
+     */
+    public function excerptText(int $length = 180): string
+    {
+        return PlainText::limit(PlainText::fromHtml($this->seoDescriptionSource()), $length);
+    }
+
+    /**
+     * Public news address (site-relative). The single place to switch to a named route in Phase 5.
+     */
+    public function url(): string
+    {
+        return '/medya/haberler/'.$this->slug;
     }
 
     protected function seoDescriptionSource(): ?string

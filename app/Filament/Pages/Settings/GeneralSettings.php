@@ -60,7 +60,16 @@ class GeneralSettings extends SettingsPage
             ])->columns(2),
             Section::make('Logo ve simge')->schema([
                 FileUpload::make('logo_path')
-                    ->label('Logo (SVG, PNG veya WebP)')
+                    ->label('Logo (SVG, PNG veya WebP; beyaz zemin için)')
+                    ->disk('public')
+                    ->directory('settings')
+                    ->visibility('public')
+                    ->acceptedFileTypes(['image/svg+xml', 'image/png', 'image/webp'])
+                    ->rules([new SafeSvg])
+                    ->maxSize(2048),
+                FileUpload::make('logo_light_path')
+                    ->label('Açık renk logo (lacivert zemin için)')
+                    ->helperText('Alt bilgideki lacivert zeminde kullanılır. Boş bırakılırsa orada yazı logosu gösterilir.')
                     ->disk('public')
                     ->directory('settings')
                     ->visibility('public')
