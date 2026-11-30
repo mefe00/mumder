@@ -1,13 +1,66 @@
 {{--
-    Fixed page, template "default" (skeleton; the design comes after F1).
-    Data: $page, $body (cleaned HTML), $breadcrumbs (Ana Sayfa first, the page last), $sectionNav.
+    Fixed page, template "default": a reading page (Tarihçemiz, Değerlerimiz, Biz Kimiz, Burs Programı, KVKK, Çerez …).
+    Data: $page, $body (cleaned HTML), $breadcrumbs (Ana Sayfa first, the page last), $sectionNav; on "baskandan-mesaj" also $president
+    (?array{name, title, quote, photoUrl, url}; null while the settings are empty; the variable does not exist on other pages).
+    The text sits on a white sheet at a reading measure (65 characters) beside the section menu; its first paragraph is the lead.
+    The president's message (slug "baskandan-mesaj") is set as a letter. With $president: the portrait on a gold block (as on the home page)
+    beside the short quotation, then the letter (never cut), and under a gold line the name and title from the settings, only when the
+    body does not name the president itself. Without $president: a gold quotation mark over the letter. $president['url'] is this page
+    itself: no link. $hasBody comes from PageData (false for an empty body or the seeder's stand-in text).
+    A page without a body of its own shows the empty state: the only template that does.
 --}}
-<x-layouts::site :title="$page->seoTitle()" :description="$page->seoDescription()">
-    <x-page-header :title="$page->title" :breadcrumbs="array_slice($breadcrumbs, 1)" />
+@php
+    $letter = $page->slug === 'baskandan-mesaj';
+    $president = $letter ? ($president ?? null) : null;
+    $hasNav = count($sectionNav) > 1;
+    $hasBody = $hasBody ?? filled(trim(strip_tags($body)));
 
-    <x-container class="py-10">
-        <x-rich-text :html="$body" />
+    // The signature from the settings is printed only when the body does not name the president itself: no double signature, and the
+    // body is never cut.
+    $signed = $president !== null && $hasBody && mb_stripos(strip_tags($body), $president['name']) === false;
+@endphp
+<x-page-shell :page="$page" :breadcrumbs="$breadcrumbs" :section-nav="$sectionNav">
+    @if ($hasBody || $president !== null)
+        <article @class(['rounded-xl bg-white p-6 shadow-card ring-1 ring-line-cool md:p-10 lg:p-12', 'mx-auto max-w-4xl' => ! $hasNav])>
+            @if ($president !== null)
+                <div data-president class="grid items-center gap-8 md:grid-cols-12 md:gap-10">
+                    <div class="relative mx-auto w-full max-w-60 pr-3 pb-3 md:col-span-4 md:max-w-none">
+                        <div aria-hidden="true" class="absolute top-4 right-0 bottom-0 left-4 rounded-xl bg-gold"></div>
+                        <div data-president-photo class="relative aspect-4/5 overflow-hidden rounded-xl bg-navy-dark shadow-lift">
+                            @if (filled($president['photoUrl']))
+                                <x-image :src="$president['photoUrl']" sizes="(min-width: 48rem) 15rem, 15rem" :alt="$president['name'].', '.$president['title']" :eager="true" class="size-full object-cover object-top" />
+                            @else
+                                <div data-initials aria-hidden="true" class="ground-deep flex size-full items-center justify-center font-serif text-glyph font-semibold text-gold-light"><x-initials :name="$president['name']" /></div>
+                            @endif
+                        </div>
+                    </div>
 
-        @include('pages.page.partials.section-nav')
-    </x-container>
-</x-layouts::site>
+                    <blockquote class="md:col-span-8">
+                        <span aria-hidden="true" class="block h-12 font-serif text-4xl leading-none font-semibold text-gold">“</span>
+                        <p class="font-serif text-xl break-words text-navy md:text-xl">{{ $president['quote'] }}</p>
+                    </blockquote>
+                </div>
+
+                @if ($hasBody)
+                    <div class="mt-10 border-t border-line pt-10 md:mt-12 md:pt-12"><x-rich-text :html="$body" :letter="true" /></div>
+                @endif
+
+                @if ($signed)
+                    <div data-signature class="mt-10 border-t-2 border-gold pt-6">
+                        <p class="font-serif text-xl font-semibold break-words text-navy">{{ $president['name'] }}</p>
+                        <p class="text-base break-words text-ink-muted">{{ $president['title'] }}</p>
+                    </div>
+                @endif
+            @else
+                @if ($letter)
+                    <span aria-hidden="true" class="mb-2 block h-14 font-serif text-glyph leading-none font-semibold text-gold md:h-16">“</span>
+                @endif
+                <x-rich-text :html="$body" :lead="true" :letter="$letter" />
+            @endif
+        </article>
+    @else
+        <div @class(['mx-auto max-w-4xl' => ! $hasNav])>
+            @include('pages.page.partials.empty', ['message' => 'Bu sayfanın içeriği yakında yayınlanacak.', 'linkUrl' => '/', 'linkLabel' => 'Ana sayfaya dön'])
+        </div>
+    @endif
+</x-page-shell>

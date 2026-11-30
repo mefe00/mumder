@@ -57,7 +57,7 @@ it('shows an event with its tab title, dates, location and state', function () {
     $response = $this->get($upcoming->url())->assertOk()
         ->assertSee('<title>Mezunlar Buluşması | MÜMDER</title>', false)
         ->assertSee('Göztepe Kampüsü')
-        ->assertSee('Bitiş:')
+        ->assertSee('Bitiş')
         ->assertSee('Yaklaşan etkinlik');
 
     expect(substr_count($response->getContent(), '<h1'))->toBe(1)
@@ -68,7 +68,7 @@ it('shows an event with its tab title, dates, location and state', function () {
             ['label' => 'Mezunlar Buluşması', 'url' => $upcoming->url()],
         ]);
 
-    $this->get($past->url())->assertOk()->assertSee('Geçmiş etkinlik')->assertDontSee('Bitiş:');
+    $this->get($past->url())->assertOk()->assertSee('Geçmiş etkinlik')->assertDontSee('Bitiş');
 });
 
 it('answers 404 for a draft, scheduled, deleted or unknown event', function () {

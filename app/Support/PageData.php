@@ -17,17 +17,21 @@ use App\Models\Representative;
 use App\Settings\DonationSettings;
 use App\Settings\GeneralSettings;
 use App\Settings\SocialSettings;
+use Database\Seeders\SiteStructureSeeder;
 
 /**
  * Data a public fixed page hands to its view "pages.page.{template}".
  *
- * Common to every template: page, body (cleaned), breadcrumbs (Ana Sayfa first, the page last), sectionNav.
- * Then the keys of the template (see forTemplate()).
+ * Common to every template: page, body (cleaned), hasBody (the body has real text, not just markup, blanks or the seeder's placeholder), breadcrumbs (Ana Sayfa first, the page last), sectionNav.
+ * Then the keys of the template (see forTemplate()); the page "baskandan-mesaj" also gets president.
  *
  * The page and every ancestor must be published; PageController resolves the chain before it calls this.
  */
 final class PageData
 {
+    /** Slug of the "Başkan'dan Mesaj" page (same as HomeContent's). */
+    private const PRESIDENT_PAGE_SLUG = 'baskandan-mesaj';
+
     /**
      * @param  list<Page>  $chain  root first, the page itself last; all published
      * @return array<string, mixed>
@@ -53,9 +57,12 @@ final class PageData
             ])
             ->all();
 
+        $body = RichText::clean($page->body);
+
         return [
             'page' => $page,
-            'body' => RichText::clean($page->body),
+            'body' => $body,
+            'hasBody' => self::hasMeaningfulText($body),
             'breadcrumbs' => $crumbs,
             'sectionNav' => $sectionNav,
             ...self::forTemplate($page),
@@ -77,8 +84,18 @@ final class PageData
             PageTemplate::Faq => self::faqs($options),
             PageTemplate::Contact => self::contact(),
             PageTemplate::Form => self::form($options),
-            default => [],
+            default => $page->slug === self::PRESIDENT_PAGE_SLUG ? self::president() : [],
         };
+    }
+
+    /**
+     * The chair's name, title and photo for "Başkan'dan Mesaj" (same shape as HomeContent::president(); null while the settings are empty).
+     *
+     * @return array{president: array{name: string, title: string, quote: string, photoUrl: string|null, url: string|null}|null}
+     */
+    private static function president(): array
+    {
+        return ['president' => app(HomeContent::class)->president()];
     }
 
     /**
@@ -297,6 +314,24 @@ final class PageData
             'photoAlt' => (string) $person->photo_alt,
             'person' => $person,
         ];
+    }
+
+    /**
+     * Whether the cleaned body holds visible text: tags, entities, blanks (NBSP included) are ignored and the
+     * seeder's placeholder text does not count.
+     */
+    private static function hasMeaningfulText(string $html): bool
+    {
+        $text = self::plainText($html);
+
+        return $text !== '' && $text !== self::plainText(SiteStructureSeeder::PLACEHOLDER);
+    }
+
+    private static function plainText(string $html): string
+    {
+        $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim((string) preg_replace('/[\s\x{00A0}]+/u', ' ', $text));
     }
 
     /**

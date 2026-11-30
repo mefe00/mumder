@@ -1,39 +1,81 @@
 {{--
-    Fixed page, template "contact" (skeleton; the design comes after F1).
-    Data: $page, $body (cleaned HTML), $breadcrumbs (Ana Sayfa first, the page last), $sectionNav, $contact {name, address, phone, email; null when empty or a placeholder}, $socials (list of {key, label, url}). The form comes in F6.
+    Fixed page, template "contact": the association's contact details. The form comes in F6; nothing here announces it.
+    Data: $page, $body (cleaned HTML), $breadcrumbs, $sectionNav, $contact {name, address, phone, email; null when empty or a placeholder},
+    $socials (list of {key, label, url}).
+    A navy card carries the name and the address; phone and e-mail are white cards beside it, each printed only when it has a value.
+    The social accounts are pills with the account's mark and its name. There is no map.
 --}}
-<x-layouts::site :title="$page->seoTitle()" :description="$page->seoDescription()">
-    <x-page-header :title="$page->title" :breadcrumbs="array_slice($breadcrumbs, 1)" />
+@php
+    // $hasBody comes from PageData (false for an empty body or the seeder's stand-in text): no body box then.
+    $hasBody = $hasBody ?? filled(trim(strip_tags($body)));
+    $hasMain = $contact['name'] || $contact['address'];
+    $hasSide = $contact['phone'] || $contact['email'];
+    $isEmpty = ! $hasMain && ! $hasSide && $socials === [];
+    $cardLabel = 'text-base font-semibold text-gold-deep';
+    $cardLink = 'inline-flex min-h-11 items-center font-serif text-xl font-semibold break-all text-navy underline decoration-gold decoration-2 underline-offset-4 transition-colors duration-200 hover:text-gold-deep md:text-2xl';
+@endphp
+<x-page-shell :page="$page" :breadcrumbs="$breadcrumbs" :section-nav="$sectionNav">
+    @if ($hasBody)
+        <x-rich-text :html="$body" :lead="true" />
+    @endif
 
-    <x-container class="py-10">
-        <x-rich-text :html="$body" />
+    @if ($isEmpty)
+        <div @class(['mt-8' => $hasBody, 'max-w-4xl' => true])>
+            @include('pages.page.partials.empty', ['message' => 'İletişim bilgilerimiz bu sayfada yayınlanacak.', 'linkUrl' => '/', 'linkLabel' => 'Ana sayfaya dön'])
+        </div>
+    @else
+        <section aria-labelledby="iletisim-bilgileri" @class(['mt-10 md:mt-14' => $hasBody])>
+            <span aria-hidden="true" class="title-bar"></span>
+            <h2 id="iletisim-bilgileri" class="mt-4 font-serif text-2xl text-navy">İletişim Bilgileri</h2>
 
-        <section aria-labelledby="iletisim-bilgileri" class="mt-10">
-            <h2 id="iletisim-bilgileri" class="font-serif text-2xl text-navy">İletişim Bilgileri</h2>
-            <dl class="mt-4 space-y-3">
-                @if ($contact['name'])
-                    <div><dt class="sr-only">Kurum</dt><dd class="font-semibold text-ink">{{ $contact['name'] }}</dd></div>
+            <div @class(['mt-8 grid gap-6', 'lg:grid-cols-12' => $hasMain && $hasSide, 'md:grid-cols-2' => ! $hasMain && $contact['phone'] && $contact['email']])>
+                @if ($hasMain)
+                    <div data-surface="dark" @class(['ground-navy rounded-xl p-8 text-white shadow-panel md:p-10', 'lg:col-span-7' => $hasSide])>
+                        <span aria-hidden="true" class="title-bar bg-gold-light!"></span>
+                        @if ($contact['name'])
+                            <h3 class="mt-4 font-serif text-2xl break-words text-white">{{ $contact['name'] }}</h3>
+                        @endif
+                        @if ($contact['address'])
+                            <p class="mt-6 text-base font-semibold text-gold-light">Adres</p>
+                            <address class="mt-1 text-lg whitespace-pre-line text-white not-italic">{{ $contact['address'] }}</address>
+                        @endif
+                    </div>
                 @endif
-                @if ($contact['address'])
-                    <div><dt class="font-semibold text-ink">Adres</dt><dd class="whitespace-pre-line text-ink-muted">{{ $contact['address'] }}</dd></div>
+
+                @if ($hasSide)
+                    <div @class(['grid gap-6 content-start', 'lg:col-span-5' => $hasMain, 'md:grid-cols-2' => ! $hasMain && $contact['phone'] && $contact['email']])>
+                        @if ($contact['phone'])
+                            <div class="rounded-xl bg-white p-6 shadow-card ring-1 ring-line-cool md:p-8">
+                                <p class="{{ $cardLabel }}">Telefon</p>
+                                <a href="tel:{{ preg_replace('/[^\d+]/', '', $contact['phone']) }}" class="{{ $cardLink }}">{{ $contact['phone'] }}</a>
+                            </div>
+                        @endif
+                        @if ($contact['email'])
+                            <div class="rounded-xl bg-white p-6 shadow-card ring-1 ring-line-cool md:p-8">
+                                <p class="{{ $cardLabel }}">E-posta</p>
+                                <a href="mailto:{{ $contact['email'] }}" class="{{ $cardLink }}">{{ $contact['email'] }}</a>
+                            </div>
+                        @endif
+                    </div>
                 @endif
-                @if ($contact['phone'])
-                    <div><dt class="font-semibold text-ink">Telefon</dt><dd class="text-ink-muted">{{ $contact['phone'] }}</dd></div>
-                @endif
-                @if ($contact['email'])
-                    <div><dt class="font-semibold text-ink">E-posta</dt><dd class="text-ink-muted"><a href="mailto:{{ $contact['email'] }}" class="underline">{{ $contact['email'] }}</a></dd></div>
-                @endif
-            </dl>
+            </div>
 
             @if ($socials !== [])
-                <ul class="mt-6 flex flex-wrap gap-4">
-                    @foreach ($socials as $social)
-                        <li><a href="{{ $social['url'] }}" rel="noopener noreferrer" class="underline">{{ $social['label'] }}</a></li>
-                    @endforeach
-                </ul>
+                <div class="mt-6 rounded-xl bg-sky p-6 md:p-8">
+                    <h3 class="font-serif text-xl text-navy">Bizi takip edin</h3>
+                    <ul role="list" class="mt-4 flex flex-wrap gap-3">
+                        @foreach ($socials as $social)
+                            <li>
+                                <a href="{{ $social['url'] }}" rel="noopener noreferrer" target="_blank" class="group inline-flex min-h-12 items-center gap-3 rounded-full bg-white px-5 text-base font-semibold text-navy ring-1 ring-line-cool transition duration-200 hover:bg-navy hover:text-white">
+                                    <x-icon :name="$social['key']" class="size-5" />
+                                    {{ $social['label'] }}
+                                    <span class="sr-only">(yeni sekmede açılır)</span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
             @endif
         </section>
-
-        @include('pages.page.partials.section-nav')
-    </x-container>
-</x-layouts::site>
+    @endif
+</x-page-shell>

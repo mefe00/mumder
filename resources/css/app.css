@@ -279,6 +279,21 @@
     }
 }
 
+/* The section menu of an inner page (<x-section-nav>): from 1024 px it sticks under the floating header, and its card scrolls inside itself when the window is lower than the list. */
+@utility stick-under-header {
+    @media (width >= 64rem) {
+        position: sticky;
+        top: calc(var(--header-block) + 1.5rem);
+    }
+}
+
+@utility fit-under-header {
+    @media (width >= 64rem) {
+        max-height: calc(100svh - var(--header-block) - 3rem);
+        overflow-y: auto;
+    }
+}
+
 /* Row height of the photo band. */
 @utility rows-bento {
     grid-auto-rows: var(--bento-row);
@@ -437,6 +452,17 @@
         @apply mt-5;
     }
 
+    /* data-lead (a letter, an article): the first paragraph is one step bigger. */
+    .rich-text[data-lead] > p:first-child {
+        @apply font-serif text-lg text-navy;
+        line-height: 1.6;
+    }
+
+    /* data-letter (the president's message): the last paragraph, when it is not also the first, has a light signature tone. */
+    .rich-text[data-letter] > p:last-child:not(:first-child) {
+        @apply font-serif text-lg text-navy;
+    }
+
     .rich-text :is(strong, b, th) {
         @apply font-semibold;
     }
@@ -558,7 +584,18 @@
         @apply bg-sky text-navy;
     }
 
+    .rich-text tbody tr:nth-child(even) td {
+        @apply bg-paper;
+    }
+
     .rich-text :is(th, td) > * + * {
         @apply mt-2;
+    }
+}
+
+/* Content pages (FB): while the photo viewer (a modal <dialog>) is open the page behind it does not scroll. */
+@layer base {
+    html:has(dialog[open]) {
+        overflow: hidden;
     }
 }

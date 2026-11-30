@@ -1,5 +1,5 @@
 {{--
-    Bulletin issues (skeleton).
+    Bulletin issues: issue cards (the cover as a printed page, the date, the title, "PDF'i aç" in a new tab).
 
     $newsletters  LengthAwarePaginator<Newsletter>   12 per page, newest issue first
     $breadcrumbs  list<array{label, url}>
@@ -7,30 +7,23 @@
 <x-layouts::site title="Bülten" description="MÜMDER bülten arşivi.">
     <x-page-header title="Bülten" lead="Bülten arşivimiz." :breadcrumbs="$breadcrumbs" />
 
-    <x-section tone="white">
+    <x-section tone="white" :sheet="true" labelledby="bulten-listesi">
         <x-container>
+            <h2 id="bulten-listesi" class="sr-only">Bülten sayıları</h2>
+
             @if ($newsletters->isEmpty())
-                <p class="text-ink-muted">Henüz bülten yok.</p>
+                <x-content.empty-state title="Bülten arşivi hazırlanıyor" text="Yayımlanan bülten sayıları PDF olarak burada yer alacak. Şimdilik derneğin son haberlerine göz atabilirsiniz.">
+                    <x-button href="/medya/haberler">Haberler</x-button>
+                    <x-button variant="outline" href="/medya/galeri">Galeri</x-button>
+                </x-content.empty-state>
             @else
-                <x-grid cols="4">
+                <x-grid cols="4" class="gap-x-6 gap-y-8 lg:gap-x-8">
                     @foreach ($newsletters as $newsletter)
-                        @php($pdf = $newsletter->pdfUrl())
-                        <li>
-                            <article class="flex h-full flex-col">
-                                @if (filled($newsletter->coverUrl()))
-                                    <x-image :src="$newsletter->coverUrl()" :srcset="$newsletter->coverSrcset()" :alt="(string) $newsletter->cover_alt" :redundant-with="$newsletter->title" class="w-full rounded-md" />
-                                @endif
-                                <h2 class="mt-3 font-serif text-lg font-semibold text-navy">{{ $newsletter->title }}</h2>
-                                <p class="text-sm text-navy-soft"><time datetime="{{ $newsletter->issue_date->toDateString() }}">{{ $newsletter->issue_date->translatedFormat('j F Y') }}</time></p>
-                                @if ($pdf !== null)
-                                    <p class="mt-3"><x-button variant="outline" size="sm" :href="$pdf" target="_blank" rel="noopener noreferrer">PDF'i aç</x-button></p>
-                                @endif
-                            </article>
-                        </li>
+                        <li class="min-w-0"><x-content.issue-card :newsletter="$newsletter" /></li>
                     @endforeach
                 </x-grid>
 
-                <div class="mt-10">{{ $newsletters->links() }}</div>
+                <div class="mt-12 md:mt-16">{{ $newsletters->links() }}</div>
             @endif
         </x-container>
     </x-section>
