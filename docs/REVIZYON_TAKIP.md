@@ -245,8 +245,8 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | F5 (Faz 4'ten): haber adresi `Post::url()` içinde elle yazılı (`/medya/haberler/{slug}`); haber rotası kurulunca rota adına geçecek. Vitrindeki `PreviewContent` ana sayfa denetleyicisine taşınacak ya da yeniden yazılacak | Faz 4 (2026-11-30) | F5'te | `da9ddce` |
 | F5 (Faz 4'ten): JS kapalıyken mega menü, açılır listeler ve mobil çekmece açılmaz (`x-cloak`); alt sayfalara yalnız üst başlığın sayfası ve footer'dan ulaşılır. Üst başlık sayfalarında alt sayfa listesi olacak | Faz 4 bütün inceleme (2026-11-30) | F5'te sayfa şablonlarıyla | — |
 | İçerik (Faz 4'ten): başkanın fotoğrafı kaynakta yuvarlak kırpılmış; panelden kare yüklenmeli. Footer'daki kurum tam unvanı ve adresi (`{{KURUM_TAM_UNVANI}}`, `{{KURUM_ADRESI}}`) ayarlardan doldurulmalı; yer tutucuyla yayına çıkılmaz | Faz 4 (2026-11-30) | İçerik (müşteri girdisi ★ adres) | — |
-| Karar bekliyor (Faz 4'ten): Inter `cv05` (kuyruklu l) web fontumuzda yok; Fontsource dosyaları bu özelliği taşımıyor. Seçenekler: resmi Inter'den `cv05` dahil alt küme üretmek (dosya indirme izni gerekir) ya da gereksinimi kaldırmak | Faz 4 (2026-11-30) | Efe kararı bekleniyor | — |
-| Yazı ölçeğine tek ek kademe: `--text-4xl` 56/40 px, yalnız Sayılarla rakamları ve görselsiz kayan alan başlığı (SPEC §5 14–40 ölçeğinden bilinçli sapma, Efe'nin karakter yönergesi) | Efe yönergesi (2026-11-30) | Tamam | `446b7a0` |
+| Inter `cv05` (kuyruklu l) gereksinimi kaldırıldı; Fontsource Inter dosyalarında bu varyant yok | Efe kararı (2026-11-30) | Tamam (token'dan çıkarılacak, F5 ana sayfa işinde) | — |
+| Yazı ölçeğine tek ek kademe: `--text-4xl` 56/40 px (Efe onayı 2026-11-30; F5'te SPEC §5 yeni ölçeğiyle büyütüldü), yalnız Sayılarla rakamları ve görselsiz kayan alan başlığı (SPEC §5 14–40 ölçeğinden bilinçli sapma, Efe'nin karakter yönergesi) | Efe yönergesi (2026-11-30) | Tamam | `446b7a0` |
 
 ## Açık noktalar
 
