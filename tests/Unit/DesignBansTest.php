@@ -38,3 +38,19 @@ it('uses only the two font families', fn () => expect(scanFor('/Poppins|Playfair
 it('has no scroll reveal, loader or intro video', fn () => expect(scanFor('/IntersectionObserver|data-aos|@keyframes|(?<![\w-])animate-|preloader|particles|<video[^>]*autoplay/i'))->toBe([]));
 
 it('uses only the CSP build of Alpine', fn () => expect(scanFor("/from\\s+'alpinejs'/"))->toBe([]));
+
+it('uses status colours only in form components', function () {
+    // The showcase is allowed too: its colour swatches have to show the two status colours.
+    $allowed = fn (string $path): bool => str_starts_with($path, 'views/components/form/')
+        || in_array($path, ['views/components/alert.blade.php', 'views/onizleme/bilesenler.blade.php'], true);
+
+    // A danger or success utility class: text-danger, border-success, ring-danger/40, focus:border-danger ...
+    $hits = array_filter(
+        scanFor('/(?<![\w-])(?:[a-z-]+:)*(?:bg|text|border|ring|outline|fill|stroke|accent|decoration|divide|from|via|to|caret|shadow)-(?:danger|success)(?![\w-])/'),
+        fn (string $hit): bool => ! $allowed(explode(':', $hit)[0]),
+    );
+
+    expect(array_values($hits))->toBe([]);
+});
+
+it('has no inline style attributes in views', fn () => expect(scanFor('/\sstyle\s*=/i'))->toBe([]));

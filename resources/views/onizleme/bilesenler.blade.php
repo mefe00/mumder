@@ -103,6 +103,51 @@
     $president = $content->president();
     $placeholderNote = fn (bool $dark = false) => '<p class="mb-6 inline-block rounded-sm border border-current px-2 text-sm font-medium '.($dark ? 'text-navy-tint' : 'text-ink-muted').'">Yer tutucu</p>';
 
+    // Form examples: the topics are generic, nothing is sent anywhere.
+    $topics = ['uyelik' => 'Üyelik', 'burs' => 'Burs', 'etkinlik' => 'Etkinlikler', 'diger' => 'Diğer'];
+    $contactWays = ['eposta' => 'E-posta ile', 'telefon' => 'Telefonla'];
+
+    // A body as the panel editor writes it (the same HTML goes through RichText::clean() when it is printed).
+    $sampleBody = <<<'HTML'
+        <h2>Haberler ve sayfalar nasıl görünür</h2>
+        <p>Yönetim panelindeki editörle yazılan metin, sitede bu kutudaki gibi görünür. Başlıklar, listeler, alıntılar ve tablolar sitenin yazı ve renk kurallarına göre biçimlenir; metnin hizası ya da rengi ayrıca ayarlanmaz.</p>
+        <h3>Vurgu ve bağlantılar</h3>
+        <p>Bir söz <strong>kalın</strong>, <em>eğik</em> ya da <u>altı çizili</u> yazılabilir. Bağlantılar lacivert renktedir ve altı çizilidir; <a href="https://www.marmara.edu.tr">Marmara Üniversitesi</a> sitesine giden bir bağlantı böyle görünür.</p>
+        <h3>Listeler</h3>
+        <ul>
+            <li>Sırasız listeler, birbirinden bağımsız maddeler için kullanılır.</li>
+            <li>Her madde kendi satırında başlar ve satır sonunda alt satıra devam edebilir; böylece uzun bir madde bile okunaklı kalır.</li>
+            <li>İç içe liste de yazılabilir:
+                <ul>
+                    <li>ikinci düzey bir madde</li>
+                    <li>bir madde daha</li>
+                </ul>
+            </li>
+        </ul>
+        <ol>
+            <li>Sıralı listeler adım adım anlatılan işler içindir.</li>
+            <li>Numaralar kendiliğinden verilir.</li>
+            <li>Sıra değişirse numaralar da değişir.</li>
+        </ol>
+        <blockquote>
+            <p>Alıntılar solda ince bir çizgiyle ve serif harflerle ayrılır; metinden kolayca seçilir.</p>
+        </blockquote>
+        <h3>Tablo</h3>
+        <p>Tablolar çizgilerle ayrılır. Ekran dar olduğunda sayfa taşmaz; tablo kendi içinde yatay kaydırılır.</p>
+        <table>
+            <thead>
+                <tr><th>Öğe</th><th>Nerede kullanılır</th><th>Not</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Başlık</td><td>Metni bölümlere ayırmak için</td><td>İkinci düzeyden başlar; sayfanın birinci düzey başlığı ayrıca basılır.</td></tr>
+                <tr><td>Liste</td><td>Sıralı ya da sırasız maddeler için</td><td>İç içe en fazla iki düzey önerilir.</td></tr>
+                <tr><td>Tablo</td><td>Takvim ve karşılaştırmalar için</td><td>İlk satır başlık satırıdır.</td></tr>
+            </tbody>
+        </table>
+        <hr>
+        <p>Metnin geri kalanı, bu çizgiden sonra olduğu gibi devam eder.</p>
+    HTML;
+
     $pageTrail = [
         ['label' => 'Hakkımızda', 'url' => '/hakkimizda'],
         ['label' => 'Yönetim', 'url' => '/hakkimizda/yonetim'],
@@ -124,7 +169,7 @@
 
             <nav aria-label="Bu sayfadaki bölümler" class="mt-8">
                 <ul class="flex flex-wrap gap-x-6 gap-y-2">
-                    @foreach (['ornek-ana-sayfa' => 'Örnek ana sayfa', 'renkler' => 'Renkler', 'yazi-olcegi' => 'Yazı ölçeği', 'bosluk' => 'Boşluk ölçeği', 'yuzey' => 'Köşe ve gölge', 'ikonlar' => 'İkonlar', 'kartlar' => 'Kartlar', 'haber-listesi' => 'Haber listesi', 'kayan-alan' => 'Kayan alan', 'kisi-karti' => 'Kişi kartı', 'gorsel' => 'Görsel', 'ust-menu' => 'Üst menü ve düğmeler', 'sayfa-basligi' => 'Şerit başlık ve sayfa yolu', 'bantlar' => 'Bantlar', 'sayilarla-ve-alinti' => 'Sayılarla bandı ve alıntı', 'alt-bilgi' => 'Alt bilgi'] as $anchor => $label)
+                    @foreach (['ornek-ana-sayfa' => 'Örnek ana sayfa', 'renkler' => 'Renkler', 'yazi-olcegi' => 'Yazı ölçeği', 'bosluk' => 'Boşluk ölçeği', 'yuzey' => 'Köşe ve gölge', 'ikonlar' => 'İkonlar', 'kartlar' => 'Kartlar', 'haber-listesi' => 'Haber listesi', 'kayan-alan' => 'Kayan alan', 'kisi-karti' => 'Kişi kartı', 'gorsel' => 'Görsel', 'ust-menu' => 'Üst menü ve düğmeler', 'sayfa-basligi' => 'Şerit başlık ve sayfa yolu', 'bantlar' => 'Bantlar', 'sayilarla-ve-alinti' => 'Sayılarla bandı ve alıntı', 'formlar' => 'Formlar', 'metin-govdesi' => 'Metin gövdesi', 'alt-bilgi' => 'Alt bilgi'] as $anchor => $label)
                         <li>
                             <a href="#{{ $anchor }}" class="inline-flex min-h-11 items-center font-medium text-navy underline underline-offset-4 transition-colors hover:text-navy-dark">{{ $label }}</a>
                         </li>
@@ -683,6 +728,62 @@
                     </div>
                 @endforeach
             </dl>
+        </x-container>
+    </x-section>
+
+    <x-section id="formlar" labelledby="formlar-baslik">
+        <x-container>
+            <h2 id="formlar-baslik" class="text-3xl tracking-tight text-navy">Formlar</h2>
+            <p class="mt-3 max-w-2xl text-lg text-ink-muted">Her alanın görünür bir adı vardır; zorunlu alan "(zorunlu)" diye yazılır. Alanlar 48 piksel yüksekliğinde ve 16 piksel yazıdadır. Hata iletisi alanın hemen altında, "Hata:" sözcüğüyle başlar; kırmızı renk tek başına gösterge değildir. Aşağıdaki alanlar hiçbir yere gönderilmez.</p>
+
+            <div class="mt-10 grid gap-x-10 gap-y-12 lg:grid-cols-2">
+                <div>
+                    <h3 class="text-xl text-navy">Hatasız hâl</h3>
+                    <div class="mt-6 space-y-6">
+                        <x-form.input name="ornek_ad" label="Ad Soyad" :required="true" autocomplete="name" value="Ayşe Yılmaz" />
+                        <x-form.input name="ornek_eposta" label="E-posta" type="email" :required="true" autocomplete="email" help="Size bu adresten dönüş yapacağız." value="ayse@ornek.org" />
+                        <x-form.input name="ornek_telefon" label="Telefon" type="tel" autocomplete="tel" help="İsteğe bağlı; yalnız rakam yazmanız yeterli." />
+                        <x-form.select name="ornek_konu" label="Konu" :options="$topics" placeholder="Seçiniz" :required="true" value="burs" />
+                        <x-form.textarea name="ornek_mesaj" label="İletiniz" :required="true" value="Burs başvurusu için hangi belgelerin gerektiğini öğrenmek istiyorum." />
+                        <x-form.radio-group name="ornek_yol" label="Size nasıl ulaşalım?" :options="$contactWays" :required="true" value="eposta" />
+                        <x-form.checkbox name="ornek_duyuru" label="Etkinlik duyurularını e-posta ile almak istiyorum." help="Dilediğiniz zaman vazgeçebilirsiniz." :checked="true" />
+                        <x-button type="button">Gönder</x-button>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-xl text-navy">Hatalı hâl</h3>
+                    <div class="mt-6 space-y-6">
+                        <x-alert tone="danger" title="Form gönderilemedi">Aşağıda işaretli altı alanı düzeltip yeniden deneyin.</x-alert>
+                        <x-form.input name="hata_ad" label="Ad Soyad" :required="true" autocomplete="off" error="Ad ve soyadınızı yazın." />
+                        <x-form.input name="hata_eposta" label="E-posta" type="email" :required="true" autocomplete="off" help="Size bu adresten dönüş yapacağız." value="ayse@" error="Geçerli bir e-posta adresi yazın, örneğin ad@ornek.org." />
+                        <x-form.input name="hata_telefon" label="Telefon" type="tel" autocomplete="off" help="İsteğe bağlı; yalnız rakam yazmanız yeterli." />
+                        <x-form.select name="hata_konu" label="Konu" :options="$topics" placeholder="Seçiniz" :required="true" error="Bir konu seçin." />
+                        <x-form.textarea name="hata_mesaj" label="İletiniz" :required="true" value="Merhaba" error="İletiniz en az 20 karakter olmalıdır." />
+                        <x-form.radio-group name="hata_yol" label="Size nasıl ulaşalım?" :options="$contactWays" :required="true" error="Bir iletişim yolu seçin." />
+                        <x-form.checkbox name="hata_onay" label="Başvuru koşullarını okudum." :required="true" error="Devam etmek için bu kutuyu işaretleyin." />
+                        <x-button type="button">Gönder</x-button>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="mt-16 text-xl text-navy">Sonuç iletileri</h3>
+            <p class="mt-2 max-w-2xl text-ink-muted">Başarı iletisi "durum", hata iletisi "uyarı" olarak ekran okuyucuya bildirilir. İkisi de durumu sözcükle söyler.</p>
+            <div class="mt-6 grid gap-6 lg:grid-cols-2">
+                <x-alert tone="success">Başvurunuz alındı. En kısa sürede size dönüş yapacağız.</x-alert>
+                <x-alert tone="danger">İletiniz şu anda gönderilemedi. Birkaç dakika sonra yeniden deneyin.</x-alert>
+            </div>
+        </x-container>
+    </x-section>
+
+    <x-section tone="muted" id="metin-govdesi" labelledby="metin-govdesi-baslik">
+        <x-container>
+            <h2 id="metin-govdesi-baslik" class="text-3xl tracking-tight text-navy">Metin gövdesi</h2>
+            <p class="mt-3 max-w-2xl text-lg text-ink-muted">Haberlerin ve sayfaların metni yönetim panelindeki editörden gelir. Her basımda temizlenir ve satır uzunluğu okunaklı kalacak şekilde 65 karakter civarında tutulur.</p>
+
+            <div class="mt-8 rounded-md border border-line bg-white p-4 md:p-10">
+                <x-rich-text :html="$sampleBody" />
+            </div>
         </x-container>
     </x-section>
 
