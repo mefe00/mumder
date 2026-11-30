@@ -93,7 +93,7 @@ final class PageData
             return ['board' => null, 'members' => []];
         }
 
-        $members = $board->currentMembers()->with('person')->get()
+        $members = $board->currentMembers()->with('person.media')->get()
             ->filter(fn (BoardMember $member): bool => ! $member->person->trashed())
             ->map(fn (BoardMember $member): array => self::personRow($member->person, $member->role) + [
                 'isChair' => $member->is_chair,
@@ -111,13 +111,13 @@ final class PageData
      */
     private static function founders(): array
     {
-        $founders = Person::query()->founders()->orderBy('name')->orderBy('id')->get()
+        $founders = Person::query()->founders()->with('media')->orderBy('name')->orderBy('id')->get()
             ->map(fn (Person $person): array => self::personRow($person, $person->title))
             ->all();
 
         $board = Board::query()->where('slug', 'yonetim-kurulu')->first();
 
-        $formerChairs = $board === null ? [] : $board->formerChairs()->with('person')->get()
+        $formerChairs = $board === null ? [] : $board->formerChairs()->with('person.media')->get()
             ->filter(fn (BoardMember $member): bool => ! $member->person->trashed())
             ->map(fn (BoardMember $member): array => self::personRow($member->person, $member->role) + [
                 'termStart' => $member->term_start,
@@ -145,7 +145,7 @@ final class PageData
 
         $groups = [];
 
-        foreach (Representative::query()->where('scope', $scope->value)->ordered()->with('person')->get() as $representative) {
+        foreach (Representative::query()->where('scope', $scope->value)->ordered()->with('person.media')->get() as $representative) {
             if ($representative->person->trashed()) {
                 continue;
             }

@@ -16,6 +16,7 @@ use App\Settings\HomepageSettings;
 use App\Support\HomeContent;
 use Database\Seeders\BoardsSeeder;
 use Database\Seeders\HomepageContentSeeder;
+use Illuminate\Support\Facades\DB;
 
 function homeContent(): HomeContent
 {
@@ -191,6 +192,22 @@ it('takes gallery photos round-robin from published galleries only', function ()
         ->and(homeContent()->galleryPhotos(3))->toHaveCount(3);
 });
 
+it('loads no more gallery items than the photo limit per gallery', function () {
+    $gallery = Gallery::factory()->published()->create(['title' => 'Büyük galeri']);
+
+    foreach (range(1, 20) as $order) {
+        GalleryItem::factory()->create(['gallery_id' => $gallery->id, 'sort_order' => $order]);
+    }
+
+    DB::enableQueryLog();
+    homeContent()->galleryPhotos(4);
+    $itemQueries = collect(DB::getQueryLog())->filter(fn (array $q): bool => str_contains($q['query'], 'gallery_items'));
+    DB::disableQueryLog();
+
+    expect($itemQueries)->toHaveCount(1)
+        ->and($itemQueries->first()['query'])->toContain('<= 4');
+});
+
 it('lists only alumni with a photo, featured first', function () {
     $plain = Alumnus::factory()->create(['current_position' => 'Avukat']);
     $plain->person->update(['name' => 'Fotoğraflı Mezun']);
@@ -219,9 +236,28 @@ it('lists upcoming published events only', function () {
     $events = homeContent()->events();
 
     expect(array_column($events, 'title'))->toBe(['Yaklaşan etkinlik'])
-        ->and($events[0])->toHaveKeys(['title', 'startsAt', 'endsAt', 'location', 'imageUrl', 'imageSrcset', 'imageAlt', 'upcoming'])
+        ->and($events[0])->toHaveKeys(['title', 'url', 'startsAt', 'endsAt', 'location', 'imageUrl', 'imageSrcset', 'imageAlt', 'upcoming'])
         ->and($events[0]['upcoming'])->toBeTrue()
         ->and($events[0]['location'])->toBe('Ankara');
+});
+
+it('gives every event its public address', function () {
+    $event = Event::factory()->published()->create(['title' => 'Adresli etkinlik', 'starts_at' => now()->addWeek()]);
+
+    expect(homeContent()->events()[0]['url'])->toBe($event->url())->and($event->url())->toStartWith('/');
+});
+
+it('leaves possible duplicate events out of the home page, upcoming and past', function () {
+    $original = Event::factory()->published()->create(['title' => 'Asıl etkinlik', 'starts_at' => now()->addWeek()]);
+    $duplicate = Event::factory()->published()->create(['title' => 'Mükerrer etkinlik', 'starts_at' => now()->addDays(2)]);
+    $duplicate->forceFill(['possible_duplicate_of_id' => $original->id])->save();
+
+    expect(array_column(homeContent()->events(), 'title'))->toBe(['Asıl etkinlik']);
+
+    Event::query()->whereKey($original->id)->update(['starts_at' => now()->subWeeks(2), 'ends_at' => null]);
+    Event::query()->whereKey($duplicate->id)->update(['starts_at' => now()->subWeek(), 'ends_at' => null]);
+
+    expect(array_column(homeContent()->events(), 'title'))->toBe(['Asıl etkinlik']);
 });
 
 it('falls back to the latest three past events when none is upcoming', function () {
@@ -254,13 +290,13 @@ it('builds four quick links with fixed fallback addresses while the pages are mi
         ->and($links[0])->toHaveKeys(['title', 'description', 'url']);
 });
 
-it('builds the quick link addresses from the pages, drafts included', function () {
+it('keeps the fixed quick link addresses whatever the pages look like, also when the same slug lives in another branch', function () {
     $scholarship = Page::factory()->create(['title' => 'Burs', 'slug' => 'burs']);
     Page::factory()->create(['title' => 'Burs Başvurusu', 'slug' => 'burs-basvurusu', 'parent_id' => $scholarship->id]);
-    Page::factory()->published()->create(['title' => 'Üye Ol', 'slug' => 'uye-ol']);
     $support = Page::factory()->published()->create(['title' => 'Destek', 'slug' => 'destek']);
-    Page::factory()->create(['title' => 'Destek Ol', 'slug' => 'destek-ol', 'parent_id' => $support->id]);
+    Page::factory()->published()->create(['title' => 'Destek Ol', 'slug' => 'destek-ol', 'parent_id' => $support->id]);
+    Page::factory()->create(['title' => 'Üye Ol', 'slug' => 'uye-ol']);
 
     expect(array_column(homeContent()->quickLinks(), 'url'))
-        ->toBe(['/burs/burs-basvurusu', '/uye-ol', '/faaliyetler/etkinlikler', '/destek/destek-ol']);
+        ->toBe(['/burs/burs-basvurusu', '/uye-ol', '/faaliyetler/etkinlikler', '/destek-ol']);
 });

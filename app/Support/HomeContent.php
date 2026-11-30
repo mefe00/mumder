@@ -127,7 +127,7 @@ class HomeContent
     public function galleryPhotos(int $limit = 12): array
     {
         $galleries = Gallery::query()->published()
-            ->with('items.media')
+            ->with(['items' => fn ($items) => $items->limit($limit), 'items.media'])
             ->orderByDesc('published_at')->orderByDesc('id')
             ->limit($limit)->get();
 
@@ -201,16 +201,17 @@ class HomeContent
     /**
      * Up to three upcoming published events; when there are none, the three most recent past ones.
      *
-     * @return list<array{title: string, startsAt: CarbonInterface, endsAt: CarbonInterface|null, location: string|null, imageUrl: string|null, imageSrcset: string|null, imageAlt: string, upcoming: bool}>
+     * @return list<array{title: string, url: string, startsAt: CarbonInterface, endsAt: CarbonInterface|null, location: string|null, imageUrl: string|null, imageSrcset: string|null, imageAlt: string, upcoming: bool}>
      */
     public function events(int $limit = 3): array
     {
-        $upcoming = Event::query()->upcoming()->with('media')->limit($limit)->get();
+        $upcoming = Event::query()->upcoming()->whereNull('possible_duplicate_of_id')->with('media')->limit($limit)->get();
         $isUpcoming = $upcoming->isNotEmpty();
-        $events = $isUpcoming ? $upcoming : Event::query()->past()->with('media')->limit($limit)->get();
+        $events = $isUpcoming ? $upcoming : Event::query()->past()->whereNull('possible_duplicate_of_id')->with('media')->limit($limit)->get();
 
         return $events->map(fn (Event $event): array => [
             'title' => $event->title,
+            'url' => $event->url(),
             'startsAt' => $event->starts_at,
             'endsAt' => $event->ends_at,
             'location' => filled($event->location) ? $event->location : null,
@@ -238,8 +239,9 @@ class HomeContent
     }
 
     /**
-     * The four quick access cards under the welcome text. A page is found by its slug (draft or not: a draft
-     * page answers 404, which is a content matter); when it does not exist the fixed fallback address is used.
+     * The four quick access cards under the welcome text. The addresses are the fixed ones of SPEC §4 (the pages are
+     * seeded at these places); they are not looked up by slug, because the same slug can exist in another branch
+     * and a draft page must not leak its path. A page that is not published answers 404 like any other address.
      *
      * @return list<array{title: string, description: string, url: string}>
      */
@@ -249,12 +251,12 @@ class HomeContent
             [
                 'title' => 'Burs Başvurusu',
                 'description' => 'İhtiyaç sahibi öğrencilerimize eğitim hayatlarında destek sağlıyoruz.',
-                'url' => $this->pageUrl('burs-basvurusu', '/burs/burs-basvurusu'),
+                'url' => '/burs/burs-basvurusu',
             ],
             [
                 'title' => 'Üye Ol',
                 'description' => 'Mezunlar topluluğunun bir parçası olun, ağımızdan yararlanın.',
-                'url' => $this->pageUrl('uye-ol', '/uye-ol'),
+                'url' => '/uye-ol',
             ],
             [
                 'title' => 'Etkinlikler',
@@ -264,7 +266,7 @@ class HomeContent
             [
                 'title' => 'Destek Ol',
                 'description' => 'Bağışınızla yeni burslara ve projelere ortak olun.',
-                'url' => $this->pageUrl('destek-ol', '/destek-ol'),
+                'url' => '/destek-ol',
             ],
         ];
     }
@@ -301,13 +303,6 @@ class HomeContent
     public function sections(): array
     {
         return $this->homepage->sections;
-    }
-
-    private function pageUrl(string $slug, string $fallback): string
-    {
-        $page = Page::query()->where('slug', $slug)->orderBy('id')->first();
-
-        return $page?->path() ?? $fallback;
     }
 
     /**
