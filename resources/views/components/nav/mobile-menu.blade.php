@@ -16,9 +16,10 @@
 @props(['links', 'buttons', 'currentPath' => null, 'id' => 'mobil-menu'])
 
 <div x-data="mobileMenu">
-    <x-button variant="outline" size="sm" type="button" data-mobile-toggle x-ref="opener" x-bind="opener" aria-expanded="false" aria-controls="{{ $id }}">
+    {{-- Below 368 px the word is visually hidden (still read out) so "Logo + Menü + Destek Ol" fits 320 and 360 px; the 44 px square stays. --}}
+    <x-button variant="outline" size="sm" type="button" data-mobile-toggle x-ref="opener" x-bind="opener" aria-expanded="false" aria-controls="{{ $id }}" class="max-sm:px-3">
         <x-icon name="menu" />
-        Menü
+        <span class="max-[23rem]:sr-only">Menü</span>
     </x-button>
 
     <div id="{{ $id }}" x-ref="drawer" x-bind="drawer" x-cloak role="dialog" aria-modal="true" aria-label="Menü" class="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-white">

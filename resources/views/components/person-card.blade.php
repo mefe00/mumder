@@ -7,20 +7,6 @@
 --}}
 @props(['name', 'role' => null, 'photoSrc' => null, 'photoSrcset' => null, 'photoAlt' => '', 'href' => null])
 
-@php
-    // Initials: first letter of the first and the last word; words that end in "." ("Av.", "Dr.") are titles and are skipped.
-    $words = collect(preg_split('/\s+/u', trim($name)))
-        ->filter(fn ($word) => $word !== '' && ! str_ends_with($word, '.'))
-        ->values();
-
-    $letters = $words->count() > 1
-        ? mb_substr($words->first(), 0, 1).mb_substr($words->last(), 0, 1)
-        : mb_substr((string) $words->first(), 0, 1);
-
-    // Turkish capitals: i becomes İ and ı becomes I (mb_strtoupper alone gives I for both).
-    $initials = mb_strtoupper(str_replace(['i', 'ı'], ['İ', 'I'], $letters));
-@endphp
-
 <article {{ $attributes->class([
     'group relative flex h-full flex-col rounded-md',
     'has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-navy',
@@ -36,7 +22,7 @@
             />
         </div>
     @else
-        <div data-initials aria-hidden="true" class="flex aspect-square items-center justify-center rounded-md border border-line bg-surface-muted font-serif text-3xl font-semibold text-navy">{{ $initials }}</div>
+        <div data-initials aria-hidden="true" class="flex aspect-square items-center justify-center rounded-md border border-line bg-surface-muted font-serif text-3xl font-semibold text-navy"><x-initials :name="$name" /></div>
     @endif
 
     <div class="mt-3 min-w-0">

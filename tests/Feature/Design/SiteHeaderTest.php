@@ -239,3 +239,13 @@ it('is the default header of the site layout', function () {
     expect(Dom::count($custom, '//header[@id="ozel"]'))->toBe(1)
         ->and(Dom::count($custom, '//nav[@aria-label="Ana menü"]'))->toBe(0);
 });
+
+it('keeps the mobile bar narrow enough for 320 and 360 px', function () {
+    $html = renderHeader();
+
+    // Logo, "Menü" and "Destek Ol" share one row: smaller gap and padding below 640 px, "Menü" icon-only (still read out) below 368 px.
+    expect(Dom::count($html, '//header/div[contains(@class, "gap-2")][contains(@class, "sm:gap-4")]'))->toBe(1)
+        ->and(Dom::count($html, '//*[@data-mobile-bar]//button[@data-mobile-toggle][contains(@class, "max-sm:px-3")]//span[contains(@class, "max-[23rem]:sr-only")][normalize-space()="Menü"]'))->toBe(1)
+        ->and(Dom::count($html, '//*[@data-mobile-bar]//a[@data-variant="solid"][contains(@class, "max-sm:px-3")]'))->toBe(1)
+        ->and(Dom::count($html, '//*[@data-mobile-bar][contains(@class, "shrink-0")]'))->toBe(1);
+});
