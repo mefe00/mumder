@@ -51,3 +51,15 @@ it('shows the empty state, not its siblings, for a child page without a body', f
         ->assertSee('Bu sayfanın içeriği yakında yayınlanacak.')
         ->assertDontSee('bölümü sayfaları');
 });
+
+it('shows the description of a sub page on its hub card and nothing for one without', function () {
+    $about = hubPage('Hakkımızda', 'hakkimizda', null, ['body' => null]);
+    hubPage('Tarihçemiz', 'tarihcemiz', $about, ['seo_description' => 'Derneğin kuruluşundan bugüne yolculuğu.', 'body' => '<p>Uzun bir gövde metni burada yer alır.</p>']);
+    hubPage('Değerlerimiz', 'degerlerimiz', $about, ['seo_description' => null, 'body' => '<p>Gövdeden üretilmemeli metni.</p>']);
+    hubPage('Etik', 'etik', $about, ['seo_description' => '{{PLACEHOLDER}}']);
+
+    $this->get('/hakkimizda')->assertOk()
+        ->assertSee('Derneğin kuruluşundan bugüne yolculuğu.')
+        ->assertDontSee('Gövdeden üretilmemeli metni.')
+        ->assertDontSee('{{PLACEHOLDER}}');
+});

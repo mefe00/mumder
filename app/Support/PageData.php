@@ -22,7 +22,7 @@ use Database\Seeders\SiteStructureSeeder;
 /**
  * Data a public fixed page hands to its view "pages.page.{template}".
  *
- * Common to every template: page, body (cleaned), hasBody (the body has real text, not just markup, blanks or the seeder's placeholder), breadcrumbs (Ana Sayfa first, the page last), sectionNav.
+ * Common to every template: page, body (cleaned), hasBody (the body has real text, not just markup, blanks or the seeder's placeholder), breadcrumbs (Ana Sayfa first, the page last), sectionNav (list of label, url, active and description: the child's own seo_description, null when empty or a placeholder; nothing is made up from its body).
  * Then the keys of the template (see forTemplate()); the page "baskandan-mesaj" also gets president.
  *
  * The page and every ancestor must be published; PageController resolves the chain before it calls this.
@@ -53,6 +53,7 @@ final class PageData
             ->map(fn (Page $child): array => [
                 'label' => $child->title,
                 'url' => '/'.$root->slug.'/'.$child->slug,
+                'description' => self::filled((string) $child->getAttribute('seo_description')),
                 'active' => in_array($child->id, $chainIds, true),
             ])
             ->all();

@@ -122,14 +122,14 @@ it('lists the published children of the root in order as section navigation, the
     livePage('Silinmiş kardeş', 'silinmis-kardes', $about, ['sort_order' => 4])->delete();
 
     $expected = [
-        ['label' => 'Birinci', 'url' => '/hakkimizda/birinci', 'active' => false],
-        ['label' => 'İkinci', 'url' => '/hakkimizda/ikinci', 'active' => true],
+        ['label' => 'Birinci', 'url' => '/hakkimizda/birinci', 'description' => null, 'active' => false],
+        ['label' => 'İkinci', 'url' => '/hakkimizda/ikinci', 'description' => null, 'active' => true],
     ];
 
     $this->get('/hakkimizda/ikinci')->assertOk()->assertViewHas('sectionNav', $expected);
     $this->get('/hakkimizda')->assertOk()->assertViewHas('sectionNav', [
-        ['label' => 'Birinci', 'url' => '/hakkimizda/birinci', 'active' => false],
-        ['label' => 'İkinci', 'url' => '/hakkimizda/ikinci', 'active' => false],
+        ['label' => 'Birinci', 'url' => '/hakkimizda/birinci', 'description' => null, 'active' => false],
+        ['label' => 'İkinci', 'url' => '/hakkimizda/ikinci', 'description' => null, 'active' => false],
     ]);
 });
 
@@ -140,7 +140,7 @@ it('marks the section child active on a deeper page and leaves the nav empty for
     livePage('İletişim', 'iletisim');
 
     $this->get('/hakkimizda/kurullar/yonetim')->assertViewHas('sectionNav', [
-        ['label' => 'Kurullar', 'url' => '/hakkimizda/kurullar', 'active' => true],
+        ['label' => 'Kurullar', 'url' => '/hakkimizda/kurullar', 'description' => null, 'active' => true],
     ]);
     $this->get('/iletisim')->assertViewHas('sectionNav', []);
 });
