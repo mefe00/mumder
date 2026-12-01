@@ -57,9 +57,28 @@ class Gallery extends Model implements HasMedia, Previewable
      */
     public function coverUrl(string $conversion = '960'): ?string
     {
-        $first = $this->relationLoaded('items') ? $this->items->first() : $this->items()->first();
+        return $this->firstItem()?->imageUrl($conversion);
+    }
 
-        return $first?->imageUrl($conversion);
+    /**
+     * Width divided by height of the first item's image; null for an empty gallery or an unknown size.
+     */
+    public function coverRatio(): ?float
+    {
+        return $this->firstItem()?->imageRatio('image');
+    }
+
+    /**
+     * True when the cover (first item's image) is a poster (portrait or near-square).
+     */
+    public function coverIsPoster(): bool
+    {
+        return $this->firstItem()?->imageIsPoster('image') ?? false;
+    }
+
+    private function firstItem(): ?GalleryItem
+    {
+        return $this->relationLoaded('items') ? $this->items->first() : $this->items()->first();
     }
 
     /**
