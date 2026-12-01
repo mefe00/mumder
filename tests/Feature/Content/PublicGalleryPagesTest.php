@@ -2,6 +2,7 @@
 
 use App\Models\Gallery;
 use App\Models\GalleryItem;
+use Illuminate\Support\Facades\DB;
 
 function publicGalleryTestImage(GalleryItem $item): void
 {
@@ -79,4 +80,44 @@ it('matches Gallery::url() with the named route', function () {
 
     expect($gallery->url())->toBe('/medya/galeri/bir-album')
         ->and(route('galeri.index', absolute: false))->toBe('/medya/galeri');
+});
+
+it('loads the covers of the album list without a query per album', function () {
+    $this->get('/medya/galeri')->assertOk(); // warms the settings cache, which costs queries on the first request only
+
+    $queries = function (int $galleries): int {
+        Gallery::query()->forceDelete();
+
+        foreach (range(1, $galleries) as $i) {
+            $gallery = Gallery::factory()->published()->create(['published_at' => now()->subDays($i)]);
+
+            foreach ([2, 1, 3] as $order) {
+                publicGalleryTestImage(GalleryItem::factory()->create(['gallery_id' => $gallery->id, 'sort_order' => $order]));
+            }
+        }
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->get('/medya/galeri')->assertOk();
+        $count = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        return $count;
+    };
+
+    expect($queries(2))->toBe($queries(8));
+});
+
+it('takes the album cover from the first item by order and loads only that one', function () {
+    $gallery = Gallery::factory()->published()->create();
+    $second = GalleryItem::factory()->create(['gallery_id' => $gallery->id, 'sort_order' => 2]);
+    $first = GalleryItem::factory()->create(['gallery_id' => $gallery->id, 'sort_order' => 1]);
+    publicGalleryTestImage($second);
+    publicGalleryTestImage($first);
+
+    $loaded = $this->get('/medya/galeri')->viewData('galleries')->first();
+
+    expect($loaded->relationLoaded('items'))->toBeFalse()
+        ->and($loaded->coverItem->id)->toBe($first->id)
+        ->and($loaded->coverUrl())->toBe($first->imageUrl());
 });

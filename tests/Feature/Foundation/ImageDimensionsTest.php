@@ -45,6 +45,10 @@ it('reads the ratio and tells posters from photos', function (int $width, int $h
     'portrait poster' => [800, 1000, 0.8, true],
     'square' => [1000, 1000, 1.0, true],
     'just above the limit' => [1210, 1000, 1.21, false],
+    '16:9 photo' => [1600, 900, 1.7778, false],
+    'wide photo below the banner limit' => [1900, 1000, 1.9, false],
+    'banner at the limit' => [2000, 1000, 2.0, true],
+    'very wide banner' => [3000, 1000, 3.0, true],
 ]);
 
 it('has no ratio and no poster without media', function () {
@@ -52,7 +56,8 @@ it('has no ratio and no poster without media', function () {
 
     expect($item->imageRatio('image'))->toBeNull()
         ->and($item->imageIsPoster('image'))->toBeFalse()
-        ->and(GalleryItem::POSTER_MAX_RATIO)->toBe(1.2);
+        ->and(GalleryItem::POSTER_MAX_RATIO)->toBe(1.2)
+        ->and(GalleryItem::WIDE_MIN_RATIO)->toBe(2.0);
 });
 
 it('measures a media without stored size once and saves it', function () {

@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -53,6 +54,17 @@ class Gallery extends Model implements HasMedia, Previewable
     }
 
     /**
+     * The first item (by sort order, then id) alone: eager-load it with "coverItem.media" on a list so that the cover
+     * of every card costs no query of its own and the other items are not loaded.
+     *
+     * @return HasOne<GalleryItem, $this>
+     */
+    public function coverItem(): HasOne
+    {
+        return $this->hasOne(GalleryItem::class)->ofMany(['sort_order' => 'min', 'id' => 'min']);
+    }
+
+    /**
      * Image of the first item (by sort order), or null for an empty gallery.
      */
     public function coverUrl(string $conversion = '960'): ?string
@@ -78,7 +90,11 @@ class Gallery extends Model implements HasMedia, Previewable
 
     private function firstItem(): ?GalleryItem
     {
-        return $this->relationLoaded('items') ? $this->items->first() : $this->items()->first();
+        return match (true) {
+            $this->relationLoaded('items') => $this->items->first(),
+            $this->relationLoaded('coverItem') => $this->coverItem,
+            default => $this->items()->first(),
+        };
     }
 
     /**

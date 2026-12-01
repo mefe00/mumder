@@ -34,6 +34,12 @@ trait HasResponsiveImages
     public const POSTER_MAX_RATIO = 1.2;
 
     /**
+     * Width/height at or above this counts as a poster too: a very wide banner (a strip with its own text) is shown whole,
+     * not cropped. Ordinary 16:9 (1.78) and 1.9:1 photos stay photos.
+     */
+    public const WIDE_MIN_RATIO = 2.0;
+
+    /**
      * Call from registerMediaConversions() once per image collection.
      */
     protected function registerResponsiveConversions(string $collection): void
@@ -110,12 +116,13 @@ trait HasResponsiveImages
     }
 
     /**
-     * True for portrait and near-square images (ratio below POSTER_MAX_RATIO); false for photos and unknown sizes.
+     * Poster: an image that must be shown whole, not cropped or covered. True for portrait and near-square flyers
+     * (ratio below POSTER_MAX_RATIO) and for very wide banners (ratio of WIDE_MIN_RATIO or more); false for photos and unknown sizes.
      */
     public function imageIsPoster(string $collection): bool
     {
         $ratio = $this->imageRatio($collection);
 
-        return $ratio !== null && $ratio < self::POSTER_MAX_RATIO;
+        return $ratio !== null && ($ratio < self::POSTER_MAX_RATIO || $ratio >= self::WIDE_MIN_RATIO);
     }
 }

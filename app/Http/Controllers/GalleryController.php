@@ -13,6 +13,7 @@ class GalleryController extends Controller
     {
         $galleries = Gallery::query()->published()
             ->withCount('items')
+            ->with('coverItem.media')
             ->orderByDesc('published_at')->orderByDesc('id')
             ->paginate(self::PER_PAGE);
 
