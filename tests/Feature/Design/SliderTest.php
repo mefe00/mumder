@@ -67,11 +67,10 @@ it('keeps every Alpine attribute to a property or method name', function () {
 it('loads only the first image eagerly', function () {
     $html = renderSlider(3);
 
-    // Every slide has its picture and a blurred copy of it; only the first picture is eager.
+    // Every slide has its picture (photographs have no blurred copy); only the first picture is eager.
     $pictures = '//img[not(@data-media-blur)]';
 
     expect(Dom::count($html, $pictures))->toBe(3)
-        ->and(Dom::count($html, '//img[@data-media-blur]'))->toBe(3)
         ->and(Dom::count($html, $pictures.'[@fetchpriority="high"]'))->toBe(1)
         ->and(Dom::count($html, $pictures.'[@loading="lazy"]'))->toBe(2)
         ->and(Dom::count($html, '('.$pictures.')[1][@fetchpriority="high"][@src="/kapak-1.webp"]'))->toBe(1);
@@ -110,21 +109,37 @@ it('puts one link on each slide, in the heading', function () {
         ->and(Dom::count($html, '//*[@role="group"][1]//time[@datetime="2026-11-28"]'))->toBe(1);
 });
 
-it('is a framed card: the picture whole over its blurred copy, a bottom shade, a 3xl headline', function () {
+it('is a framed card: a photograph covers the card under a bottom shade, with a 3xl headline', function () {
     $html = renderSlider(2);
 
     expect(Dom::count($html, '//section[contains(@class, "h-hero")][contains(@class, "overflow-hidden")][contains(@class, "rounded-xl")][@data-slider]'))->toBe(1)
-        ->and(Dom::count($html, '//*[@data-slide-media][contains(@class, "absolute")][contains(@class, "inset-0")]//img[contains(@class, "media-main")]'))->toBe(2)
-        ->and(Dom::count($html, '//*[@data-slide-media]//img[@data-media-blur][@aria-hidden="true"]'))->toBe(2)
+        ->and(Dom::count($html, '//*[@data-slide-media][contains(@class, "absolute")][contains(@class, "inset-0")]//img[contains(@class, "object-cover")]'))->toBe(2)
+        ->and(Dom::count($html, '//img[@data-media-blur]'))->toBe(0)
         ->and(Dom::count($html, '//*[@data-slide-shade][@aria-hidden="true"][contains(@class, "shade-bottom")]'))->toBe(2)
         ->and(Dom::count($html, '//h2[contains(@class, "text-3xl")][contains(@class, "line-clamp-3")][contains(@class, "text-white")]'))->toBe(2)
-        ->and(Dom::count($html, '//img[not(@data-media-blur)][@sizes="(min-width: 64rem) 50rem, 100vw"]'))->toBe(2);
+        ->and(Dom::count($html, '//img[@sizes="(min-width: 64rem) 50rem, 100vw"]'))->toBe(2);
 });
 
-it('prints the excerpt for two lines and hides it on a phone, with a gold "Haberi oku" button look', function () {
+it('shows a poster whole beside or above its text, never under it', function () {
+    $slides = slides(2);
+    $slides[0]['imagePoster'] = true;
+
+    $html = Blade::render('<x-slider :slides="$slides" label="x" />', ['slides' => $slides]);
+
+    $poster = '//*[@data-slide-layout="poster"]';
+
+    expect(Dom::count($html, $poster))->toBe(1)
+        ->and(Dom::count($html, $poster.'//*[@data-slide-media]//img[@data-media-blur][@aria-hidden="true"]'))->toBe(1)
+        ->and(Dom::count($html, $poster.'//*[@data-slide-media]//img[not(@data-media-blur)][contains(@class, "object-contain")]'))->toBe(1)
+        ->and(Dom::count($html, $poster.'/*[@data-slide-text]//h2/a'))->toBe(1)
+        ->and(Dom::count($html, $poster.'//*[@data-slide-text]//img'))->toBe(0)
+        ->and(Dom::count($html, '//*[@data-slide-shade]'))->toBe(1);
+});
+
+it('cuts the excerpt with CSS line-clamp, for two lines and hidden on a phone, with a gold "Haberi oku" button look', function () {
     $html = renderSlider(2);
 
-    expect(Dom::count($html, '//p[contains(@class, "hidden")][contains(@class, "md:block")][contains(@class, "line-clamp-2")][contains(@class, "text-lg")]'))->toBe(2)
+    expect(Dom::count($html, '//p[contains(@class, "hidden")][contains(@class, "md:line-clamp-2")][contains(@class, "text-lg")]'))->toBe(2)
         ->and(Dom::count($html, '//span[@aria-hidden="true"][contains(@class, "bg-gold")][contains(@class, "min-h-12")][normalize-space()="Haberi oku"]'))->toBe(2);
 });
 

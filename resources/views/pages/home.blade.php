@@ -33,8 +33,9 @@
         'href' => $post->url(),
         'title' => $post->title,
         'date' => $post->published_at,
-        'excerpt' => $post->excerptText(),
+        'excerpt' => $post->excerptText(300),
         'imageSrc' => $post->coverUrl('1440'),
+        'imagePoster' => $post->coverIsPoster(),
         'imageSrcset' => $post->coverSrcset(),
         'imageAlt' => (string) $post->cover_alt,
     ])->all();
@@ -111,6 +112,7 @@
                                 :image-src="$spot['imageUrl']"
                                 :image-srcset="$spot['imageSrcset']"
                                 :image-alt="$spot['imageAlt']"
+                                :poster="$spot['imagePoster'] ?? false"
                                 :eager="! $hasSlider"
                                 :level="2"
                             />
