@@ -53,4 +53,12 @@ trait HasCoverImage
     {
         return $this->imageIsPoster('cover');
     }
+
+    /**
+     * Three-state poster information of the cover: null without a cover or with an unknown size.
+     */
+    public function coverPoster(): ?bool
+    {
+        return $this->imagePoster('cover');
+    }
 }

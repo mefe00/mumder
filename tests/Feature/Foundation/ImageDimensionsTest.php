@@ -268,6 +268,84 @@ it('completes a missing truncation flag with the command and lists the broken im
         ->assertSuccessful();
 });
 
+it('reports an unknown shape as null and a known one as a boolean', function () {
+    $post = Post::factory()->create();
+    expect($post->coverPoster())->toBeNull()->and($post->imagePoster('cover'))->toBeNull();
+
+    $media = dimensionsMedia($post, 'cover', 800, 1000, withoutDimensions: true);
+    file_put_contents($media->getPath(), 'not an image');
+    foreach (array_keys($media->generated_conversions ?? []) as $conversion) {
+        @unlink($media->getPath((string) $conversion));
+    }
+    expect($post->fresh()->coverPoster())->toBeNull();
+
+    $known = Post::factory()->create();
+    dimensionsMedia($known, 'cover', 800, 1000);
+    $photo = Post::factory()->create();
+    dimensionsMedia($photo, 'cover', 1200, 800);
+
+    expect($known->fresh()->coverPoster())->toBeTrue()
+        ->and($photo->fresh()->coverPoster())->toBeFalse();
+
+    $gallery = Gallery::factory()->create();
+    expect($gallery->coverPoster())->toBeNull();
+    dimensionsMedia(GalleryItem::factory()->create(['gallery_id' => $gallery->id, 'sort_order' => 1]), 'image', 800, 1000);
+    expect($gallery->fresh()->coverPoster())->toBeTrue();
+});
+
+it('marks an unreadable file once and does not read it again', function () {
+    $item = GalleryItem::factory()->create();
+    $media = dimensionsMedia($item, 'image', 100, 100, withoutDimensions: true);
+    file_put_contents($media->getPath(), 'not an image');
+    foreach (array_keys($media->generated_conversions ?? []) as $conversion) {
+        @unlink($media->getPath((string) $conversion));
+    }
+
+    expect($item->fresh()->imageRatio('image'))->toBeNull()
+        ->and($media->fresh()->getCustomProperty('dimensions_failed'))->toBeTrue();
+
+    // The file becomes readable, but the marker keeps requests from trying again.
+    imagepng(imagecreatetruecolor(300, 200), $media->getPath());
+    expect($item->fresh()->imageRatio('image'))->toBeNull()
+        ->and($item->fresh()->imageIsTruncated('image'))->toBeFalse()
+        ->and(MediaDimensions::stored($media->fresh()))->toBeNull();
+
+    // The command skips the marked media without measuring it...
+    $this->artisan('mumder:media-dimensions')
+        ->expectsOutputToContain('0 görsel ölçüldü, 1 görsel ölçülemedi')
+        ->assertSuccessful();
+    expect($media->fresh()->getCustomProperty('width'))->toBeNull();
+
+    // ...and --force tries it again, clearing the marker.
+    $this->artisan('mumder:media-dimensions', ['--force' => true])
+        ->expectsOutputToContain('1 görsel ölçüldü, 0 görsel ölçülemedi')
+        ->assertSuccessful();
+    expect($media->fresh()->getCustomProperty('width'))->toBe(300)
+        ->and($media->fresh()->getCustomProperty('dimensions_failed'))->toBeNull();
+});
+
+it('writes only the custom properties and keeps the keys and columns edited meanwhile', function () {
+    $item = GalleryItem::factory()->create();
+    $media = dimensionsMedia($item, 'image', 400, 300, withoutDimensions: true);
+    $stale = Media::query()->find($media->id);
+
+    // Someone else edits the alt text and the name while the stale copy is being measured.
+    Media::query()->whereKey($media->id)->update([
+        'name' => 'Yeni ad',
+        'custom_properties' => json_encode(['alt' => 'Yeni alt metni']),
+    ]);
+
+    expect(MediaDimensions::measureAndStore($stale))->toBeTrue();
+
+    $fresh = $media->fresh();
+    expect($fresh->getCustomProperty('alt'))->toBe('Yeni alt metni')
+        ->and($fresh->name)->toBe('Yeni ad')
+        ->and($fresh->getCustomProperty('width'))->toBe(400)
+        ->and($fresh->getCustomProperty('height'))->toBe(300)
+        ->and($fresh->getCustomProperty('truncated'))->toBeFalse()
+        ->and($stale->getCustomProperty('alt'))->toBe('Yeni alt metni');
+});
+
 it('adds the ratio keys to the home page events and gallery photos', function () {
     $homepage = new HomeContent(app(HomepageSettings::class));
 

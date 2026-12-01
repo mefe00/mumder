@@ -128,7 +128,7 @@ class HomeContent
      * (same file size and pixel size, e.g. one photo kept in two galleries): the first one stays. To still reach
      * the limit, more candidates than the limit are read.
      *
-     * @return list<array{url: string, srcset: string|null, alt: string, galleryTitle: string, galleryUrl: string|null, ratio: float|null, poster: bool}>
+     * @return list<array{url: string, srcset: string|null, alt: string, galleryTitle: string, galleryUrl: string|null, ratio: float|null, poster: bool|null}>
      */
     public function galleryPhotos(int $limit = 12): array
     {
@@ -177,7 +177,7 @@ class HomeContent
                     'galleryTitle' => $gallery->title,
                     'galleryUrl' => null,
                     'ratio' => $ratio,
-                    'poster' => $item->imageIsPoster('image'),
+                    'poster' => $item->imagePoster('image'),
                 ];
             }
 
@@ -238,7 +238,7 @@ class HomeContent
     /**
      * Up to three upcoming published events; when there are none, the three most recent past ones.
      *
-     * @return list<array{title: string, url: string, startsAt: CarbonInterface, endsAt: CarbonInterface|null, location: string|null, imageUrl: string|null, imageSrcset: string|null, imageAlt: string, upcoming: bool, imageRatio: float|null, imagePoster: bool}>
+     * @return list<array{title: string, url: string, startsAt: CarbonInterface, endsAt: CarbonInterface|null, location: string|null, imageUrl: string|null, imageSrcset: string|null, imageAlt: string, upcoming: bool, imageRatio: float|null, imagePoster: bool|null}>
      */
     public function events(int $limit = 3): array
     {
@@ -257,7 +257,7 @@ class HomeContent
             'imageAlt' => filled($event->cover_alt) ? $event->cover_alt : $event->title,
             'upcoming' => $isUpcoming,
             'imageRatio' => $event->coverRatio(),
-            'imagePoster' => $event->coverIsPoster(),
+            'imagePoster' => $event->coverPoster(),
         ])->values()->all();
     }
 

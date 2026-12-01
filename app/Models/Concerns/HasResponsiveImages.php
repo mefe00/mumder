@@ -105,7 +105,7 @@ trait HasResponsiveImages
         $size = MediaDimensions::stored($media);
 
         if ($size === null) {
-            if (! MediaDimensions::measureAndStore($media)) {
+            if (MediaDimensions::failed($media) || ! MediaDimensions::measureAndStore($media)) {
                 return null;
             }
 
@@ -127,6 +127,15 @@ trait HasResponsiveImages
     }
 
     /**
+     * Three-state poster information: null when there is no image or its size is unknown (the front end then shows
+     * the image whole), else the result of imageIsPoster().
+     */
+    public function imagePoster(string $collection): ?bool
+    {
+        return $this->imageRatio($collection) === null ? null : $this->imageIsPoster($collection);
+    }
+
+    /**
      * Whether the first image of the collection is a cut-off upload (a flat grey lower part, see MediaDimensions).
      * A flag that was never recorded is measured once and saved; false without media or when it cannot be judged.
      */
@@ -141,7 +150,7 @@ trait HasResponsiveImages
         $truncated = MediaDimensions::storedTruncated($media);
 
         if ($truncated === null) {
-            if (! MediaDimensions::storeTruncated($media)) {
+            if (MediaDimensions::failed($media) || ! MediaDimensions::storeTruncated($media)) {
                 return false;
             }
 

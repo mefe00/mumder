@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use GdImage;
+use Illuminate\Support\Facades\DB;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Throwable;
 
@@ -133,24 +134,37 @@ class MediaDimensions
     }
 
     /**
+     * True when an earlier attempt could not read the file: it is not tried again while serving requests
+     * (only `mumder:media-dimensions --force` retries it).
+     */
+    public static function failed(Media $media): bool
+    {
+        return $media->getCustomProperty('dimensions_failed') === true;
+    }
+
+    /**
      * Measures the file and saves its size and truncation flag on the media; false when it could not be measured.
+     * An unreadable file is marked (`dimensions_failed`) so that it is not measured again on every request.
      */
     public static function measureAndStore(Media $media): bool
     {
         try {
             $size = self::measure($media);
         } catch (Throwable) {
-            return false;
+            $size = null;
         }
 
         if ($size === null) {
+            self::updateProperties($media, ['dimensions_failed' => true]);
+
             return false;
         }
 
-        $media->setCustomProperty('width', $size[0]);
-        $media->setCustomProperty('height', $size[1]);
-        $media->setCustomProperty('truncated', self::measureTruncated($media));
-        $media->save();
+        self::updateProperties($media, [
+            'width' => $size[0],
+            'height' => $size[1],
+            'truncated' => self::measureTruncated($media),
+        ], ['dimensions_failed']);
 
         return true;
     }
@@ -161,16 +175,47 @@ class MediaDimensions
      */
     public static function storeTruncated(Media $media): bool
     {
-        $path = self::readablePath($media);
-
-        if ($path === null) {
+        if (self::readablePath($media) === null) {
             return false;
         }
 
-        $media->setCustomProperty('truncated', self::measureTruncated($media));
-        $media->save();
+        self::updateProperties($media, ['truncated' => self::measureTruncated($media)]);
 
         return true;
+    }
+
+    /**
+     * Writes only the custom_properties column, merged into the value in the database (not the possibly stale copy
+     * held by the model), so a concurrent edit of another key (e.g. the alt text) or of another column is not lost.
+     *
+     * @param  array<string, mixed>  $set
+     * @param  list<string>  $forget
+     */
+    private static function updateProperties(Media $media, array $set, array $forget = []): void
+    {
+        if (! $media->exists) {
+            return;
+        }
+
+        $merged = DB::transaction(function () use ($media, $set, $forget): array {
+            $current = $media->newQuery()->whereKey($media->getKey())->lockForUpdate()->first(['id', 'custom_properties']);
+            $properties = $current !== null ? ($current->custom_properties ?? []) : ($media->custom_properties ?? []);
+
+            foreach ($forget as $key) {
+                unset($properties[$key]);
+            }
+
+            $properties = array_merge($properties, $set);
+
+            $media->newQuery()->whereKey($media->getKey())->toBase()->update([
+                'custom_properties' => json_encode($properties, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            ]);
+
+            return $properties;
+        });
+
+        $media->custom_properties = $merged;
+        $media->syncOriginalAttribute('custom_properties');
     }
 
     private static function measureTruncated(Media $media): bool

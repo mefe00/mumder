@@ -12,7 +12,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * Measures the images that were added before dimensions were recorded (e.g. by the legacy import) and flags the
  * truncated ones (cut-off uploads with a flat grey lower part).
  * Safe to run again: media that already has a size and a truncation flag is skipped unless --force is given;
- * a missing flag alone is filled in without measuring the size again.
+ * a missing flag alone is filled in without measuring the size again, and a file that could not be read is
+ * marked and only tried again with --force.
  */
 class MediaDimensions extends Command
 {
@@ -36,7 +37,12 @@ class MediaDimensions extends Command
                 foreach ($items as $media) {
                     $hasSize = Dimensions::stored($media) !== null;
 
-                    if ($force || ! $hasSize) {
+                    if ($force) {
+                        Dimensions::measureAndStore($media) ? $measured++ : $failed++;
+                    } elseif (! $hasSize && Dimensions::failed($media)) {
+                        // Marked as unreadable earlier: only --force tries it again.
+                        $failed++;
+                    } elseif (! $hasSize) {
                         Dimensions::measureAndStore($media) ? $measured++ : $failed++;
                     } elseif (Dimensions::storedTruncated($media) === null) {
                         Dimensions::storeTruncated($media) ? $flagged++ : $failed++;

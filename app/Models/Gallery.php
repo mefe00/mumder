@@ -88,6 +88,14 @@ class Gallery extends Model implements HasMedia, Previewable
         return $this->firstItem()?->imageIsPoster('image') ?? false;
     }
 
+    /**
+     * Three-state poster information of the cover: null for an empty gallery or an unknown size.
+     */
+    public function coverPoster(): ?bool
+    {
+        return $this->firstItem()?->imagePoster('image');
+    }
+
     private function firstItem(): ?GalleryItem
     {
         return match (true) {
