@@ -7,7 +7,11 @@
     beside the short quotation, then the letter (never cut), and under a gold line the name and title from the settings, only when the
     body does not name the president itself. Without $president: a gold quotation mark over the letter. $president['url'] is this page
     itself: no link. $hasBody comes from PageData (false for an empty body or the seeder's stand-in text).
-    A page without a body of its own shows the empty state: the only template that does.
+    A page without a body of its own shows the empty state: the only template that does, unless it is a group page (a top-level
+    page with pages under it, such as Hakkımızda or Burs): then the pages under it stand as a grid of white cards in a nav, full
+    width and without the section menu (it would repeat the same links). A card is the page's title in serif (the whole card is
+    one link, it lifts on hover), the item's optional "description" when the section nav carries one, and an arrow at the bottom right.
+    The empty state stays for a page with neither a body nor pages under it.
 --}}
 @php
     $letter = $page->slug === 'baskandan-mesaj';
@@ -17,10 +21,36 @@
 
     // The signature from the settings is printed only when the body does not name the president itself: no double signature, and the
     // body is never cut.
+    $hubItems = (! $hasBody && $president === null && count($breadcrumbs) === 2)
+        ? array_values(array_filter($sectionNav, fn (array $item): bool => $item['url'] !== '/'.$page->slug))
+        : [];
+    $hub = $hubItems !== [];
+
     $signed = $president !== null && $hasBody && mb_stripos(strip_tags($body), $president['name']) === false;
 @endphp
-<x-page-shell :page="$page" :breadcrumbs="$breadcrumbs" :section-nav="$sectionNav">
-    @if ($hasBody || $president !== null)
+<x-page-shell :page="$page" :breadcrumbs="$breadcrumbs" :section-nav="$hub ? [] : $sectionNav">
+    @if ($hub)
+        <nav data-hub aria-label="{{ $page->title }} bölümü sayfaları">
+            <ul role="list" class="grid items-stretch gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+                @foreach ($hubItems as $item)
+                    <li class="flex min-w-0">
+                        <div class="group relative flex min-h-40 w-full flex-col rounded-lg bg-white p-6 shadow-card ring-1 ring-line-cool lift md:p-7">
+                            <span aria-hidden="true" class="title-bar"></span>
+                            <p class="mt-4 font-serif text-xl font-semibold break-words text-navy">
+                                <a href="{{ $item['url'] }}" class="stretch focus-visible:outline-none">{{ $item['label'] }}</a>
+                            </p>
+                            @if (filled($item['description'] ?? null))
+                                <p class="mt-2 text-base break-words text-ink-muted">{{ $item['description'] }}</p>
+                            @endif
+                            <span aria-hidden="true" class="mt-auto flex justify-end pt-5 text-navy">
+                                <x-icon name="arrow-right" class="nudge size-6" />
+                            </span>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        </nav>
+    @elseif ($hasBody || $president !== null)
         <article @class(['rounded-xl bg-white p-6 shadow-card ring-1 ring-line-cool md:p-10 lg:p-12', 'mx-auto max-w-4xl' => ! $hasNav])>
             @if ($president !== null)
                 <div data-president class="grid items-center gap-8 md:grid-cols-12 md:gap-10">

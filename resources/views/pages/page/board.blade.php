@@ -2,7 +2,7 @@
     Fixed page, template "board": the members of one board (Yönetim, Denetim, İstişare Kurulu).
     Data: $page, $body (cleaned HTML), $breadcrumbs, $sectionNav, $board (?Board), $members (list of name, role, isChair, termStart, termEnd,
     photoUrl, photoSrcset, photoAlt, person).
-    The chair stands first on a wide card (portrait, name, role, term); the rest are a grid of person cards. A person without a photograph
+    The chair stands first on a wide card (portrait, name, role, term); the rest are a grid of portrait person cards (4 across from 1024 px, 3 from 768, 2 on a phone). A person without a photograph
     has initials on sky, never an empty box. The board's own description (rich text) opens the page under the page text.
 --}}
 @php
@@ -57,10 +57,10 @@
             @endforeach
 
             @if ($others !== [])
-                <x-grid cols="3" mobile="2" class="mt-10">
+                <x-grid cols="4" mobile="2" class="mt-10">
                     @foreach ($others as $member)
                         <li>
-                            <x-person-card :name="$member['name']" :role="$member['role']" :photo-src="$member['photoUrl']" :photo-srcset="$member['photoSrcset']" :photo-alt="$member['photoAlt']" />
+                            <x-person-card shape="portrait" :name="$member['name']" :role="$member['role']" :photo-src="$member['photoUrl']" :photo-srcset="$member['photoSrcset']" :photo-alt="$member['photoAlt']" />
                         </li>
                     @endforeach
                 </x-grid>

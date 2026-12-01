@@ -1,8 +1,9 @@
 {{--
     The header band of an inner page: breadcrumb, the gold bar (with the section name beside it), the page's one H1 (3xl serif)
     and a one-line lead. The band runs up under the floating header (the pill sits on it) and has rounded bottom corners (24 px).
-    Short but not bare: content plus 40 px below. On a wide screen two soft circles lean into its right corner (or a picture,
-    when one is given); they are shapes, not ornaments that mean anything, and are hidden from assistive technology.
+    Short but not bare: content plus 40 px below. The sky tone is a soft diagonal gradient (sky at the top left, fading to white at
+    the bottom right) over a fine cool line under the rounded edge; the navy tone keeps its dark gradient (ground-deep). There are no
+    shapes in the band: a picture (when one is given) is the only thing on its right side, and the gold bar is its only ornament.
 
     title        the page title; the one H1 of the page.
     lead         optional one-line description.
@@ -30,12 +31,7 @@
     $hasImage = filled($imageSrc);
 @endphp
 
-<header {{ $attributes->class(['relative overflow-hidden rounded-b-xl', '-mt-(--header-block) pt-(--header-block)' => $underHeader, 'bg-sky' => ! $dark, 'ground-deep text-white' => $dark]) }} @if ($dark) data-surface="dark" @endif>
-    @unless ($hasImage)
-        <div aria-hidden="true" data-header-shape class="pointer-events-none absolute -right-20 -bottom-40 hidden size-112 rounded-full lg:block {{ $dark ? 'bg-white/5' : 'bg-white/60' }}"></div>
-        <div aria-hidden="true" data-header-shape class="pointer-events-none absolute right-48 -bottom-24 hidden size-48 rounded-full lg:block {{ $dark ? 'bg-gold/15' : 'bg-sand' }}"></div>
-    @endunless
-
+<header {{ $attributes->class(['relative overflow-hidden rounded-b-xl', '-mt-(--header-block) pt-(--header-block)' => $underHeader, 'bg-linear-to-br from-sky from-40% to-white border-b border-line-cool' => ! $dark, 'ground-deep text-white' => $dark]) }} @if ($dark) data-surface="dark" @endif>
     <x-container class="relative pt-6 pb-10 md:pt-8 md:pb-12">
         <div @class(['lg:grid lg:grid-cols-12 lg:items-center lg:gap-12' => $hasImage])>
             <div @class(['min-w-0', 'lg:col-span-7' => $hasImage])>

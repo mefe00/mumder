@@ -3,6 +3,8 @@
     Without a photo the initials of the name stand on a sky surface; there is never a broken image or an empty box.
 
     shape  card (default): a square photo with rounded corners (16 px) and a layered shadow, name and role under it, left-aligned.
+           portrait: the same card with a 4:5 upright photo (the board pages: four across on a wide screen, so the page stays short);
+           the initials placeholder keeps the same 4:5 box.
            round: a round portrait with a ring, name and role centred under it (the home page's "Değerli Mezunlarımız"; at most 11 rem wide).
     Both shapes work on a light ground and inside a dark surface (data-surface="dark"): the text and the ring turn light there.
 
@@ -13,10 +15,12 @@
 
 @php
     $round = match ($shape) {
-        'card' => false,
+        'card', 'portrait' => false,
         'round' => true,
         default => throw new \InvalidArgumentException("Unknown person card shape [{$shape}]."),
     };
+
+    $ratio = $shape === 'portrait' ? 'aspect-4/5' : 'aspect-square';
 
     $frame = $round
         ? 'mx-auto w-full max-w-44 rounded-full ring-2 ring-navy-line ring-offset-4 ring-offset-paper transition-shadow duration-200 group-hover:ring-gold in-data-[surface=dark]:ring-white/85 in-data-[surface=dark]:ring-offset-navy-dark in-data-[surface=dark]:group-hover:ring-gold'
@@ -29,7 +33,7 @@
     'items-center text-center' => $round,
 ]) }}>
     @if (filled($photoSrc))
-        <div data-person-photo @class(['aspect-square overflow-hidden bg-sky', $frame])>
+        <div data-person-photo @class(['overflow-hidden bg-sky', $ratio, $frame])>
             <x-image
                 :src="$photoSrc"
                 :srcset="$photoSrcset"
@@ -39,7 +43,7 @@
             />
         </div>
     @else
-        <div data-initials aria-hidden="true" @class(['flex aspect-square items-center justify-center bg-sky font-serif text-3xl font-semibold text-navy', $frame])><x-initials :name="$name" /></div>
+        <div data-initials aria-hidden="true" @class(['flex items-center justify-center bg-sky font-serif text-3xl font-semibold text-navy', $ratio, $frame])><x-initials :name="$name" /></div>
     @endif
 
     <div @class(['min-w-0', 'mt-4' => ! $round, 'mt-6' => $round])>
