@@ -4,8 +4,9 @@
 
     variant  inline (default): the quotation (2xl serif, navy, at most 896 px wide), then a round photo (96 px, 112 px from
              768 px) beside the name. Without a photo the initials stand in the circle (<x-initials>).
-             portrait: a split row (direction D): a tall portrait (4/5, rounded xl, 240 px on a phone and centred, 320 px from 1024 px)
-             with a gold block pushed out behind it to the lower right (the same look as the president on /hakkimizda/baskandan-mesaj),
+             portrait: a split row (direction D): a round portrait (square box, rounded full, 240 px on a phone and centred, 320 px from 1024 px;
+             the photo is scaled up 10 % to cut off the white ring that is part of the source file)
+             with a gold disc pushed out behind it to the lower right (the same look as the president on /hakkimizda/baskandan-mesaj),
              beside it the gold bar, the section heading (title), the quotation (quote size) and the caption
              under a gold line. Needs title; level sets its heading level (default 2); id its id. Without a photo, initials on a navy
              ground fill the portrait. Use it inside a <x-container>; the caller names the section with the same id.
@@ -26,10 +27,10 @@
 @if ($variant === 'portrait')
     <div {{ $attributes->class('flex flex-col items-center gap-10 lg:flex-row lg:gap-16') }}>
         <div class="relative w-full max-w-60 shrink-0 pr-3 pb-3 lg:w-80 lg:max-w-none lg:pr-4 lg:pb-4">
-            <div aria-hidden="true" class="absolute top-4 right-0 bottom-0 left-4 rounded-xl bg-gold"></div>
-            <div data-quote-photo class="relative aspect-4/5 overflow-hidden rounded-xl bg-navy-dark shadow-lift">
+            <div aria-hidden="true" class="absolute top-4 right-0 bottom-0 left-4 rounded-full bg-gold"></div>
+            <div data-quote-photo class="relative aspect-square overflow-hidden rounded-full bg-navy-dark shadow-lift">
                 @if (filled($photoSrc))
-                    <x-image :src="$photoSrc" sizes="(min-width: 64rem) 20rem, 15rem" :alt="$photoAlt ?? ''" class="size-full object-cover object-top" />
+                    <x-image :src="$photoSrc" sizes="(min-width: 64rem) 20rem, 15rem" :alt="$photoAlt ?? ''" class="size-full scale-110 object-cover object-center" />
                 @else
                     <div data-initials aria-hidden="true" class="ground-deep flex size-full items-center justify-center font-serif text-glyph font-semibold text-gold-light"><x-initials :name="$name" /></div>
                 @endif

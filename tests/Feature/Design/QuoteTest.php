@@ -47,11 +47,18 @@ it('is at most 896 px wide', function () {
     expect(Blade::render('<x-quote text="A" name="B" />'))->toContain('max-w-4xl');
 });
 
-it('draws the portrait variant as a 4/5 portrait with a gold block behind it, like the president page', function () {
+it('draws the portrait variant as a round portrait with a gold disc behind it, like the president page', function () {
     $html = Blade::render('<x-quote variant="portrait" title="Başkan\'dan Mesaj" text="Alıntı" name="Ayşe Yılmaz" photo-src="/foto.webp" photo-alt="Ayşe Yılmaz, Başkan" />');
 
-    expect(Dom::count($html, '//*[@data-quote-photo][contains(@class, "aspect-4/5")][contains(@class, "rounded-xl")]//img[@alt="Ayşe Yılmaz, Başkan"]'))->toBe(1)
-        ->and(Dom::count($html, '//*[@aria-hidden="true"][contains(@class, "bg-gold")][contains(@class, "rounded-xl")]'))->toBe(1)
+    expect(Dom::count($html, '//*[@data-quote-photo][contains(@class, "aspect-square")][contains(@class, "rounded-full")][contains(@class, "overflow-hidden")]//img[@alt="Ayşe Yılmaz, Başkan"][contains(@class, "scale-110")]'))->toBe(1)
+        ->and(Dom::count($html, '//*[@aria-hidden="true"][contains(@class, "bg-gold")][contains(@class, "rounded-full")]'))->toBe(1)
         ->and(Dom::count($html, '//blockquote/p[contains(@class, "text-quote")]'))->toBe(1)
         ->and(Dom::count($html, '//h2[normalize-space()="Başkan\'dan Mesaj"]'))->toBe(1);
+});
+
+it('draws the initials of the portrait variant inside the round frame', function () {
+    $html = Blade::render('<x-quote variant="portrait" title="Başkan\'dan Mesaj" text="Alıntı" name="Av. ilker ışık" />');
+
+    expect(Dom::count($html, '//*[@data-quote-photo][contains(@class, "rounded-full")]//*[@data-initials][@aria-hidden="true"]'))->toBe(1)
+        ->and(Dom::count($html, '//img'))->toBe(0);
 });

@@ -55,10 +55,10 @@
             @if ($president !== null)
                 <div data-president class="grid items-center gap-8 md:grid-cols-12 md:gap-10">
                     <div class="relative mx-auto w-full max-w-60 pr-3 pb-3 md:col-span-4 md:max-w-none">
-                        <div aria-hidden="true" class="absolute top-4 right-0 bottom-0 left-4 rounded-xl bg-gold"></div>
-                        <div data-president-photo class="relative aspect-4/5 overflow-hidden rounded-xl bg-navy-dark shadow-lift">
+                        <div aria-hidden="true" class="absolute top-4 right-0 bottom-0 left-4 rounded-full bg-gold"></div>
+                        <div data-president-photo class="relative aspect-square overflow-hidden rounded-full bg-navy-dark shadow-lift">
                             @if (filled($president['photoUrl']))
-                                <x-image :src="$president['photoUrl']" sizes="(min-width: 48rem) 15rem, 15rem" :alt="$president['name'].', '.$president['title']" :eager="true" class="size-full object-cover object-top" />
+                                <x-image :src="$president['photoUrl']" sizes="(min-width: 48rem) 15rem, 15rem" :alt="$president['name'].', '.$president['title']" :eager="true" class="size-full scale-110 object-cover object-center" />
                             @else
                                 <div data-initials aria-hidden="true" class="ground-deep flex size-full items-center justify-center font-serif text-glyph font-semibold text-gold-light"><x-initials :name="$president['name']" /></div>
                             @endif
