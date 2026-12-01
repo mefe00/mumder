@@ -27,7 +27,7 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | 2 | İkonlar kaldırılsın (yalnız işlevsel ikon) | F4 | — | Tamam | 446b7a0 |
 | 3 | Hareketli giriş videosu kaldırılsın | F4 | — | Tamam | 446b7a0 |
 | 4 | Referans site İlim Yayma | F4 | — | Tamam | 3a26ff6 |
-| 5 | Yeni logo: menü, footer, favicon | F2 (ayar alanı) · F4 | ★ Logo (SVG) ve favicon | Sürüyor (F4 bileşeni hazır: koyu ve açık logo alanı) | da9ddce |
+| 5 | Yeni logo: menü, footer, favicon | F2 (ayar alanı) · F4 · F5 | ★ Favicon | Sürüyor (resmi logo seti SVG olarak header ve footer'da; panelden yüklenen logo önceliklidir. Favicon kaldı) | da9ddce, 93019f4 |
 
 ### Üst menü
 
@@ -243,10 +243,15 @@ Bir maddede birden çok faz yazıyorsa altyapı ilk fazda, görünen sonuç son 
 | F7 (güvenlik): eski görsel adresi çözümünde istek yolu için uzunluk sınırı yok (istek sınırlamasıyla birlikte ele alınacak) | Faz 3 son inceleme (2026-11-29) | F7'de yapılacak | — |
 | F5 (Faz 4'ten): ana sayfanın tek H1'i belirlenecek (kayan alan başlığı h2; görünür ya da görsel olarak gizli bir H1) | Faz 4 son inceleme (2026-11-30) | Tamam | ce1b453 |
 | F5 (Faz 4'ten): haber adresi `Post::url()` içinde elle yazılı (`/medya/haberler/{slug}`); haber rotası kurulunca rota adına geçecek. Vitrindeki `PreviewContent` ana sayfa denetleyicisine taşınacak ya da yeniden yazılacak | Faz 4 (2026-11-30) | Tamam | 6c44039 |
-| F5 (Faz 4'ten): JS kapalıyken mega menü, açılır listeler ve mobil çekmece açılmaz (`x-cloak`); alt sayfalara yalnız üst başlığın sayfası ve footer'dan ulaşılır. Üst başlık sayfalarında alt sayfa listesi olacak | Faz 4 bütün inceleme (2026-11-30) | F5'te sayfa şablonlarıyla | — |
+| F5 (Faz 4'ten): JS kapalıyken mega menü, açılır listeler ve mobil çekmece açılmaz (`x-cloak`); alt sayfalara yalnız üst başlığın sayfası ve footer'dan ulaşılır. Üst başlık sayfalarında alt sayfa listesi olacak | Faz 4 bütün inceleme (2026-11-30) | Tamam (gövdesi boş grup sayfası alt sayfa kartlarını listeler; açıklama sayfanın SEO açıklamasından) | 0021f83, d5e48c3 |
 | İçerik (Faz 4'ten): başkanın fotoğrafı kaynakta yuvarlak kırpılmış; panelden kare yüklenmeli. Footer'daki kurum tam unvanı ve adresi (`{{KURUM_TAM_UNVANI}}`, `{{KURUM_ADRESI}}`) ayarlardan doldurulmalı; yer tutucuyla yayına çıkılmaz | Faz 4 (2026-11-30) | İçerik (müşteri girdisi ★ adres) | — |
 | Inter `cv05` (kuyruklu l) gereksinimi kaldırıldı; Fontsource Inter dosyalarında bu varyant yok | Efe kararı (2026-11-30) | Tamam | ce1b453 |
 | Yazı ölçeğine tek ek kademe: `--text-4xl` 56/40 px (Efe onayı 2026-11-30; F5'te SPEC §5 yeni ölçeğiyle büyütüldü), yalnız Sayılarla rakamları ve görselsiz kayan alan başlığı (SPEC §5 14–40 ölçeğinden bilinçli sapma, Efe'nin karakter yönergesi) | Efe yönergesi (2026-11-30) | Tamam | `446b7a0` |
+| Tasarım turu (Efe, 2026-12-01: "daha çok şey bekliyorum"): görsel oranı ölçülür; afiş (oran < 1.2) ve çok geniş banner (≥ 2.0) kırpılmadan lacivert zeminde, fotoğraf tam kadraj gösterilir. Hero afişte bölünmüş düzen. Footer dört bölüm. İç sayfa başlığındaki yarım daireler kalktı. Yönetim Kurulu 4 sütun. Neler Sunuyoruz numaralı liste. Kurum logoları renkli. Başkan portresi daire. Plan: `docs/superpowers/plans/2026-12-01-tasarim-turu.md` | Efe yönergesi (2026-12-01) | Tamam | 6930299 … 309ced3 |
+| Güvenlik: filament/* 5.12.0 → 5.12.3 (2026-11-28 bildirimleri; CI `composer audit` kırmızıydı) | CI (2026-12-01) | Tamam | 6e31334 |
+| İçerik: eski siteden gelen 13 galeri fotoğrafının alt kısmı düz gri (kaynak dosya bozuk): "30. YIL İFTARI" #50, #58, #61, #74, #82, #86, #96, #99; "MÜMDER 30. YIL İFTARI" #152, #158, #162, #167, #171. Ana sayfa seçkisinden otomatik elenir; galeri sayfasında görünür, editör yenisini yüklemeli. Liste: `php artisan mumder:media-dimensions` | Tasarım turu (2026-12-01) | İçerik | 1a835c5 |
+| İçerik: "MÜMDER Genel Kurul Duyurusu" kapağı oranı 1.26 olan bir logo görseli; fotoğraf sayılıp kırpılıyor. Kapak olarak gerçek bir fotoğraf ya da afiş yüklenmeli. Bazı anlaşmalı kurumların "logosu" dükkân fotoğrafı | Tasarım turu (2026-12-01) | İçerik | — |
+| İçerik: grup sayfası kartlarında açıklama için alt sayfaların SEO açıklaması panelden doldurulmalı (şu an 17 sayfanın hiçbirinde yok) | Tasarım turu (2026-12-01) | İçerik | d5e48c3 |
 
 ## Açık noktalar
 
