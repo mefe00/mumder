@@ -29,6 +29,7 @@
                                 :image-src="$story->coverUrl()"
                                 :image-srcset="$story->coverSrcset()"
                                 :image-alt="(string) $story->cover_alt"
+                                :poster="filled($story->coverUrl()) ? $story->coverIsPoster() : null"
                             />
                         </li>
                     @endforeach

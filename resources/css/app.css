@@ -327,6 +327,22 @@
         transform: scale(1.3);
     }
 
+    /*
+     * A poster or logo (poster === true): the blurred copy stays but is darkened with navy, so no pale bands show
+     * around the picture. The tint sits between the blurred copy and the picture.
+     */
+    .media-poster {
+        background: var(--color-navy-deep);
+    }
+
+    .media-poster::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: color-mix(in srgb, var(--color-navy-deep) 62%, transparent);
+    }
+
     .media-main {
         width: 100%;
         height: 100%;

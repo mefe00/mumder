@@ -38,6 +38,7 @@
                 :image-src="$feature->coverUrl('1440')"
                 :image-srcset="$feature->coverSrcset()"
                 :image-alt="(string) $feature->cover_alt"
+                :poster="filled($feature->coverUrl()) ? $feature->coverIsPoster() : null"
                 :eager="$eager"
                 :level="$level"
             />
@@ -55,6 +56,7 @@
                             :image-src="$post->coverUrl('960')"
                             :image-srcset="$post->coverSrcset()"
                             :image-alt="(string) $post->cover_alt"
+                            :poster="filled($post->coverUrl()) ? $post->coverIsPoster() : null"
                             :level="$level"
                         />
                     </li>

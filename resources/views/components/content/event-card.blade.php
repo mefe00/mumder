@@ -17,19 +17,25 @@
     $hasTime = $start->format('H:i') !== '00:00';
     $span = $end !== null && ! $end->isSameDay($start);
     $hasCover = filled($event->coverUrl());
+    // A poster stays whole over a navy-tinted blurred copy; a photo fills the frame (see <x-card poster>).
+    $isPoster = $hasCover && $event->coverIsPoster();
+    $isPhoto = $hasCover && ! $isPoster && $event->coverRatio() !== null;
+    $mainClass = \Illuminate\Support\Arr::toCssClasses(['media-main transition-transform duration-200 motion-safe:group-hover:scale-103', 'object-cover' => $isPhoto]);
 @endphp
 
 <article data-event-card @class(['group relative flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-card ring-1 ring-line-cool lift md:flex-row'])>
     @if ($hasCover)
-        <div class="media-frame aspect-16/10 md:order-last md:aspect-auto md:w-2/5 md:shrink-0 lg:w-1/3">
-            <x-image :src="$event->coverUrl()" :srcset="$event->coverSrcset()" alt="" aria-hidden="true" data-media-blur class="media-blur" />
+        <div @class(['media-frame md:order-last md:aspect-auto md:w-2/5 md:shrink-0 lg:w-1/3', 'media-poster aspect-4/3' => $isPoster, 'aspect-16/10' => ! $isPoster])>
+            @unless ($isPhoto)
+                <x-image :src="$event->coverUrl()" :srcset="$event->coverSrcset()" alt="" aria-hidden="true" data-media-blur class="media-blur" />
+            @endunless
             <x-image
                 :src="$event->coverUrl()"
                 :srcset="$event->coverSrcset()"
                 sizes="(min-width: 64rem) 25rem, (min-width: 48rem) 40vw, 100vw"
                 :alt="(string) $event->cover_alt"
                 :redundant-with="$event->title"
-                class="media-main transition-transform duration-200 motion-safe:group-hover:scale-103"
+                :class="$mainClass"
             />
         </div>
     @endif

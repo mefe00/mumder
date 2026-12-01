@@ -10,8 +10,12 @@
     variant="spot"      a tall teaser for the side of a hero (the latest or next event): the picture fills the space above, then a
                         label chip, the title, the date and the place, and the closing words (cta) in text. Needs label; meta and cta are optional.
 
-    A picture is shown whole, never cropped (posters and logos are common): the same picture, blurred, fills the box around it and
-    the picture itself is object-contain. The blurred copy is aria-hidden, empty alt, marked data-media-blur.
+    poster     what the picture is (null = unknown, true = a poster or logo, false = a photo; the models know it: coverIsPoster()).
+               false: the photo fills the frame (object-cover), no blurred copy.
+               true:  shown whole, never cropped (object-contain); the frame behind it is its own blurred copy darkened with navy
+                      (.media-poster), so no pale bands. The feature card narrows its picture side to 2/5, the spot gets a squarer frame.
+               null:  as before: shown whole over a blurred copy on white.
+    The blurred copy is aria-hidden, empty alt, marked data-media-blur.
     Without an image the card turns typographic: navy surface, white serif title (2xl, feature 3xl), date and excerpt in
     navy-line, date, title and excerpt as one block centred in the card, and no empty picture box. Cards in one grid keep the same height (h-full, flex-col);
     title and excerpt stop at three lines.
@@ -39,6 +43,7 @@
     'label' => null,
     'meta' => null,
     'cta' => null,
+    'poster' => null,
 ])
 
 @php
@@ -50,6 +55,8 @@
     $compact = $variant === 'compact';
     $feature = $variant === 'feature';
     $spot = $variant === 'spot';
+    $isPoster = $poster === true;
+    $isPhoto = $poster === false;
 
     $day = $date === null ? null : \Illuminate\Support\Carbon::instance($date)->timezone('Europe/Istanbul');
 
@@ -69,6 +76,13 @@
         $hasImage => 'text-xl',
         default => 'text-2xl',
     };
+
+    $mainClass = \Illuminate\Support\Arr::toCssClasses([
+        'media-main transition-transform duration-200 motion-safe:group-hover:scale-103 motion-safe:group-has-focus-visible:scale-103',
+        'object-cover' => $isPhoto,
+        // The feature poster must not stretch the card to its own height: the picture lies inside the frame, the text sets the height.
+        '@2xl:absolute @2xl:inset-0' => $feature && $isPoster,
+    ]);
 
     $rootClasses = [
         'group relative flex h-full rounded-lg shadow-card lift',
@@ -93,15 +107,21 @@
     @if ($hasImage)
         <div
             data-card-media
+            @if ($poster !== null) data-poster="{{ $isPoster ? 'true' : 'false' }}" @endif
             @class([
                 'media-frame',
-                'aspect-16/10' => ! $compact && ! $spot,
-                'aspect-16/10 @2xl:aspect-auto @2xl:min-h-72 @2xl:w-3/5 @2xl:shrink-0' => $feature,
+                'media-poster' => $isPoster,
+                'aspect-16/10' => ! $compact && ! $spot && ! $feature,
+                'aspect-16/10 @2xl:aspect-auto @2xl:min-h-72 @2xl:w-3/5 @2xl:shrink-0' => $feature && ! $isPoster,
+                'aspect-4/3 @2xl:aspect-auto @2xl:min-h-96 @2xl:w-2/5 @2xl:shrink-0' => $feature && $isPoster,
                 'aspect-4/3 w-28 shrink-0 rounded-md sm:w-40' => $compact,
-                'aspect-4/3 md:aspect-auto md:w-2/5 md:shrink-0 lg:min-h-0 lg:w-auto lg:flex-1' => $spot,
+                'aspect-4/3 md:aspect-auto md:w-2/5 md:shrink-0 lg:min-h-0 lg:w-auto lg:flex-1' => $spot && ! $isPoster,
+                'aspect-square md:aspect-auto md:w-2/5 md:shrink-0 lg:min-h-0 lg:w-auto lg:flex-1' => $spot && $isPoster,
             ])
         >
-            <x-image :src="$imageSrc" alt="" aria-hidden="true" data-media-blur class="media-blur" />
+            @unless ($isPhoto)
+                <x-image :src="$imageSrc" alt="" aria-hidden="true" data-media-blur class="media-blur" />
+            @endunless
             <x-image
                 :src="$imageSrc"
                 :srcset="$imageSrcset"
@@ -109,7 +129,7 @@
                 :alt="$imageAlt ?? ''"
                 :redundant-with="$title"
                 :eager="$eager"
-                class="media-main transition-transform duration-200 motion-safe:group-hover:scale-103 motion-safe:group-has-focus-visible:scale-103"
+                :class="$mainClass"
             />
         </div>
     @endif

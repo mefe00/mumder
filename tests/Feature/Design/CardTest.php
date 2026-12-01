@@ -46,6 +46,28 @@ it('shows a picture whole: its blurred copy fills the box and the picture is obj
         ->and(Dom::count($html, '//*[@data-card-media]//img[not(@data-media-blur)][contains(@class, "media-main")]'))->toBe(1);
 });
 
+it('shows a photo (poster=false) filling the frame, without a blurred copy', function () {
+    $html = renderCard(':image-src="$src" image-alt="Kapak" :poster="false"', ['src' => '/foto.webp']);
+
+    expect(Dom::count($html, '//*[@data-card-media][@data-poster="false"]//img[@data-media-blur]'))->toBe(0)
+        ->and(Dom::count($html, '//*[@data-card-media]//img[contains(@class, "media-main")][contains(@class, "object-cover")]'))->toBe(1);
+});
+
+it('shows a poster (poster=true) whole over a navy-tinted blurred copy', function () {
+    $html = renderCard(':image-src="$src" image-alt="Kapak" :poster="true"', ['src' => '/afis.webp']);
+
+    expect(Dom::count($html, '//*[@data-card-media][@data-poster="true"][contains(@class, "media-poster")]//img[@data-media-blur]'))->toBe(1)
+        ->and(Dom::count($html, '//*[@data-card-media]//img[contains(@class, "media-main")][contains(@class, "object-cover")]'))->toBe(0);
+});
+
+it('narrows the picture side of a feature card to 2/5 for a poster and keeps 3/5 for a photo', function () {
+    $poster = renderCard('variant="feature" :image-src="$src" :poster="true"', ['src' => '/afis.webp']);
+    $photo = renderCard('variant="feature" :image-src="$src" :poster="false"', ['src' => '/foto.webp']);
+
+    expect(Dom::count($poster, '//*[@data-card-media][contains(@class, "@2xl:w-2/5")]'))->toBe(1)
+        ->and(Dom::count($photo, '//*[@data-card-media][contains(@class, "@2xl:w-3/5")]'))->toBe(1);
+});
+
 it('has a spot variant for the side of a hero, with a label chip, the date, the place and closing words', function () {
     $html = Blade::render('<x-card variant="spot" href="/faaliyetler/etkinlikler" title="Geleneksel İftar" label="Son etkinlik" :date="$date" meta="Kartal" cta="Tüm etkinlikler" :image-src="$src" />', ['date' => Carbon::parse('2026-02-25'), 'src' => '/afis.webp']);
 

@@ -58,6 +58,7 @@
                                             :image-src="$item->coverUrl()"
                                             :image-srcset="$item->coverSrcset()"
                                             :image-alt="(string) $item->cover_alt"
+                                            :poster="filled($item->coverUrl()) ? $item->coverIsPoster() : null"
                                         />
                                     </li>
                                 @endforeach
