@@ -60,6 +60,13 @@ it('shows a poster (poster=true) whole over a navy-tinted blurred copy', functio
         ->and(Dom::count($html, '//*[@data-card-media]//img[contains(@class, "media-main")][contains(@class, "object-cover")]'))->toBe(0);
 });
 
+it('shows a picture of unknown shape (poster=null) whole, never cropped', function () {
+    $html = renderCard(':image-src="$src" image-alt="Kapak" :poster="null"', ['src' => '/bilinmeyen.webp']);
+
+    expect(Dom::count($html, '//*[@data-card-media][not(@data-poster)]//img[@data-media-blur]'))->toBe(1)
+        ->and(Dom::count($html, '//*[@data-card-media]//img[contains(@class, "media-main")][contains(@class, "object-cover")]'))->toBe(0);
+});
+
 it('narrows the picture side of a feature card to 2/5 for a poster and keeps 3/5 for a photo', function () {
     $poster = renderCard('variant="feature" :image-src="$src" :poster="true"', ['src' => '/afis.webp']);
     $photo = renderCard('variant="feature" :image-src="$src" :poster="false"', ['src' => '/foto.webp']);

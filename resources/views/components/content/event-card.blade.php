@@ -18,8 +18,10 @@
     $span = $end !== null && ! $end->isSameDay($start);
     $hasCover = filled($event->coverUrl());
     // A poster stays whole over a navy-tinted blurred copy; a photo fills the frame (see <x-card poster>).
-    $isPoster = $hasCover && $event->coverIsPoster();
-    $isPhoto = $hasCover && ! $isPoster && $event->coverRatio() !== null;
+    // coverPoster(): null = unknown (or no cover), shown whole like a poster but without the navy tint.
+    $poster = $event->coverPoster();
+    $isPoster = $poster === true;
+    $isPhoto = $poster === false;
     $mainClass = \Illuminate\Support\Arr::toCssClasses(['media-main transition-transform duration-200 motion-safe:group-hover:scale-103', 'object-cover' => $isPhoto]);
 @endphp
 

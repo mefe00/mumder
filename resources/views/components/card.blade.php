@@ -10,7 +10,7 @@
     variant="spot"      a tall teaser for the side of a hero (the latest or next event): the picture fills the space above, then a
                         label chip, the title, the date and the place, and the closing words (cta) in text. Needs label; meta and cta are optional.
 
-    poster     what the picture is (null = unknown, true = a poster or logo, false = a photo; the models know it: coverIsPoster()).
+    poster     what the picture is (null = unknown, true = a poster or logo, false = a photo; the models know it: coverPoster()).
                false: the photo fills the frame (object-cover), no blurred copy.
                true:  shown whole, never cropped (object-contain); the frame behind it is its own blurred copy darkened with navy
                       (.media-poster), so no pale bands. The feature card narrows its picture side to 2/5, the spot gets a squarer frame.

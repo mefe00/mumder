@@ -10,6 +10,7 @@ use App\Support\MediaDimensions;
 use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Tests\Support\Dom;
 
 beforeEach(function () {
     Storage::fake('public');
@@ -375,4 +376,20 @@ it('does not break an upload when the size cannot be written', function () {
 
     expect($media->exists)->toBeTrue()
         ->and(MediaDimensions::stored($media->fresh()))->toBeNull();
+});
+
+it('shows a cover that cannot be measured whole (contain) on the news list, not cropped', function () {
+    $post = Post::factory()->published()->create();
+    $media = dimensionsMedia($post, 'cover', 100, 100, withoutDimensions: true);
+    file_put_contents($media->getPath(), 'not an image');
+    foreach (array_keys($media->generated_conversions ?? []) as $conversion) {
+        @unlink($media->getPath((string) $conversion));
+    }
+
+    expect($post->fresh()->coverPoster())->toBeNull();
+
+    $html = $this->get('/medya/haberler')->assertOk()->getContent();
+
+    expect(Dom::count($html, '//*[@data-card-media][not(@data-poster)]//img[@data-media-blur]'))->toBeGreaterThanOrEqual(1)
+        ->and(Dom::count($html, '//*[@data-card-media]//img[contains(@class, "media-main")][contains(@class, "object-cover")]'))->toBe(0);
 });

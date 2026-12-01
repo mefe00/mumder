@@ -109,6 +109,8 @@
     --ease-*: initial;
     --ease-out: cubic-bezier(0.2, 0.6, 0.2, 1);
 
+    --breakpoint-2xs: 21rem;
+    --breakpoint-xs: 23rem;
     --breakpoint-3xl: 90rem;
 
     --container-content: 75rem;

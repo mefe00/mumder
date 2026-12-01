@@ -25,7 +25,7 @@
         : asset($tone === 'light' ? 'images/marka/mumder-yatay-beyaz.svg' : 'images/marka/mumder-yatay.svg');
 
     $height = match ($size) {
-        'lg' => 'h-11 max-[23rem]:h-9 max-[21rem]:h-8 md:h-12 lg:h-10 xl:h-14',
+        'lg' => 'h-11 max-xs:h-9 max-2xs:h-8 md:h-12 lg:h-10 xl:h-14',
         'xl' => 'h-14 md:h-16',
         default => 'h-11',
     };

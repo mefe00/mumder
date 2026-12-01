@@ -221,3 +221,27 @@ it('keeps posters out of the round pictures of the welcome sentence', function (
         expect($image->getAttribute('src'))->not->toContain('afis');
     }
 });
+
+it('keeps pictures of unknown shape out of the round pictures but lets the mosaic use them', function () {
+    $photo = fn (string $name, ?bool $poster): array => [
+        'url' => "/storage/{$name}.webp", 'srcset' => null, 'alt' => $name, 'galleryTitle' => 'Galeri', 'galleryUrl' => null,
+        'ratio' => $poster === null ? null : ($poster ? 0.7 : 1.5), 'poster' => $poster,
+    ];
+
+    $html = view('pages.home', [
+        'slides' => collect(), 'latestPosts' => collect(), 'stats' => [], 'services' => [], 'president' => null,
+        'publicBenefitText' => null, 'alumni' => [], 'events' => [], 'partners' => [], 'quickLinks' => [],
+        'galleryPhotos' => [$photo('bilinmeyen', null), $photo('a', false), $photo('b', false), $photo('c', false), $photo('d', false)],
+        'sections' => ['welcome' => true, 'gallery' => true],
+    ])->render();
+
+    $round = Dom::query($html, '//div[@data-section="welcome"]//img[contains(@class, "rounded-full")]');
+
+    expect($round)->toHaveCount(3);
+
+    foreach ($round as $image) {
+        expect($image->getAttribute('src'))->not->toContain('bilinmeyen');
+    }
+
+    expect($html)->toContain('bilinmeyen.webp');
+});

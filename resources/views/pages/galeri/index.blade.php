@@ -26,7 +26,7 @@
                                 :date="$gallery->published_at"
                                 :image-src="$gallery->coverUrl()"
                                 :image-alt="$gallery->title"
-                                :poster="filled($gallery->coverUrl()) ? $gallery->coverIsPoster() : null"
+                                :poster="$gallery->coverPoster()"
                             />
                             <x-content.badge tone="white" class="pointer-events-none absolute top-4 left-4">{{ $gallery->items_count }} fotoğraf</x-content.badge>
                         </li>

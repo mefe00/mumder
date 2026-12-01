@@ -49,7 +49,7 @@
                                 :image-src="$project->coverUrl()"
                                 :image-srcset="$project->coverSrcset()"
                                 :image-alt="(string) $project->cover_alt"
-                                :poster="filled($project->coverUrl()) ? $project->coverIsPoster() : null"
+                                :poster="$project->coverPoster()"
                                 :class="filled($project->coverUrl()) ? '' : 'pt-16! md:pt-20!'"
                             />
                             <x-content.badge :tone="$tone($project->progress)" class="pointer-events-none absolute top-4 left-4">

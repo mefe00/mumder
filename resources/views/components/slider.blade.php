@@ -8,7 +8,7 @@
     label    accessible name of the carousel (default "Öne çıkan haberler").
     level    heading level of the slide titles (default 2).
 
-    slides may carry imagePoster (bool, default false): Post::coverIsPoster(), a poster or square picture with its own text on it.
+    slides may carry imagePoster (?bool, from Post::coverPoster(); a slide without the key counts as false): true = a poster or square picture with its own text on it, false = a photograph, null = unknown (unreadable file), which takes the poster layout so the text never covers a picture that may carry its own.
 
     Layout: a framed card (24 px corners, layered shadow) as wide as its container, as high as the window allows (h-hero:
     the window minus the floating header, 34 to 46 rem; 30 to 36 rem on a phone), so nothing jumps while it moves. Put it in a
@@ -50,7 +50,7 @@
             @foreach ($slides as $slide)
                 @php
                     $hasCover = filled($slide['imageSrc'] ?? null);
-                    $poster = $hasCover && ($slide['imagePoster'] ?? false);
+                    $poster = $hasCover && (array_key_exists('imagePoster', $slide) ? $slide['imagePoster'] !== false : false);
                     $day = ($slide['date'] ?? null) === null ? null : \Illuminate\Support\Carbon::instance($slide['date'])->timezone('Europe/Istanbul');
                     $link = 'underline decoration-transparent decoration-2 underline-offset-8 transition-colors duration-200 group-hover:decoration-gold-light group-has-focus-visible:decoration-gold-light after:absolute after:inset-0 after:z-10 focus-visible:outline-none';
                 @endphp

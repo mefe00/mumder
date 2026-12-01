@@ -73,3 +73,12 @@ it('gives the image its ratio up front and an alt text', function () {
     setLogos(null, null);
     expect(Dom::count(renderLogo('dark'), '//a[@aria-label="MÜMDER ana sayfa"]//img[@width="145"][@height="46"][@alt="MÜMDER"]'))->toBe(1);
 });
+
+it('shrinks the header logo below the named breakpoints, with no arbitrary value', function () {
+    setLogos(null, null);
+
+    $html = Blade::render('<x-logo size="lg" />');
+
+    expect(Dom::count($html, '//a//img[contains(@class, "max-xs:h-9")][contains(@class, "max-2xs:h-8")]'))->toBe(1)
+        ->and($html)->not->toContain('max-[');
+});

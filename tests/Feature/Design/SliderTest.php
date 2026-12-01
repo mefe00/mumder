@@ -136,6 +136,20 @@ it('shows a poster whole beside or above its text, never under it', function () 
         ->and(Dom::count($html, '//*[@data-slide-shade]'))->toBe(1);
 });
 
+it('takes the poster layout for a slide whose picture shape is unknown, so the text never covers it', function () {
+    $slides = slides(2);
+    $slides[0]['imagePoster'] = null;
+
+    $html = Blade::render('<x-slider :slides="$slides" label="x" />', ['slides' => $slides]);
+
+    $poster = '//*[@data-slide-layout="poster"]';
+
+    expect(Dom::count($html, $poster))->toBe(1)
+        ->and(Dom::count($html, $poster.'//*[@data-slide-media]//img[not(@data-media-blur)][contains(@class, "object-contain")]'))->toBe(1)
+        ->and(Dom::count($html, $poster.'//*[@data-slide-text]//img'))->toBe(0)
+        ->and(Dom::count($html, '//*[@data-slide-shade]'))->toBe(1);
+});
+
 it('cuts the excerpt with CSS line-clamp, for two lines and hidden on a phone, with a gold "Haberi oku" button look', function () {
     $html = renderSlider(2);
 

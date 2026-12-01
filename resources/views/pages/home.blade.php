@@ -35,7 +35,7 @@
         'date' => $post->published_at,
         'excerpt' => $post->excerptText(300),
         'imageSrc' => $post->coverUrl('1440'),
-        'imagePoster' => $post->coverIsPoster(),
+        'imagePoster' => $post->coverPoster(),
         'imageSrcset' => $post->coverSrcset(),
         'imageAlt' => (string) $post->cover_alt,
     ])->all();
@@ -48,11 +48,15 @@
         'value' => $stat['value'].($stat['suffix'] ?? ''),
     ])->all();
 
-    // Photographs: three round ones in the welcome sentence, then the mosaic (the rest when there are enough, else all). Landscape
-    // photographs come first; posters (portrait or square, text baked in) only fill in when there are too few photographs.
+    // Photographs: three round ones in the welcome sentence, then the mosaic (the rest when there are enough, else all). Known
+    // landscape photographs (poster === false) come first and alone make the round ones; photographs of unknown shape (null) and
+    // posters (true: portrait or square, text baked in) only fill in when there are too few, unknown ones before posters.
     $photos = collect($galleryPhotos);
-    $landscape = $photos->reject(fn (array $photo): bool => $photo['poster'] ?? false)->values();
-    $ordered = $landscape->concat($photos->filter(fn (array $photo): bool => $photo['poster'] ?? false))->values();
+    $landscape = $photos->filter(fn (array $photo): bool => ($photo['poster'] ?? null) === false)->values();
+    $ordered = $landscape
+        ->concat($photos->filter(fn (array $photo): bool => ($photo['poster'] ?? null) === null))
+        ->concat($photos->filter(fn (array $photo): bool => ($photo['poster'] ?? null) === true))
+        ->values();
     $pills = $landscape->take(3)->values();
     $mosaic = ($ordered->count() - $pills->count() >= 5 ? $ordered->slice($pills->count()) : $ordered)->take(7)->values();
     $bandPhoto = $landscape->get($pills->count() + $mosaic->count()) ?? $landscape->get(5) ?? $ordered->first();
@@ -115,7 +119,7 @@
                                 :image-src="$spot['imageUrl']"
                                 :image-srcset="$spot['imageSrcset']"
                                 :image-alt="$spot['imageAlt']"
-                                :poster="$spot['imagePoster'] ?? false"
+                                :poster="$spot['imagePoster'] ?? null"
                                 :eager="! $hasSlider"
                                 :level="2"
                             />
