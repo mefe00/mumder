@@ -125,4 +125,29 @@ trait HasResponsiveImages
 
         return $ratio !== null && ($ratio < self::POSTER_MAX_RATIO || $ratio >= self::WIDE_MIN_RATIO);
     }
+
+    /**
+     * Whether the first image of the collection is a cut-off upload (a flat grey lower part, see MediaDimensions).
+     * A flag that was never recorded is measured once and saved; false without media or when it cannot be judged.
+     */
+    public function imageIsTruncated(string $collection): bool
+    {
+        $media = $this->getFirstMedia($collection);
+
+        if (! $media instanceof Media) {
+            return false;
+        }
+
+        $truncated = MediaDimensions::storedTruncated($media);
+
+        if ($truncated === null) {
+            if (! MediaDimensions::storeTruncated($media)) {
+                return false;
+            }
+
+            $truncated = MediaDimensions::storedTruncated($media);
+        }
+
+        return $truncated === true;
+    }
 }

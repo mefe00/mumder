@@ -157,6 +157,117 @@ it('counts unmeasurable images in the command summary', function () {
         ->assertSuccessful();
 });
 
+function truncatedFile(bool $truncated, int $width = 400, int $height = 300, string $format = 'png'): string
+{
+    $image = imagecreatetruecolor($width, $height);
+
+    // A photo-like picture: every row differs from the next one.
+    for ($y = 0; $y < $height; $y++) {
+        imagefilledrectangle($image, 0, $y, $width, $y, imagecolorallocate($image, ($y * 7) % 256, ($y * 3 + 40) % 256, 200 - ($y % 90)));
+        imageline($image, $y % $width, $y, ($y * 5) % $width, $y, imagecolorallocate($image, 250, 20, ($y * 11) % 256));
+    }
+
+    if ($truncated) {
+        imagefilledrectangle($image, 0, intdiv($height, 2), $width, $height, imagecolorallocate($image, 128, 128, 128));
+    }
+
+    $path = sys_get_temp_dir().'/truncated-'.uniqid().'.'.$format;
+    match ($format) {
+        'jpg' => imagejpeg($image, $path, 90),
+        'webp' => imagewebp($image, $path, 90),
+        default => imagepng($image, $path),
+    };
+    imagedestroy($image);
+
+    return $path;
+}
+
+it('detects a flat grey lower part as a truncated image', function (bool $truncated, string $format) {
+    $path = truncatedFile($truncated, format: $format);
+
+    expect(MediaDimensions::detectTruncated($path))->toBe($truncated);
+    @unlink($path);
+})->with([
+    'png cut off' => [true, 'png'],
+    'jpeg cut off' => [true, 'jpg'],
+    'webp cut off' => [true, 'webp'],
+    'png intact' => [false, 'png'],
+    'jpeg intact' => [false, 'jpg'],
+    'webp intact' => [false, 'webp'],
+]);
+
+it('ignores a short grey band and a coloured flat band', function () {
+    // 2% of the height in grey is not enough; a flat band that is not grey is not a cut-off upload either.
+    $short = imagecreatetruecolor(400, 300);
+    imagefilledrectangle($short, 0, 0, 400, 293, imagecolorallocate($short, 200, 30, 30));
+    imagefilledrectangle($short, 0, 294, 400, 300, imagecolorallocate($short, 128, 128, 128));
+    $coloured = imagecreatetruecolor(400, 300);
+    imagefilledrectangle($coloured, 0, 150, 400, 300, imagecolorallocate($coloured, 20, 90, 200));
+
+    $paths = [];
+    foreach ([$short, $coloured] as $image) {
+        $paths[] = $path = sys_get_temp_dir().'/truncated-'.uniqid().'.png';
+        imagepng($image, $path);
+    }
+
+    expect(MediaDimensions::detectTruncated($paths[0]))->toBeFalse()
+        ->and(MediaDimensions::detectTruncated($paths[1]))->toBeFalse()
+        ->and(MediaDimensions::detectTruncated('/nonexistent.png'))->toBeNull();
+    array_map('unlink', $paths);
+});
+
+it('stores the truncation flag with the size and exposes it on the model', function () {
+    $item = GalleryItem::factory()->create();
+    $good = GalleryItem::factory()->create();
+    $bad = $item->addMedia(truncatedFile(true))->toMediaCollection('image');
+    $good->addMedia(truncatedFile(false))->toMediaCollection('image');
+
+    expect($bad->fresh()->getCustomProperty('truncated'))->toBeTrue()
+        ->and($item->fresh()->imageIsTruncated('image'))->toBeTrue()
+        ->and($good->fresh()->imageIsTruncated('image'))->toBeFalse()
+        ->and(GalleryItem::factory()->create()->imageIsTruncated('image'))->toBeFalse();
+});
+
+it('fills a missing truncation flag when the model is asked', function () {
+    $item = GalleryItem::factory()->create();
+    $media = $item->addMedia(truncatedFile(true))->toMediaCollection('image');
+    $media->forgetCustomProperty('truncated')->save();
+
+    expect(MediaDimensions::storedTruncated($media->fresh()))->toBeNull()
+        ->and($item->fresh()->imageIsTruncated('image'))->toBeTrue()
+        ->and(MediaDimensions::storedTruncated($media->fresh()))->toBeTrue();
+});
+
+it('completes a missing truncation flag with the command and lists the broken images', function () {
+    $gallery = Gallery::factory()->create(['title' => 'Yarım galeri']);
+    $bad = GalleryItem::factory()->create(['gallery_id' => $gallery->id]);
+    $badMedia = $bad->addMedia(truncatedFile(true))->toMediaCollection('image');
+    $goodMedia = GalleryItem::factory()->create()->addMedia(truncatedFile(false))->toMediaCollection('image');
+    $post = Post::factory()->create(['title' => 'Bozuk kapaklı haber']);
+    $postMedia = $post->addMedia(truncatedFile(true))->toMediaCollection('cover');
+
+    // Sizes are known, only the flag is missing (the state of images measured before the flag existed).
+    foreach ([$badMedia, $goodMedia, $postMedia] as $media) {
+        $media->forgetCustomProperty('truncated')->save();
+    }
+
+    $this->artisan('mumder:media-dimensions')
+        ->expectsOutputToContain('0 görsel ölçüldü, 0 görsel ölçülemedi, 0 görsel zaten kayıtlıydı.')
+        ->expectsOutputToContain('3 görselin bozukluk bayrağı tamamlandı.')
+        ->expectsOutputToContain('2 bozuk (yarım kalmış) görsel bulundu.')
+        ->expectsOutputToContain('GalleryItem: Yarım galeri / öğe #'.$bad->id)
+        ->expectsOutputToContain('Post: Bozuk kapaklı haber')
+        ->assertSuccessful();
+
+    expect($badMedia->fresh()->getCustomProperty('truncated'))->toBeTrue()
+        ->and($goodMedia->fresh()->getCustomProperty('truncated'))->toBeFalse();
+
+    $this->artisan('mumder:media-dimensions')
+        ->expectsOutputToContain('0 görsel ölçüldü, 0 görsel ölçülemedi, 3 görsel zaten kayıtlıydı.')
+        ->expectsOutputToContain('2 bozuk (yarım kalmış) görsel bulundu.')
+        ->assertSuccessful();
+});
+
 it('adds the ratio keys to the home page events and gallery photos', function () {
     $homepage = new HomeContent(app(HomepageSettings::class));
 

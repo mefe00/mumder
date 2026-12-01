@@ -160,10 +160,13 @@ it('does not seed services into a table that already has some', function () {
     expect(Service::query()->count())->toBe(1);
 });
 
-function homeImage(object $model, string $collection): void
+function homeImage(object $model, string $collection, ?int $width = null): void
 {
+    static $counter = 0;
+
+    // Each image gets its own width, so that gallery photos are not taken for repeats of one frame.
     $path = sys_get_temp_dir().'/home-content-'.uniqid().'.png';
-    $image = imagecreatetruecolor(64, 48);
+    $image = imagecreatetruecolor($width ?? 64 + $counter++, 48);
     imagepng($image, $path);
     imagedestroy($image);
     $model->addMedia($path)->toMediaCollection($collection);
@@ -192,6 +195,29 @@ it('takes gallery photos round-robin from published galleries only', function ()
         ->and(homeContent()->galleryPhotos(3))->toHaveCount(3);
 });
 
+it('skips truncated and repeated gallery photos and still fills the limit', function () {
+    $first = Gallery::factory()->published()->create(['title' => '30. YIL İFTARI', 'published_at' => now()->subDay()]);
+    $second = Gallery::factory()->published()->create(['title' => 'MÜMDER 30. YIL İFTARI', 'published_at' => now()->subDays(2)]);
+
+    // The same 70x48 photo in both galleries, a truncated one in the first and two other photos.
+    $shared = fn (Gallery $gallery, int $order) => homeImage(GalleryItem::factory()->create(['gallery_id' => $gallery->id, 'sort_order' => $order]), 'image', 70);
+    $shared($first, 1);
+    $shared($second, 1);
+
+    $broken = GalleryItem::factory()->create(['gallery_id' => $first->id, 'sort_order' => 2]);
+    homeImage($broken, 'image', 80);
+    $broken->getFirstMedia('image')->setCustomProperty('truncated', true)->save();
+
+    homeImage(GalleryItem::factory()->create(['gallery_id' => $first->id, 'sort_order' => 3]), 'image', 90);
+    homeImage(GalleryItem::factory()->create(['gallery_id' => $second->id, 'sort_order' => 2]), 'image', 100);
+
+    $photos = homeContent()->galleryPhotos(3);
+
+    expect($photos)->toHaveCount(3)
+        ->and(array_column($photos, 'galleryTitle'))->toBe(['30. YIL İFTARI', 'MÜMDER 30. YIL İFTARI', '30. YIL İFTARI'])
+        ->and(array_column($photos, 'ratio'))->toEqualWithDelta([70 / 48, 100 / 48, 90 / 48], 0.0001);
+});
+
 it('loads no more gallery items than the photo limit per gallery', function () {
     $gallery = Gallery::factory()->published()->create(['title' => 'Büyük galeri']);
 
@@ -205,7 +231,7 @@ it('loads no more gallery items than the photo limit per gallery', function () {
     DB::disableQueryLog();
 
     expect($itemQueries)->toHaveCount(1)
-        ->and($itemQueries->first()['query'])->toContain('<= 4');
+        ->and($itemQueries->first()['query'])->toContain('<= 8');
 });
 
 it('lists only alumni with a photo, featured first', function () {

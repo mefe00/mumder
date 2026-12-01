@@ -6,6 +6,7 @@ use App\Models\Alumnus;
 use App\Models\Board;
 use App\Models\Event;
 use App\Models\Gallery;
+use App\Models\GalleryItem;
 use App\Models\Page;
 use App\Models\PartnerInstitution;
 use App\Models\Post;
@@ -15,6 +16,7 @@ use App\Settings\HomepageSettings;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * Real content of the home page. Read only; only published content is returned, and posts the import flagged
@@ -122,16 +124,23 @@ class HomeContent
      * Photos of the newest published galleries, taken round-robin so that they come from different galleries
      * (the first photo of each gallery, then the second of each, and so on).
      *
+     * Truncated legacy images (flat grey lower part) are skipped here only, and so are repeats of the same frame
+     * (same file size and pixel size, e.g. one photo kept in two galleries): the first one stays. To still reach
+     * the limit, more candidates than the limit are read.
+     *
      * @return list<array{url: string, srcset: string|null, alt: string, galleryTitle: string, galleryUrl: string|null, ratio: float|null, poster: bool}>
      */
     public function galleryPhotos(int $limit = 12): array
     {
+        $candidates = $limit * 2;
+
         $galleries = Gallery::query()->published()
-            ->with(['items' => fn ($items) => $items->limit($limit), 'items.media'])
+            ->with(['items' => fn ($items) => $items->limit($candidates), 'items.media'])
             ->orderByDesc('published_at')->orderByDesc('id')
-            ->limit($limit)->get();
+            ->limit($candidates)->get();
 
         $photos = [];
+        $seen = [];
 
         for ($round = 0; count($photos) < $limit; $round++) {
             $added = false;
@@ -146,17 +155,30 @@ class HomeContent
                 $added = true;
                 $url = $item->imageUrl();
 
-                if ($url !== null && count($photos) < $limit) {
-                    $photos[] = [
-                        'url' => $url,
-                        'srcset' => $item->responsiveSrcset('image'),
-                        'alt' => filled($item->alt) ? $item->alt : $gallery->title,
-                        'galleryTitle' => $gallery->title,
-                        'galleryUrl' => null,
-                        'ratio' => $item->imageRatio('image'),
-                        'poster' => $item->imageIsPoster('image'),
-                    ];
+                if ($url === null || count($photos) >= $limit || $item->imageIsTruncated('image')) {
+                    continue;
                 }
+
+                $ratio = $item->imageRatio('image');
+                $fingerprint = $this->imageFingerprint($item);
+
+                if ($fingerprint !== null && isset($seen[$fingerprint])) {
+                    continue;
+                }
+
+                if ($fingerprint !== null) {
+                    $seen[$fingerprint] = true;
+                }
+
+                $photos[] = [
+                    'url' => $url,
+                    'srcset' => $item->responsiveSrcset('image'),
+                    'alt' => filled($item->alt) ? $item->alt : $gallery->title,
+                    'galleryTitle' => $gallery->title,
+                    'galleryUrl' => null,
+                    'ratio' => $ratio,
+                    'poster' => $item->imageIsPoster('image'),
+                ];
             }
 
             if (! $added) {
@@ -165,6 +187,19 @@ class HomeContent
         }
 
         return $photos;
+    }
+
+    /**
+     * Same file size and same pixel size count as the same frame; null when the item has no sized image.
+     */
+    private function imageFingerprint(GalleryItem $item): ?string
+    {
+        $media = $item->getFirstMedia('image');
+        $size = $media instanceof Media ? MediaDimensions::stored($media) : null;
+
+        return $media instanceof Media && $size !== null
+            ? $media->size.':'.$size[0].'x'.$size[1]
+            : null;
     }
 
     /**
