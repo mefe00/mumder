@@ -90,17 +90,28 @@ it('has the current year', function () {
 
     $footer = app(FooterSettings::class);
     $footer->copyright_holder = 'MÜMDER';
-    $footer->footer_text = 'Tüm hakları saklıdır.';
     $footer->save();
 
     $html = renderFooter();
 
-    expect(Dom::texts($html, '//footer//*[@data-footer-legal]//p'))->toBe(['© 2027 MÜMDER · Tüm hakları saklıdır.']);
+    expect(Dom::texts($html, '//footer//*[@data-footer-legal]//p'))->toBe(['© 2027 Marmara Üniversitesi Mezun ve Mensupları Derneği']);
 
     // Just before midnight in UTC it is already the new year in Istanbul.
     Carbon::setTestNow(Carbon::parse('2026-12-31 22:30:00', 'UTC'));
 
-    expect(Dom::texts(renderFooter(), '//footer//*[@data-footer-legal]//p'))->toBe(['© 2027 MÜMDER · Tüm hakları saklıdır.']);
+    expect(Dom::texts(renderFooter(), '//footer//*[@data-footer-legal]//p'))->toBe(['© 2027 Marmara Üniversitesi Mezun ve Mensupları Derneği']);
+});
+
+it('prints a copyright holder that was changed in the panel, and the footer text under the full name', function () {
+    $footer = app(FooterSettings::class);
+    $footer->copyright_holder = 'Örnek Dernek';
+    $footer->footer_text = 'Kısa tanıtım metni.';
+    $footer->save();
+
+    $html = renderFooter();
+
+    expect(Dom::texts($html, '//footer//*[@data-footer-legal]//p'))->toHaveCount(1)->and(Dom::texts($html, '//footer//*[@data-footer-legal]//p')[0])->toContain('Örnek Dernek')
+        ->and(Dom::texts($html, '//footer//*[@data-footer-org]//p'))->toContain('Kısa tanıtım metni.');
 });
 
 it('links the press kit and privacy pages', function () {
@@ -155,8 +166,7 @@ it('is a navy surface with the light logo, the logo coming from the logo compone
     $html = renderFooter();
 
     expect(Dom::count($html, '//footer[@data-surface="dark"][contains(@class, "bg-navy")]'))->toBe(1)
-        ->and(Dom::count($html, '//footer//a[@aria-label="MÜMDER ana sayfa"]/span[contains(@class, "text-white")]'))->toBe(1)
-        ->and(Dom::count($html, '//footer//span[normalize-space()="MÜMDER"]'))->toBe(1);
+        ->and(Dom::count($html, '//footer//a[@aria-label="MÜMDER ana sayfa"]/img[contains(@src, "mumder-yatay-beyaz.svg")][@alt="MÜMDER"]'))->toBe(1);
 });
 
 it('reads the footer menu itself when none is given, leaving out draft pages', function () {
@@ -177,4 +187,37 @@ it('is the default footer of the site layout, and a given footer replaces it', f
     expect(Dom::count($bare, '//footer[@data-surface="dark"]'))->toBe(1)
         ->and(Dom::count($own, '//footer'))->toBe(1)
         ->and($own)->toContain('<footer>ALT</footer>');
+});
+
+it('prints the full name and the draft sentence while the settings still hold placeholders', function () {
+    $html = renderFooter();
+
+    expect(Dom::texts($html, '//footer//*[@data-footer-org]//p'))->toBe([
+        'Marmara Üniversitesi Mezun ve Mensupları Derneği',
+        'Marmara’nın mezunlarını buluşturuyor, öğrencilerine burs veriyor.',
+    ])->and($html)->not->toContain('{{');
+});
+
+it('lists the quick links from the header menu and leaves out the ones whose page is not published', function () {
+    // The seeded pages are drafts: only the menu items with a plain address (news, events) are in the header menu yet.
+    expect(Dom::texts(renderFooter(), '//footer//*[@data-footer-quick]//a'))->toBe(['Haberler', 'Etkinlikler']);
+
+    Page::query()->update(['status' => PublishStatus::Published, 'published_at' => now()->subDay()]);
+    Page::query()->where('slug', 'burs-ver')->update(['status' => PublishStatus::Draft, 'published_at' => null]);
+
+    $html = Blade::render('<x-site-footer />');
+
+    expect(Dom::texts($html, '//footer//*[@data-footer-quick]//h2'))->toBe(['Hızlı Erişim'])
+        ->and(Dom::texts($html, '//footer//*[@data-footer-quick]//a'))->toBe(['Burs Başvurusu', 'Üye Ol', 'Haberler', 'Etkinlikler', 'İletişim'])
+        ->and(Dom::count($html, '//footer//*[@data-footer-quick]//a[@href="/medya/haberler"]'))->toBe(1);
+});
+
+it('shows a link to the contact page when no contact detail is filled in, never an empty column', function () {
+    Page::query()->update(['status' => PublishStatus::Published, 'published_at' => now()->subDay()]);
+
+    $html = Blade::render('<x-site-footer />');
+
+    expect(Dom::texts($html, '//footer//*[@data-footer-contact]//h2'))->toBe(['İletişim'])
+        ->and(Dom::count($html, '//footer//*[@data-footer-contact]//a[@href="/iletisim"][normalize-space()="İletişim sayfası"]'))->toBe(1)
+        ->and(Dom::count($html, '//footer//*[@data-footer-contact]//address'))->toBe(0);
 });

@@ -198,9 +198,10 @@ it('renders the logo through the logo component only', function () {
 
     $logos = Dom::count($html, '//a[@aria-label="MÜMDER ana sayfa"][@href="/"]');
 
-    // The header and the drawer each hold one logo; the word itself (a menu label may contain it) is never a standalone text.
+    // The header and the drawer each hold one logo, printed as an image with an alt text (never as standalone text).
     expect($logos)->toBe(2)
-        ->and(substr_count($html, '>MÜMDER<'))->toBe(2);
+        ->and(Dom::count($html, '//a[@aria-label="MÜMDER ana sayfa"]/img[@alt="MÜMDER"]'))->toBe(2)
+        ->and(substr_count($html, '>MÜMDER<'))->toBe(0);
 
     foreach (['site-header', 'nav/mega-menu', 'nav/dropdown', 'nav/mobile-menu', 'button'] as $file) {
         expect((string) file_get_contents(resource_path("views/components/{$file}.blade.php")))->not->toContain('MÜMDER');

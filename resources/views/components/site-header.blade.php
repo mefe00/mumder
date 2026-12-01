@@ -25,7 +25,7 @@
 @endphp
 
 <header x-data="siteHeaderScroll" x-bind="root" data-scrolled="false" class="sticky top-3 z-40 mx-auto mt-3 w-full max-w-wide px-4 md:px-6">
-    <div class="site-header-bar relative flex h-(--header-h) items-center justify-between gap-2 rounded-full bg-white pr-2 pl-4 shadow-header sm:gap-4 md:pl-7 lg:gap-2 lg:pr-3 lg:pl-6 xl:gap-4 xl:pl-7">
+    <div class="site-header-bar relative flex h-(--header-h) items-center justify-between gap-2 rounded-full bg-white pr-2 pl-4 shadow-header sm:gap-4 md:pl-7 lg:gap-1 lg:pr-3 lg:pl-5 xl:gap-4 xl:pl-7">
         <x-logo tone="dark" size="lg" class="shrink-0" />
 
         <nav aria-label="Ana menü" class="hidden h-full min-w-0 lg:block">
