@@ -4,8 +4,9 @@
 
     variant  inline (default): the quotation (2xl serif, navy, at most 896 px wide), then a round photo (96 px, 112 px from
              768 px) beside the name. Without a photo the initials stand in the circle (<x-initials>).
-             portrait: a split row (direction D): a tall portrait (4/5, rounded 24 px) with a gold block pushed out behind it on the
-             left (5/12), on the right (7/12) the gold bar, the section heading (title), the quotation (quote size) and the caption
+             portrait: a split row (direction D): a tall portrait (4/5, rounded xl, 240 px on a phone and centred, 320 px from 1024 px)
+             with a gold block pushed out behind it to the lower right (the same look as the president on /hakkimizda/baskandan-mesaj),
+             beside it the gold bar, the section heading (title), the quotation (quote size) and the caption
              under a gold line. Needs title; level sets its heading level (default 2); id its id. Without a photo, initials on a navy
              ground fill the portrait. Use it inside a <x-container>; the caller names the section with the same id.
     text       the quotation.
@@ -23,19 +24,19 @@
 @endphp
 
 @if ($variant === 'portrait')
-    <div {{ $attributes->class('grid items-center gap-12 lg:grid-cols-12 lg:gap-20') }}>
-        <div class="relative mx-auto w-full max-w-sm pr-4 pb-4 lg:col-span-5 lg:max-w-none lg:pr-6 lg:pb-6">
-            <div aria-hidden="true" class="absolute top-6 right-0 bottom-0 left-6 rounded-xl bg-gold lg:top-8 lg:left-8"></div>
+    <div {{ $attributes->class('flex flex-col items-center gap-10 lg:flex-row lg:gap-16') }}>
+        <div class="relative w-full max-w-60 shrink-0 pr-3 pb-3 lg:w-80 lg:max-w-none lg:pr-4 lg:pb-4">
+            <div aria-hidden="true" class="absolute top-4 right-0 bottom-0 left-4 rounded-xl bg-gold"></div>
             <div data-quote-photo class="relative aspect-4/5 overflow-hidden rounded-xl bg-navy-dark shadow-lift">
                 @if (filled($photoSrc))
-                    <x-image :src="$photoSrc" sizes="(min-width: 64rem) 30rem, 24rem" :alt="$photoAlt ?? ''" class="size-full object-cover object-top" />
+                    <x-image :src="$photoSrc" sizes="(min-width: 64rem) 20rem, 15rem" :alt="$photoAlt ?? ''" class="size-full object-cover object-top" />
                 @else
                     <div data-initials aria-hidden="true" class="ground-deep flex size-full items-center justify-center font-serif text-glyph font-semibold text-gold-light"><x-initials :name="$name" /></div>
                 @endif
             </div>
         </div>
 
-        <figure class="lg:col-span-7">
+        <figure class="min-w-0 flex-1 self-stretch lg:self-center">
             <span aria-hidden="true" class="title-bar"></span>
             @if (filled($title))
                 <{{ $heading }} @if (filled($id)) id="{{ $id }}" @endif class="mt-4 text-3xl text-navy">{{ $title }}</{{ $heading }}>

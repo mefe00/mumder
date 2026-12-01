@@ -10,6 +10,7 @@ use App\Models\Service;
 use App\Models\Stat;
 use App\Settings\HomepageSettings;
 use Illuminate\Database\Eloquent\Collection;
+use Tests\Support\Dom;
 
 function homeSettings(array $values): void
 {
@@ -197,4 +198,26 @@ it('prints no stats, services or president section while they are empty', functi
 
     expect($response->viewData('stats'))->toBe([])
         ->and($response->viewData('president'))->toBeNull();
+});
+
+it('keeps posters out of the round pictures of the welcome sentence', function () {
+    $photo = fn (string $name, bool $poster): array => [
+        'url' => "/storage/{$name}.webp", 'srcset' => null, 'alt' => $name, 'galleryTitle' => 'Galeri', 'galleryUrl' => null,
+        'ratio' => $poster ? 0.7 : 1.5, 'poster' => $poster,
+    ];
+
+    $html = view('pages.home', [
+        'slides' => collect(), 'latestPosts' => collect(), 'stats' => [], 'services' => [], 'president' => null,
+        'publicBenefitText' => null, 'alumni' => [], 'events' => [], 'partners' => [], 'quickLinks' => [],
+        'galleryPhotos' => [$photo('afis', true), $photo('a', false), $photo('b', false), $photo('c', false), $photo('d', false)],
+        'sections' => ['welcome' => true, 'gallery' => true],
+    ])->render();
+
+    $round = Dom::query($html, '//div[@data-section="welcome"]//img[contains(@class, "rounded-full")]');
+
+    expect($round)->toHaveCount(3);
+
+    foreach ($round as $image) {
+        expect($image->getAttribute('src'))->not->toContain('afis');
+    }
 });

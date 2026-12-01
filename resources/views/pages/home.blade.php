@@ -48,11 +48,14 @@
         'value' => $stat['value'].($stat['suffix'] ?? ''),
     ])->all();
 
-    // Photographs: three round ones in the welcome sentence, then the mosaic (the rest when there are enough, else all).
+    // Photographs: three round ones in the welcome sentence, then the mosaic (the rest when there are enough, else all). Landscape
+    // photographs come first; posters (portrait or square, text baked in) only fill in when there are too few photographs.
     $photos = collect($galleryPhotos);
-    $pills = $photos->take(3)->values();
-    $mosaic = ($photos->count() - 3 >= 5 ? $photos->slice(3) : $photos)->take(7)->values();
-    $bandPhoto = $photos->get(5) ?? $photos->first();
+    $landscape = $photos->reject(fn (array $photo): bool => $photo['poster'] ?? false)->values();
+    $ordered = $landscape->concat($photos->filter(fn (array $photo): bool => $photo['poster'] ?? false))->values();
+    $pills = $landscape->take(3)->values();
+    $mosaic = ($ordered->count() - $pills->count() >= 5 ? $ordered->slice($pills->count()) : $ordered)->take(7)->values();
+    $bandPhoto = $landscape->get($pills->count() + $mosaic->count()) ?? $landscape->get(5) ?? $ordered->first();
 
     // Tile shapes of the mosaic by number of photographs: a 2-column grid on a phone, 4 columns from 768 px.
     $shapes = match (true) {
@@ -146,7 +149,7 @@
                                 @foreach ($quickLinks as $link)
                                     @php [$ground, $titleTone, $textTone, $badge] = $tiles[$loop->index % 4]; @endphp
                                     <li class="flex">
-                                        <a href="{{ $link['url'] }}" class="group flex min-h-56 w-full flex-col rounded-lg p-7 shadow-card ring-1 ring-line-cool/60 lift {{ $ground }}">
+                                        <a href="{{ $link['url'] }}" class="group flex min-h-44 w-full flex-col rounded-lg p-7 shadow-card ring-1 ring-line-cool/60 lift {{ $ground }}">
                                             <span class="font-serif text-xl font-semibold {{ $titleTone }}">{{ $link['title'] }}</span>
                                             <span class="mt-3 text-base {{ $textTone }}">{{ $link['description'] }}</span>
                                             <span aria-hidden="true" class="mt-auto flex size-11 items-center justify-center self-end rounded-full transition-colors duration-200 {{ $badge }}">
@@ -369,15 +372,15 @@
                         <h2 id="is-birligi-baslik" class="{{ $h2 }}">İş Birliği Kurumlarımız</h2>
                     </div>
 
-                    <ul class="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:justify-center sm:gap-4">
+                    <ul class="grid grid-cols-3 gap-3 md:grid-cols-4 md:gap-4 lg:grid-cols-6">
                         @foreach ($partners as $partner)
                             @php $partnerTag = filled($partner['url']) ? 'a' : 'div'; @endphp
-                            <li class="flex sm:w-56">
-                                <{{ $partnerTag }} @if (filled($partner['url'])) href="{{ $partner['url'] }}" rel="noopener" @endif class="group flex h-28 w-full items-center justify-center rounded-lg bg-white p-5 shadow-card ring-1 ring-line-cool lift">
+                            <li class="flex min-w-0">
+                                <{{ $partnerTag }} @if (filled($partner['url'])) href="{{ $partner['url'] }}" rel="noopener" @endif class="group flex h-28 w-full items-center justify-center rounded-lg bg-white p-4 shadow-card ring-1 ring-line-cool lift md:h-32 md:p-5">
                                     @if (filled($partner['logoUrl']))
-                                        <img src="{{ $partner['logoUrl'] }}" alt="{{ $partner['logoAlt'] }}" loading="lazy" decoding="async" class="max-h-full max-w-full object-contain opacity-70 grayscale transition duration-200 group-hover:opacity-100 group-hover:grayscale-0">
+                                        <img src="{{ $partner['logoUrl'] }}" alt="{{ $partner['logoAlt'] }}" loading="lazy" decoding="async" class="max-h-full max-w-full object-contain">
                                     @else
-                                        <span class="text-center font-serif text-lg font-semibold text-navy">{{ $partner['name'] }}</span>
+                                        <span class="min-w-0 text-center font-serif text-base font-semibold break-words text-navy md:text-lg">{{ $partner['name'] }}</span>
                                     @endif
                                 </{{ $partnerTag }}>
                             </li>
