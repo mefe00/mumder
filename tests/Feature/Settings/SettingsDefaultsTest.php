@@ -32,6 +32,11 @@ it('shows every homepage section by default', function () {
         'president' => true,
         'public_benefit' => true,
         'membership_band' => true,
+        'welcome' => true,
+        'events' => true,
+        'gallery' => true,
+        'alumni' => true,
+        'partners' => true,
     ]);
 });
 

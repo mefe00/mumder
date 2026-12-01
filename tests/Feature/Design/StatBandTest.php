@@ -26,14 +26,15 @@ it('uses a description list with value and label', function () {
         ->and(Dom::texts($html, '//section//h2'))->toBe(['Sayılarla MÜMDER']);
 });
 
-it('renders on the navy-dark surface, with 4xl white serif figures and navy-tint labels', function () {
+it('renders on the navy surface, with big gold-light serif figures in lit cells and navy-line labels', function () {
     $html = renderStats();
 
-    expect(Dom::count($html, '//section[@data-surface="dark"][contains(@class, "bg-navy-dark")]'))->toBe(1)
-        ->and(Dom::count($html, '//dd[contains(@class, "text-4xl")][contains(@class, "font-serif")][contains(@class, "text-white")]'))->toBe(4)
-        ->and(Dom::count($html, '//dt[contains(@class, "text-navy-tint")][contains(@class, "text-sm")]'))->toBe(4)
+    expect(Dom::count($html, '//section[@data-surface="dark"][contains(@class, "ground-navy")]'))->toBe(1)
+        ->and(Dom::count($html, '//dd[contains(@class, "text-figure")][contains(@class, "font-serif")][contains(@class, "text-gold-light")]'))->toBe(4)
+        ->and(Dom::count($html, '//dt[contains(@class, "text-navy-line")][contains(@class, "text-base")]'))->toBe(4)
+        ->and(Dom::count($html, '//dl/div[contains(@class, "rounded-lg")][contains(@class, "ring-1")]'))->toBe(4)
         ->and(Dom::count($html, '//h2[contains(@class, "text-white")][contains(@class, "text-3xl")]'))->toBe(1)
-        ->and($html)->toContain('border-navy-soft');
+        ->and(Dom::count($html, '//section//span[@aria-hidden="true"][contains(@class, "title-bar")]'))->toBe(1);
 });
 
 it('takes the number of columns from the number of stats', function (int $count, string $class) {

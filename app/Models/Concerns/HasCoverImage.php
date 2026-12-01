@@ -37,4 +37,28 @@ trait HasCoverImage
     {
         return $this->responsiveSrcset('cover');
     }
+
+    /**
+     * Width divided by height of the cover; null without a cover or when its size is unknown.
+     */
+    public function coverRatio(): ?float
+    {
+        return $this->imageRatio('cover');
+    }
+
+    /**
+     * True when the cover is a poster (portrait or near-square).
+     */
+    public function coverIsPoster(): bool
+    {
+        return $this->imageIsPoster('cover');
+    }
+
+    /**
+     * Three-state poster information of the cover: null without a cover or with an unknown size.
+     */
+    public function coverPoster(): ?bool
+    {
+        return $this->imagePoster('cover');
+    }
 }

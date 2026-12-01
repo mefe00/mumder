@@ -11,6 +11,7 @@ use App\Models\Concerns\HasUniqueSlug;
 use App\Models\Concerns\LogsChanges;
 use App\Models\Concerns\Publishable;
 use App\Models\Contracts\Previewable;
+use App\Support\SafeUrl;
 use Carbon\CarbonInterface;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -125,6 +126,37 @@ class Event extends Model implements HasMedia, Previewable
     public function previewUrl(): string
     {
         return PreviewController::urlFor($this);
+    }
+
+    /**
+     * Public address (site-relative).
+     */
+    public function url(): string
+    {
+        return route('etkinlikler.show', ['slug' => $this->slug], absolute: false);
+    }
+
+    /**
+     * The registration link when it is an http(s) address; otherwise null.
+     */
+    public function safeRegistrationUrl(): ?string
+    {
+        return self::httpUrl($this->registration_url);
+    }
+
+    /**
+     * The map link when it is an http(s) address; otherwise null.
+     */
+    public function safeMapUrl(): ?string
+    {
+        return self::httpUrl($this->map_url);
+    }
+
+    private static function httpUrl(?string $value): ?string
+    {
+        $url = SafeUrl::clean($value);
+
+        return $url !== null && preg_match('#^https?://#i', $url) === 1 ? $url : null;
     }
 
     protected function seoDescriptionSource(): ?string

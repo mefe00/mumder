@@ -1,0 +1,36 @@
+Custo CI/CD pipeline and web uploud 
+
+Nasıl çalışır
+
+Her push'ta GitHub sırayla şunları yapar:
+1. Testler: Testleri çalıştırır (şu an zaten çalışıyor). Kırmızı çıkarsa yayın yapılmaz, canlı site bozulmaz.
+2. Paketleme: Yeşilse PHP paketlerini ve CSS/JS dosyalarını hazırlar. Bu iş GitHub'da yapıldığı için TurHost'ta ayrıca kurulum gerekmez.
+3. Sunucuya gönderme: Hazır dosyaları TurHost'a gönderir, veritabanı güncellemelerini çalıştırır ve önbelleği yeniler.
+
+Derneğin panelden girdiği haberler, yüklediği görseller ve veritabanı bu işlemden etkilenmez; yalnız kod değişir. Bir şey ters giderse git revert ve push ile geri dönülür.
+
+"TurHost'a hiç bağlanmadan" konusu
+
+Her seferinde bağlanmana gerek kalmaz. Ama başta bir kez cPanel'e girmen gerekiyor, çünkü bunları GitHub'dan yapamayız:
+- PHP sürümünü 8.3+ seçmek
+- Veritabanını açmak
+- Sitenin kök klasörünü public/'e yönlendirmek
+- Sunucudaki .env dosyasını oluşturmak (şifreler GitHub'a hiç girmez)
+- GitHub'ın bağlanacağı anahtarı eklemek
+
+Bunların hepsini ekran ekran yazarım; yaklaşık yarım saatlik bir iş. Sonra cPanel'e yalnız yeni e-posta hesabı açmak gibi işler için girersin.
+
+Tek belirsizlik: SSH var mı?
+
+TurHost paketinde SSH erişimi olup olmadığı her şeyi belirliyor. cPanel'de "SSH Access" ya da "Terminal" simgesi var mı, bir bakar mısın? Emin olamazsan TurHost destek ekibine "paketimde SSH erişimi var mı?" diye sorman yeterli.
+- SSH varsa: Netlify kadar temiz olur. Dosyalar gönderilir, komutlar otomatik çalışır, yayın sırasında site birkaç saniye bile kapanmaz.
+- SSH yoksa: Yine olur ama daha dolambaçlı. Dosyalar FTP ile gider, veritabanı güncellemeleri gizli bir adres üzerinden tetiklenir. Çalışır ama daha yavaş ve daha kırılgan olur.
+
+Önerdiğim dal düzeni
+
+- main dalı → canlı site (mumder.org.tr)
+- staging dalı → yeni.mumder.org.tr: şifreli, Google'a kapalı. Önce burada görürsün, beğenince main'e alırız.
+
+Site yayına girene kadar yalnız staging'i kurarız. Yani şu an istediğin "push ettikçe son hali göreyim" isteği de bununla karşılanmış olur.
+
+SSH sorusunun cevabı gelince kurulum listesini hazırlayıp otomasyonu yazmaya geçerim. Bu sırada önceki rapordaki sorulara ve yeni göreve de dönebilirsin.

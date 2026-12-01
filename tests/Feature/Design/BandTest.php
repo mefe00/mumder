@@ -27,8 +27,8 @@ it('has one look per tone', function (string $tone, string $surface, string $dar
         ->and(Dom::count($html, '//section[@data-surface="dark"]'))->toBe($dark === 'dark' ? 1 : 0);
 })->with([
     ['navy', 'bg-navy', 'dark'],
-    ['muted', 'bg-surface-muted', 'light'],
-    ['tint', 'bg-navy-tint', 'light'],
+    ['muted', 'bg-sand', 'light'],
+    ['tint', 'bg-sky', 'light'],
     ['white', 'bg-white', 'light'],
 ]);
 

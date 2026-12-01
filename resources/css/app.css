@@ -7,84 +7,179 @@
 @source not '../../docs';
 
 /*
- * MÜMDER design tokens. Values come from docs/tasarim/YONLER.md ("Seçim" and "Karakter yönergesi"),
- * the chosen direction B "Akademik Sade". The default palette, type scale, radii, shadows and animations
- * of Tailwind are switched off, so only the tokens below exist and no other value can be reached by accident.
+ * MÜMDER design tokens (SPEC §5, Efe's choice of 2026-11-30: direction D "Sıcak Kurumsal" with the floating header of C and
+ * the mega menu, dark photo band and layered depth of A). Navy #003366 carries the page, one warm gold marks it, and the
+ * light grounds (paper, sky, sand) change from section to section. The default palette, type scale, radii, shadows and
+ * animations of Tailwind are switched off, so only the tokens below exist and no other value can be reached by accident.
  */
 @theme {
-    /* Colour: one brand colour with three tones derived from it, plus the neutrals. */
+    /*
+     * Colour. Contrast: ink on paper 15:1; ink-muted on sand and on sky 7:1; navy on sky 10.9:1; white on navy 12.6:1.
+     * Text on a light ground in gold uses gold-deep (4.8:1 on sky and sand, 5.5:1 on white); on navy it is gold-light (7.2:1).
+     * Navy text on the gold fill is navy-deep (6.7:1). Status colours (danger, success): forms only.
+     */
     --color-*: initial;
     --color-transparent: transparent;
     --color-current: currentColor;
     --color-white: #ffffff;
     --color-navy: #003366;
-    --color-navy-dark: #002952;
-    --color-navy-tint: #eef3f8;
-    --color-navy-soft: #4d7099;
-    --color-surface-muted: #f5f7fa;
-    --color-ink: #1f2933;
-    --color-ink-muted: #52606d;
-    --color-line: #e4e7eb;
-    /* Status colours: forms only. */
+    --color-navy-dark: #00264d;
+    --color-navy-deep: #001a33;
+    --color-navy-mid: #2e5c8a;
+    --color-navy-line: #c8d5e3;
+    --color-gold: #c49a3a;
+    --color-gold-deep: #86631f;
+    --color-gold-light: #e3c06b;
+    --color-sky: #e6f0f9;
+    --color-sand: #f6f0e4;
+    --color-paper: #fbfaf7;
+    --color-ink: #14202b;
+    --color-ink-muted: #44505e;
+    --color-line: #e3dccb;
+    --color-line-cool: #d5e1ee;
     --color-danger: #b42318;
     --color-success: #1e6b3a;
 
     /* Type: Inter for text, Source Serif 4 for headings. Nothing else is loaded (resources/css/fonts.css). */
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
     --font-serif: 'Source Serif 4', ui-serif, serif;
-    /* cv05 gives Inter a tailed lowercase "l", so "l" and "I" cannot be mistaken ("Üye Ol"). Tailwind's
-       --default-font-feature-settings reads this variable, so it reaches <html> as well as .font-sans. */
-    --font-sans--font-feature-settings: "cv05";
 
-    /* Scale in px: 14 / 16 / 18 / 24, then 28 / 32 / 40 on mobile and 32 / 40 / 56 from 768 px (see below). */
+    /*
+     * Scale in px, mobile first: 15 / 17 / 20 / 24 / 28 / 34 / 42. From 768 px the same seven steps are 15 / 18 / 21 /
+     * 26 / 34 / 46 / 64 (see below). Nothing that is read is smaller than 15 px. 4xl is the slider headline and the
+     * figures of "Sayılarla MÜMDER" only. Line height: 1.6 for text, 1.05 to 1.25 for headings.
+     * Named display sizes beside the scale: menu (16 px, the header), display (hero and page title), statement (the
+     * welcome sentence), quote, figure (the big numbers), day (event date), numeral (service number), glyph (quote mark, initials).
+     */
     --text-*: initial;
-    --text-sm: 0.875rem;
+    --text-sm: 0.9375rem;
     --text-sm--line-height: 1.6;
-    --text-base: 1rem;
-    --text-base--line-height: 1.6;
-    --text-lg: 1.125rem;
+    --text-menu: 1rem;
+    --text-menu--line-height: 1.4;
+    --text-base: 1.0625rem;
+    --text-base--line-height: 1.65;
+    --text-lg: 1.25rem;
     --text-lg--line-height: 1.6;
     --text-xl: 1.5rem;
-    --text-xl--line-height: 1.2;
+    --text-xl--line-height: 1.25;
     --text-2xl: 1.75rem;
-    --text-2xl--line-height: 1.2;
-    --text-3xl: 2rem;
-    --text-3xl--line-height: 1.2;
-    /* Display step, an addition to the SPEC scale by the character directive: big figures and the slider headline. */
-    --text-4xl: 2.5rem;
+    --text-2xl--line-height: 1.15;
+    --text-3xl: 2.125rem;
+    --text-3xl--line-height: 1.1;
+    --text-4xl: 2.625rem;
     --text-4xl--line-height: 1.05;
     --text-4xl--letter-spacing: -0.01em;
+    --text-display: 2.5rem;
+    --text-display--line-height: 1.05;
+    --text-display--letter-spacing: -0.015em;
+    --text-statement: 1.875rem;
+    --text-statement--line-height: 1.25;
+    --text-statement--letter-spacing: -0.01em;
+    --text-quote: 1.5rem;
+    --text-quote--line-height: 1.4;
+    --text-figure: 2.75rem;
+    --text-figure--line-height: 1;
+    --text-day: 2.5rem;
+    --text-day--line-height: 1;
+    --text-numeral: 2.5rem;
+    --text-numeral--line-height: 1;
+    --text-glyph: 7rem;
+    --text-glyph--line-height: 1;
 
+    /* Corners: 8 for small controls, 12 for inputs, 16 for cards, 24 for large panels and the top of a section; pills are rounded-full. */
     --radius-*: initial;
-    --radius-sm: 4px;
-    --radius-md: 6px;
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.5rem;
+    --radius-full: 9999px;
 
-    /* The one shadow: open menu panels. */
+    /* Layered shadows: a hairline contact shadow under a long, soft, navy-tinted one. */
     --shadow-*: initial;
-    --shadow-sm: 0 4px 12px rgb(31 41 51 / 0.08);
+    --shadow-header: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -8px rgb(0 38 77 / 0.2);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 28px -8px rgb(0 38 77 / 0.16);
+    --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.05), 0 22px 44px -10px rgb(0 38 77 / 0.3);
+    --shadow-panel: 0 2px 6px rgb(0 0 0 / 0.06), 0 28px 56px -12px rgb(0 38 77 / 0.34);
     --inset-shadow-*: initial;
     --drop-shadow-*: initial;
 
     /* No animations: the slider is moved by script, hover and focus use transitions only. */
     --animate-*: initial;
-    --default-transition-duration: 150ms;
+    --default-transition-duration: 200ms;
+    --ease-*: initial;
+    --ease-out: cubic-bezier(0.2, 0.6, 0.2, 1);
+
+    --breakpoint-2xs: 21rem;
+    --breakpoint-xs: 23rem;
+    --breakpoint-3xl: 90rem;
 
     --container-content: 75rem;
+    --container-wide: 90rem;
+
+    /* Sizes the layout needs by name, so no value is written in the markup. */
+    --header-h: 4rem;
+    /* The floating header's whole block: its 12 px top margin and its bar. The first band of a page runs under it. */
+    --header-block: calc(var(--header-h) + 0.75rem);
+    --hero-h: 36rem;
+    --bento-row: 9rem;
 }
 
-/* From 768 px the three largest steps reach their desktop size (32, 40 and 56 px). */
+/* From 768 px the type steps reach their desktop size. */
 @media (width >= 48rem) {
     :root {
-        --text-2xl: 2rem;
-        --text-3xl: 2.5rem;
-        --text-4xl: 3.5rem;
+        --text-base: 1.125rem;
+        --text-lg: 1.3125rem;
+        --text-xl: 1.625rem;
+        --text-2xl: 2.125rem;
+        --text-3xl: 2.875rem;
+        --text-4xl: 4rem;
+        --text-display: 3.5rem;
+        --text-statement: 2.75rem;
+        --text-quote: 1.75rem;
+        --text-figure: 4.5rem;
+        --text-day: 3rem;
+        --text-numeral: 3rem;
+        --text-glyph: 9rem;
+        --bento-row: 11rem;
+    }
+}
+
+@media (width >= 64rem) {
+    :root {
+        --text-display: 3rem;
+        --text-statement: 3.25rem;
+        --text-quote: 2rem;
+        --text-figure: 5rem;
+        --header-h: 5rem;
+        --bento-row: 13rem;
+    }
+}
+
+/* Height of the slider card: the window minus the floating header, never below 34 rem or above 46 rem (a phone: 30 to 36 rem). */
+@utility h-hero {
+    height: clamp(30rem, calc(100svh - 7rem), 36rem);
+
+    @media (width >= 64rem) {
+        height: clamp(34rem, calc(100svh - 7rem), 46rem);
     }
 }
 
 @layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: calc(var(--header-h) + 2.5rem);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+    }
+
     body {
-        @apply bg-white font-sans text-base text-ink;
+        @apply bg-paper font-sans text-base text-ink;
         -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
     }
 
     h1,
@@ -93,17 +188,36 @@
     h4 {
         @apply font-serif font-semibold;
         line-height: 1.2;
+        text-wrap: balance;
     }
 
-    /* Visible focus everywhere: 2 px navy ring, 2 px offset (white on solid navy surfaces, see data-surface). */
+    :where(p, li, blockquote, dd) {
+        text-wrap: pretty;
+    }
+
+    /* Visible focus everywhere: 3 px navy ring, 3 px offset (light gold on the dark surfaces, see data-surface). */
     :focus-visible {
-        outline: 2px solid var(--color-navy);
-        outline-offset: 2px;
+        outline: 3px solid var(--color-navy);
+        outline-offset: 3px;
     }
 
     [data-surface='dark'] :focus-visible,
     [data-surface='dark']:focus-visible {
-        outline-color: var(--color-white);
+        outline-color: var(--color-gold-light);
+    }
+
+    /* A panel or drawer inside a dark surface is light again. */
+    [data-surface='light'] :focus-visible {
+        outline-color: var(--color-navy);
+    }
+
+    [data-surface='light'] [data-surface='dark'] :focus-visible {
+        outline-color: var(--color-gold-light);
+    }
+
+    /* Buttons and tiles press in a little. */
+    :where(button, [data-press]):active {
+        scale: 0.98;
     }
 
     [x-cloak] {
@@ -121,18 +235,255 @@
 }
 
 /*
+ * Shared pieces of the design language. Named by what they are, so a page never writes these values itself.
+ */
+
+/* A section stacks like a sheet: rounded top corners, and it slides 2 rem over the section before (which has padding to spare). */
+@utility sheet {
+    position: relative;
+    margin-top: -2rem;
+    border-top-left-radius: var(--radius-xl);
+    border-top-right-radius: var(--radius-xl);
+}
+
+/* The title motif: a short, thick gold bar above (or before) a section title. */
+@utility title-bar {
+    display: block;
+    width: 2.5rem;
+    height: 0.25rem;
+    border-radius: var(--radius-full);
+    background: var(--color-gold);
+}
+
+/* Navy grounds: a quiet diagonal wash (dark and deep) and the hero ground. */
+@utility ground-navy {
+    background: linear-gradient(160deg, var(--color-navy-dark) 0%, var(--color-navy) 130%);
+}
+
+@utility ground-deep {
+    background: linear-gradient(135deg, var(--color-navy-deep) 0%, var(--color-navy-dark) 55%, var(--color-navy) 100%);
+}
+
+/* Shades that keep white text readable over a photograph. */
+@utility shade-bottom {
+    background: linear-gradient(to top, color-mix(in srgb, var(--color-navy-deep) 94%, transparent) 0%, color-mix(in srgb, var(--color-navy-deep) 82%, transparent) 38%, color-mix(in srgb, var(--color-navy-deep) 30%, transparent) 72%, transparent 100%);
+}
+
+/* Sideways shade for a wide picture: the text sits on the left, so the left edge is the deepest. */
+@utility shade-left {
+    background: linear-gradient(to right, color-mix(in srgb, var(--color-navy-deep) 78%, transparent) 0%, color-mix(in srgb, var(--color-navy-deep) 40%, transparent) 45%, transparent 75%);
+}
+
+@utility shade-caption {
+    background: linear-gradient(to top, color-mix(in srgb, var(--color-navy-deep) 88%, transparent) 0%, color-mix(in srgb, var(--color-navy-deep) 45%, transparent) 55%, transparent 100%);
+}
+
+@utility shade-band {
+    background: linear-gradient(100deg, color-mix(in srgb, var(--color-navy-deep) 96%, transparent) 0%, color-mix(in srgb, var(--color-navy-dark) 90%, transparent) 45%, color-mix(in srgb, var(--color-navy) 62%, transparent) 100%);
+
+    @media (width < 48rem) {
+        background: color-mix(in srgb, var(--color-navy-deep) 90%, transparent);
+    }
+}
+
+/* The section menu of an inner page (<x-section-nav>): from 1024 px it sticks under the floating header, and its card scrolls inside itself when the window is lower than the list. */
+@utility stick-under-header {
+    @media (width >= 64rem) {
+        position: sticky;
+        top: calc(var(--header-block) + 1.5rem);
+    }
+}
+
+@utility fit-under-header {
+    @media (width >= 64rem) {
+        max-height: calc(100svh - var(--header-block) - 3rem);
+        overflow-y: auto;
+    }
+}
+
+/* Row height of the photo band. */
+@utility rows-bento {
+    grid-auto-rows: var(--bento-row);
+}
+
+@layer components {
+    /*
+     * A picture shown whole, never cropped (posters and logos): the same picture, blurred, fills the box around it
+     * (<x-card>, <x-slider>). White shows through a cover with a transparent background.
+     */
+    .media-frame {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        background: var(--color-white);
+    }
+
+    .media-blur {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: blur(28px) saturate(1.15);
+        transform: scale(1.3);
+    }
+
+    /*
+     * A poster or logo (poster === true): the blurred copy stays but is darkened with navy, so no pale bands show
+     * around the picture. The tint sits between the blurred copy and the picture.
+     */
+    .media-poster {
+        background: var(--color-navy-deep);
+    }
+
+    .media-poster::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: color-mix(in srgb, var(--color-navy-deep) 62%, transparent);
+    }
+
+    .media-main {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    /* A text link whose underline grows from the left on hover and focus. */
+    .link-grow {
+        background-image: linear-gradient(currentColor, currentColor);
+        background-repeat: no-repeat;
+        background-position: 0 100%;
+        background-size: 0% 2px;
+        padding-bottom: 0.125rem;
+        transition: background-size 200ms var(--ease-out);
+    }
+
+    :is(a, button):hover > .link-grow,
+    :is(a, button):focus-visible > .link-grow,
+    a.link-grow:hover,
+    a.link-grow:focus-visible {
+        background-size: 100% 2px;
+    }
+
+    /* The arrow of a link or card moves 4 px on hover. */
+    .nudge {
+        transition: transform 200ms var(--ease-out);
+    }
+
+    /* A card lifts 3 px and deepens its shadow; the picture inside grows to 1.04 (.zoom). */
+    .lift {
+        transition:
+            transform 200ms var(--ease-out),
+            box-shadow 200ms var(--ease-out);
+    }
+
+    .zoom {
+        transition: transform 200ms var(--ease-out);
+    }
+
+    @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+        .lift:is(:hover, :focus-within) {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lift);
+        }
+
+        .group:is(:hover, :focus-within) .zoom {
+            transform: scale(1.04);
+        }
+
+        .group:is(:hover, :focus-within) .nudge {
+            transform: translateX(4px);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce), (hover: none) {
+        .lift:hover {
+            box-shadow: var(--shadow-lift);
+        }
+    }
+
+    /* A card with one main link: the heading link covers the whole card, and the ring is drawn on the card instead of on the text. */
+    .stretch::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+    }
+
+    a.stretch:focus-visible {
+        outline: none;
+    }
+
+    :is(.lift, .row):has(a.stretch:focus-visible) {
+        outline: 3px solid var(--color-navy);
+        outline-offset: 3px;
+    }
+
+    [data-surface='dark'] :is(.lift, .row):has(a.stretch:focus-visible) {
+        outline-color: var(--color-gold-light);
+    }
+
+    /* The floating header: the shadow deepens once the page has moved (a state, not an entrance). */
+    .site-header-bar {
+        transition: box-shadow 200ms;
+    }
+
+    [data-scrolled='true'] > .site-header-bar {
+        box-shadow: var(--shadow-lift);
+    }
+
+    /*
+     * Slider dots: the dot of the current slide is longer and its bar fills in 7 s, the slider's delay.
+     * data-running: "false" = a full bar (paused, reduced motion), "reset" = empty and no transition (one frame), "true" = fills.
+     */
+    .slider-dot-fill {
+        transform-origin: left center;
+        transform: scaleX(0);
+    }
+
+    .slider-dot[aria-current='true'] .slider-dot-fill {
+        transform: scaleX(1);
+    }
+
+    .slider-dots[data-running='reset'] .slider-dot[aria-current='true'] .slider-dot-fill {
+        transform: scaleX(0);
+        transition: none;
+    }
+
+    .slider-dots[data-running='true'] .slider-dot[aria-current='true'] .slider-dot-fill {
+        transform: scaleX(1);
+        transition: transform 7s linear;
+    }
+}
+
+/*
  * Body text from the panel editor (<x-rich-text>). The sanitizer (App\Support\RichText) lets through only paragraphs,
- * h2 to h4, lists, quotes, tables, links and inline emphasis, so these rules are all the body ever needs. The width
- * stays near 65 characters, the most comfortable line length for reading.
+ * h2 to h4, lists, quotes, tables, links and inline emphasis, so these rules are all the body ever needs. Inner pages read at
+ * 18 px with a roomy line height; the width stays near 65 characters, the most comfortable line length.
  */
 @layer components {
     .rich-text {
         @apply max-w-prose text-base text-ink;
+        line-height: 1.75;
         overflow-wrap: break-word;
     }
 
     .rich-text > * + * {
-        @apply mt-4;
+        @apply mt-5;
+    }
+
+    /* data-lead (a letter, an article): the first paragraph is one step bigger. */
+    .rich-text[data-lead] > p:first-child {
+        @apply font-serif text-lg text-navy;
+        line-height: 1.6;
+    }
+
+    /* data-letter (the president's message): the last paragraph, when it is not also the first, has a light signature tone. */
+    .rich-text[data-letter] > p:last-child:not(:first-child) {
+        @apply font-serif text-lg text-navy;
     }
 
     .rich-text :is(strong, b, th) {
@@ -151,21 +502,32 @@
         text-decoration: line-through;
     }
 
-    /* Headings: serif, navy, with room above so a section starts clearly. */
+    /* Headings: serif, navy, with room above so a section starts clearly; the h2 carries the short gold bar. */
     .rich-text :is(h2, h3, h4) {
         @apply font-serif text-navy;
+        line-height: 1.2;
     }
 
     .rich-text > h2 {
-        @apply mt-12 text-2xl tracking-tight;
+        @apply mt-14 text-2xl;
+    }
+
+    .rich-text > h2::before {
+        content: '';
+        display: block;
+        width: 2.5rem;
+        height: 0.25rem;
+        margin-bottom: 0.75rem;
+        border-radius: var(--radius-full);
+        background: var(--color-gold);
     }
 
     .rich-text > h3 {
-        @apply mt-8 text-xl;
+        @apply mt-10 text-xl;
     }
 
     .rich-text > h4 {
-        @apply mt-6 text-lg;
+        @apply mt-8 text-lg;
     }
 
     .rich-text > :is(h2, h3, h4):first-child {
@@ -173,16 +535,16 @@
     }
 
     .rich-text > :is(h2, h3, h4) + * {
-        @apply mt-3;
+        @apply mt-4;
     }
 
-    /* Links: navy and underlined, never by colour alone. */
+    /* Links: navy with a gold underline, never by colour alone. */
     .rich-text a {
-        @apply text-navy underline decoration-1 underline-offset-4 transition-colors duration-150;
+        @apply text-navy underline decoration-gold decoration-2 underline-offset-4 transition-colors duration-200;
     }
 
     .rich-text a:hover {
-        @apply text-navy-dark decoration-2;
+        @apply text-gold-deep;
     }
 
     /* Lists: Tailwind's reset removes the markers. */
@@ -207,7 +569,7 @@
     }
 
     .rich-text li::marker {
-        @apply text-navy-soft;
+        @apply text-gold-deep;
     }
 
     .rich-text li + li {
@@ -218,9 +580,9 @@
         @apply mt-2;
     }
 
-    /* Quote: a line on the left, serif, upright. */
+    /* Quote: a gold line on the left, serif, upright, on a sky card. */
     .rich-text blockquote {
-        @apply border-l-4 border-navy-soft pl-6 font-serif text-lg text-navy;
+        @apply rounded-md border-l-4 border-gold bg-sky py-4 pr-6 pl-6 font-serif text-lg text-navy;
         font-style: normal;
     }
 
@@ -229,7 +591,7 @@
     }
 
     .rich-text hr {
-        @apply my-8 border-line;
+        @apply my-10 border-line;
     }
 
     /* Tables: the scroll region around each one is added by the component; the table is as wide as its columns need. */
@@ -242,10 +604,21 @@
     }
 
     .rich-text th {
-        @apply bg-surface-muted text-navy;
+        @apply bg-sky text-navy;
+    }
+
+    .rich-text tbody tr:nth-child(even) td {
+        @apply bg-paper;
     }
 
     .rich-text :is(th, td) > * + * {
         @apply mt-2;
+    }
+}
+
+/* Content pages (FB): while the photo viewer (a modal <dialog>) is open the page behind it does not scroll. */
+@layer base {
+    html:has(dialog[open]) {
+        overflow: hidden;
     }
 }

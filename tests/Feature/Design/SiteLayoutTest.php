@@ -2,9 +2,9 @@
 
 use Illuminate\Support\Facades\Blade;
 
-function pageHtml(string $view): string
+function homeHtml(): string
 {
-    return (string) test()->view($view);
+    return test()->get('/')->assertOk()->getContent();
 }
 
 function xpath(string $html): DOMXPath
@@ -21,25 +21,27 @@ it('sets the tab title format', function () {
     $page = Blade::render('<x-layouts::site title="Örnek">içerik</x-layouts::site>');
 
     expect($page)->toContain('<title>Örnek | MÜMDER</title>')
-        ->and(pageHtml('welcome'))->toContain('<title>MÜMDER</title>');
+        ->and(Blade::render('<x-layouts::site title="MÜMDER">içerik</x-layouts::site>'))->toContain('<title>MÜMDER</title>');
+});
+
+it('prints a full tab title when asked, and the home page uses it', function () {
+    $page = Blade::render('<x-layouts::site title="Ana Sayfa" full-title="MÜMDER | Uzun ad">içerik</x-layouts::site>');
+
+    expect($page)->toContain('<title>MÜMDER | Uzun ad</title>')
+        ->and(homeHtml())->toContain('<title>MÜMDER | Marmara Üniversitesi Mezun ve Mensupları Derneği</title>');
 });
 
 it('declares Turkish', function () {
-    expect(pageHtml('welcome'))->toContain('<html lang="tr">');
+    expect(homeHtml())->toContain('<html lang="tr">');
 });
 
 it('has a skip link to main', function (string $path) {
-    $html = $path === 'welcome' ? pageHtml('welcome') : $this->get($path)->assertOk()->getContent();
+    $html = $this->get($path)->assertOk()->getContent();
     $xpath = xpath($html);
 
     expect($xpath->query('//a[@href="#icerik"]')->length)->toBe(1)
         ->and($xpath->query('//main[@id="icerik"]')->length)->toBe(1);
-})->with(['welcome', '/_onizleme/bilesenler']);
-
-it('home has one h1', function () {
-    expect(xpath(pageHtml('welcome'))->query('//h1')->length)->toBe(1)
-        ->and(pageHtml('welcome'))->toContain('>MÜMDER</h1>');
-});
+})->with(['/', '/_onizleme/bilesenler']);
 
 it('showcase has one h1', function () {
     $html = $this->get('/_onizleme/bilesenler')->assertOk()->getContent();
@@ -48,15 +50,15 @@ it('showcase has one h1', function () {
 });
 
 it('does not load Livewire or panel assets on public pages', function (string $path) {
-    $html = $path === 'welcome' ? pageHtml('welcome') : $this->get($path)->assertOk()->getContent();
+    $html = $this->get($path)->assertOk()->getContent();
 
     expect(strtolower($html))->not->toContain('livewire')->not->toContain('filament');
-})->with(['welcome', '/_onizleme/bilesenler']);
+})->with(['/', '/_onizleme/bilesenler']);
 
 it('prints the noindex meta only when asked', function () {
     expect(Blade::render('<x-layouts::site title="A" :noindex="true">x</x-layouts::site>'))
         ->toContain('<meta name="robots" content="noindex, nofollow">')
-        ->and(pageHtml('welcome'))->not->toContain('name="robots"');
+        ->and(homeHtml())->not->toContain('name="robots"');
 });
 
 it('prints the default header and footer for empty slots, and the slots when given', function () {

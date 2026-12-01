@@ -4,9 +4,12 @@
     and tables. Alignment is never printed. Every table sits in a region that scrolls sideways, so a wide table
     cannot widen the page; the region can be reached with the keyboard.
 
-    html  the raw body (a model attribute). Prints nothing when it is empty.
+    html    the raw body (a model attribute). Prints nothing when it is empty.
+    lead    true: the first paragraph is one step bigger (serif, navy): the opening of a page, a letter, an article.
+    letter  true: marks the last two paragraphs (name, role) as a signature under a gold line (the president's message). Independent of lead.
+    The measure is 65 characters; the caller decides how wide the column around it is.
 --}}
-@props(['html' => null])
+@props(['html' => null, 'lead' => false, 'letter' => false])
 
 @php
     $clean = \App\Support\RichText::clean($html);
@@ -20,5 +23,5 @@
 @endphp
 
 @if ($clean !== '')
-    <div {{ $attributes->class(['rich-text']) }}>{!! $clean !!}</div>
+    <div {{ $attributes->class(['rich-text']) }} @if ($lead) data-lead @endif @if ($letter) data-letter @endif>{!! $clean !!}</div>
 @endif

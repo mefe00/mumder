@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -53,13 +54,55 @@ class Gallery extends Model implements HasMedia, Previewable
     }
 
     /**
+     * The first item (by sort order, then id) alone: eager-load it with "coverItem.media" on a list so that the cover
+     * of every card costs no query of its own and the other items are not loaded.
+     *
+     * @return HasOne<GalleryItem, $this>
+     */
+    public function coverItem(): HasOne
+    {
+        return $this->hasOne(GalleryItem::class)->ofMany(['sort_order' => 'min', 'id' => 'min']);
+    }
+
+    /**
      * Image of the first item (by sort order), or null for an empty gallery.
      */
     public function coverUrl(string $conversion = '960'): ?string
     {
-        $first = $this->relationLoaded('items') ? $this->items->first() : $this->items()->first();
+        return $this->firstItem()?->imageUrl($conversion);
+    }
 
-        return $first?->imageUrl($conversion);
+    /**
+     * Width divided by height of the first item's image; null for an empty gallery or an unknown size.
+     */
+    public function coverRatio(): ?float
+    {
+        return $this->firstItem()?->imageRatio('image');
+    }
+
+    /**
+     * True when the cover (first item's image) is a poster (portrait or near-square).
+     */
+    public function coverIsPoster(): bool
+    {
+        return $this->firstItem()?->imageIsPoster('image') ?? false;
+    }
+
+    /**
+     * Three-state poster information of the cover: null for an empty gallery or an unknown size.
+     */
+    public function coverPoster(): ?bool
+    {
+        return $this->firstItem()?->imagePoster('image');
+    }
+
+    private function firstItem(): ?GalleryItem
+    {
+        return match (true) {
+            $this->relationLoaded('items') => $this->items->first(),
+            $this->relationLoaded('coverItem') => $this->coverItem,
+            default => $this->items()->first(),
+        };
     }
 
     /**
@@ -73,6 +116,14 @@ class Gallery extends Model implements HasMedia, Previewable
     public function previewUrl(): string
     {
         return PreviewController::urlFor($this);
+    }
+
+    /**
+     * Public address (site-relative).
+     */
+    public function url(): string
+    {
+        return route('galeri.show', ['slug' => $this->slug], absolute: false);
     }
 
     /**

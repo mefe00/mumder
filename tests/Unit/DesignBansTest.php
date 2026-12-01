@@ -2,7 +2,7 @@
 
 /**
  * SPEC §5 bans, enforced on every source file of the front end and on the compiled stylesheet: no forbidden blue,
- * emoji, extra font, scroll reveal, loader, gradient, background picture or arbitrary value, and only the CSP build
+ * emoji, extra font, scroll reveal, loader, background picture or arbitrary value, and only the CSP build
  * of Alpine.
  *
  * The scan reads whole files, not lines, so a tag split over several lines (<video\n autoplay>) is still caught.
@@ -63,8 +63,9 @@ const BAN_FONT_NAMES = '/Poppins|Playfair|Segoe UI|Outfit|Orbitron|Caveat|Georgi
 
 const BAN_MOTION = '/IntersectionObserver|data-aos|@keyframes|(?<![\w-])animate-|preloader|particles|<video\b[^>]*\bautoplay/is';
 
-// A background picture or a gradient: this is where a "network" pattern or a stock texture would come in.
-const BAN_BACKGROUND = '/(?<![\w-])(?:[a-z0-9-]+:)*bg-(?:\[url|gradient|linear|radial|conic)|(?:linear|radial|conic)-gradient\(/i';
+// A background picture: this is where a "network" pattern or a stock texture would come in. (Gradients are allowed since
+// 2026-11-30: the slider darkens its picture with one, for the white headline.)
+const BAN_BACKGROUND = '/(?<![\w-])(?:[a-z0-9-]+:)*bg-\[url/i';
 
 // A utility with an arbitrary value (p-[13px], bg-[#1a1a1a], text-[15px], font-[Georgia]). Variants such as
 // max-[23rem]:, nth-[4n+1]: and in-data-[surface=dark]: end in a colon and are allowed: they are conditions, not values.
@@ -198,23 +199,17 @@ it('catches an autoplay video even when the tag spans several lines', function (
     'animate class' => ['<div class="animate-pulse"></div>'],
 ]);
 
-it('has no background picture, gradient or generated pattern', fn () => expect(scanFor(BAN_BACKGROUND))->toBe([]));
+it('has no background picture or generated pattern', fn () => expect(scanFor(BAN_BACKGROUND))->toBe([]));
 
-it('catches background pictures and gradients', function (string $bad) {
+it('catches background pictures', function (string $bad) {
     expect(matchLines("<div class=\"x\n  {$bad}\">", BAN_BACKGROUND))->toBe([2]);
 })->with([
     'url' => ['bg-[url(/a.svg)]'],
     'variant url' => ['md:bg-[url(/a.svg)]'],
-    'gradient' => ['bg-gradient-to-r'],
-    'linear' => ['bg-linear-to-b'],
-    'radial' => ['bg-radial'],
-    'conic' => ['bg-conic'],
-    'css linear' => ['background: linear-gradient(red, blue)'],
-    'css radial' => ['background: radial-gradient(circle, red, blue)'],
 ]);
 
-it('lets the plain background colours through', function () {
-    expect(matchLines('class="bg-navy bg-white hover:bg-navy-dark bg-surface-muted bg-navy-tint"', BAN_BACKGROUND))->toBe([]);
+it('lets the plain background colours and gradients through', function () {
+    expect(matchLines('class="bg-navy bg-white hover:bg-navy-dark bg-sand bg-sky bg-linear-to-t from-navy-dark/85 to-transparent"', BAN_BACKGROUND))->toBe([]);
 });
 
 it('uses no arbitrary value in a utility class', fn () => expect(scanFor(BAN_ARBITRARY_VALUE, ['views']))->toBe([]));

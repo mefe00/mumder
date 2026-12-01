@@ -28,7 +28,7 @@ it('styles the buttons', function () {
     $html = renderHeader();
 
     expect(Dom::count($html, '//div[@data-header-buttons]//a[@data-variant="outline"][normalize-space()="Üye Ol"]'))->toBe(1)
-        ->and(Dom::count($html, '//div[@data-header-buttons]//a[@data-variant="solid"][normalize-space()="Destek Ol"][@href="/destek-ol"]'))->toBe(1);
+        ->and(Dom::count($html, '//div[@data-header-buttons]//a[@data-variant="gold"][normalize-space()="Destek Ol"][@href="/destek-ol"]'))->toBe(1);
 });
 
 it('renders Hakkımızda as a two-level mega menu', function () {
@@ -120,7 +120,7 @@ it('marks the current page', function () {
 
     // Biz Kimiz (the column heading) and Tarihçemiz (below it) are the same page, so both carry the mark.
     expect(Dom::texts($html, '//nav[@aria-label="Ana menü"]//a[@aria-current="page"]'))->toBe(['Biz Kimiz', 'Tarihçemiz'])
-        ->and(Dom::count($html, '//nav[@aria-label="Ana menü"]//button[normalize-space()="Hakkımızda"][contains(@class, "border-navy")]'))->toBe(1)
+        ->and(Dom::count($html, '//nav[@aria-label="Ana menü"]//button[normalize-space()="Hakkımızda"][contains(@class, "bg-sky")]'))->toBe(1)
         ->and(Dom::count(renderHeader(), '//*[@aria-current]'))->toBe(0);
 });
 
@@ -181,7 +181,7 @@ it('puts the buttons at the bottom of the mobile drawer without stretching them 
 it('shows a small Destek Ol next to the menu toggle on mobile', function () {
     $html = renderHeader();
 
-    expect(Dom::count($html, '//div[@data-mobile-bar]//a[@data-variant="solid"][@data-size="sm"][@href="/destek-ol"]'))->toBe(1);
+    expect(Dom::count($html, '//div[@data-mobile-bar]//a[@data-variant="gold"][@data-size="sm"][@href="/destek-ol"]'))->toBe(1);
 });
 
 it('lists the sub items in the mobile drawer as an accordion', function () {
@@ -198,9 +198,10 @@ it('renders the logo through the logo component only', function () {
 
     $logos = Dom::count($html, '//a[@aria-label="MÜMDER ana sayfa"][@href="/"]');
 
-    // The header and the drawer each hold one logo; the word itself (a menu label may contain it) is never a standalone text.
+    // The header and the drawer each hold one logo, printed as an image with an alt text (never as standalone text).
     expect($logos)->toBe(2)
-        ->and(substr_count($html, '>MÜMDER<'))->toBe(2);
+        ->and(Dom::count($html, '//a[@aria-label="MÜMDER ana sayfa"]/img[@alt="MÜMDER"]'))->toBe(2)
+        ->and(substr_count($html, '>MÜMDER<'))->toBe(0);
 
     foreach (['site-header', 'nav/mega-menu', 'nav/dropdown', 'nav/mobile-menu', 'button'] as $file) {
         expect((string) file_get_contents(resource_path("views/components/{$file}.blade.php")))->not->toContain('MÜMDER');
@@ -244,8 +245,23 @@ it('keeps the mobile bar narrow enough for 320 and 360 px', function () {
     $html = renderHeader();
 
     // Logo, "Menü" and "Destek Ol" share one row: smaller gap and padding below 640 px, "Menü" icon-only (still read out) below 368 px.
-    expect(Dom::count($html, '//header/div[contains(@class, "gap-2")][contains(@class, "sm:gap-4")]'))->toBe(1)
-        ->and(Dom::count($html, '//*[@data-mobile-bar]//button[@data-mobile-toggle][contains(@class, "max-sm:px-3")]//span[contains(@class, "max-[23rem]:sr-only")][normalize-space()="Menü"]'))->toBe(1)
-        ->and(Dom::count($html, '//*[@data-mobile-bar]//a[@data-variant="solid"][contains(@class, "max-sm:px-3")]'))->toBe(1)
+    expect(Dom::count($html, '//header/div[contains(@class, "gap-2")][contains(@class, "sm:gap-4")][contains(@class, "rounded-full")]'))->toBe(1)
+        ->and(Dom::count($html, '//*[@data-mobile-bar]//button[@data-mobile-toggle][contains(@class, "max-sm:px-3")]//span[contains(@class, "max-[26rem]:sr-only")][normalize-space()="Menü"]'))->toBe(1)
+        ->and(Dom::count($html, '//*[@data-mobile-bar]//a[@data-variant="gold"][contains(@class, "max-sm:px-3")]'))->toBe(1)
         ->and(Dom::count($html, '//*[@data-mobile-bar][contains(@class, "shrink-0")]'))->toBe(1);
+});
+
+it('is a floating white pill: sticky, inset, rounded and shadowed, with the scroll state script', function () {
+    $html = renderHeader();
+
+    expect(Dom::count($html, '//header[@x-data="siteHeaderScroll"][@data-scrolled="false"][contains(@class, "sticky")][contains(@class, "top-3")]'))->toBe(1)
+        ->and(Dom::count($html, '//header/div[contains(@class, "site-header-bar")][contains(@class, "rounded-full")][contains(@class, "bg-white")][contains(@class, "shadow-header")]'))->toBe(1)
+        ->and(file_get_contents(resource_path('js/components/site-header-scroll.js')))->toContain("Alpine.data('siteHeaderScroll'");
+});
+
+it('opens the mega menu as a rounded panel with a navy intro box', function () {
+    $html = renderHeader();
+
+    expect(Dom::count($html, '//*[@id="ust-menu-panel-1"]//div[contains(@class, "rounded-xl")][contains(@class, "shadow-panel")]'))->toBe(1)
+        ->and(Dom::count($html, '//*[@data-mega-intro][@data-surface="dark"][contains(@class, "ground-navy")]'))->toBe(1);
 });

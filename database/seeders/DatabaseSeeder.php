@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             RolesSeeder::class,
             BoardsSeeder::class,
             SiteStructureSeeder::class,
+            HomepageContentSeeder::class,
         ]);
     }
 }

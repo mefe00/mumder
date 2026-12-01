@@ -1,7 +1,7 @@
 {{--
-    The header entry whose children have children of their own (Hakkımızda): a 720 px panel under the entry.
+    The header entry whose children have children of their own (Hakkımızda): a rounded, shadowed panel (up to 1024 px) centred under the header bar (direction A's mega menu).
     Each child is a column heading with its own children listed below it, in at most three columns balanced by
-    length. On the right, an intro box on a navy-tint ground when the top-level item has a description
+    length. On the right, an intro box on a navy ground (gold bar, white text) when the top-level item has a description
     (MenuNode::$description, written in the panel); a link "{label} sayfası" when the item has an address.
     No description, no box: then a link bar "{label} sayfası" closes the panel instead (when the item has an address
     that none of its children already points to), so the item's own page stays reachable. With the box, its link does it.
@@ -39,7 +39,7 @@
 <x-nav.dropdown :node="$node" :panel-id="$panelId" :current-path="$currentPath" :wide="true">
     <div class="flex">
         {{-- Auto-sized columns: each grows up to its longest line and the rest goes to the column with the longest heading. --}}
-        <div class="grid min-w-0 flex-1 auto-cols-auto grid-flow-col gap-x-6 p-6">
+        <div class="grid min-w-0 flex-1 auto-cols-auto grid-flow-col gap-x-6 p-6 xl:gap-x-8 xl:p-8">
             @foreach ($columns as $column)
                 <div data-mega-column class="min-w-0 space-y-4">
                     @foreach ($column as $child)
@@ -48,16 +48,15 @@
                             $headingTag = $child->url ? 'a' : 'span';
                         @endphp
                         <div>
-                            <p class="font-serif text-base font-semibold text-navy">
+                            <p class="font-serif text-lg font-semibold text-navy">
                                 <{{ $headingTag }}
                                     data-mega-heading
                                     @if ($child->url) href="{{ $child->url }}" @endif
                                     @if ($headingCurrent) aria-current="page" @endif
                                     @class([
-                                        'flex min-h-10 items-center',
-                                        'underline decoration-2 underline-offset-4 hover:decoration-current' => $child->url,
-                                        'decoration-navy' => $headingCurrent,
-                                        'decoration-transparent' => $child->url && ! $headingCurrent,
+                                        'flex min-h-11 items-center',
+                                        'underline decoration-2 underline-offset-8 transition-colors duration-200 hover:text-gold-deep' => $child->url,
+                                        'decoration-gold' => $child->url,
                                     ])
                                 >{{ $child->label }}</{{ $headingTag }}>
                             </p>
@@ -74,10 +73,10 @@
                                                 @if ($grandchild->url) href="{{ $grandchild->url }}" @endif
                                                 @if ($current) aria-current="page" @endif
                                                 @class([
-                                                    'flex min-h-10 items-center text-base transition-colors duration-150',
-                                                    'underline decoration-2 underline-offset-4 hover:text-navy' => $grandchild->url,
-                                                    'font-semibold text-navy decoration-navy' => $current,
-                                                    'text-ink decoration-transparent hover:decoration-current' => ! $current,
+                                                    'flex min-h-11 items-center text-base transition-colors duration-200',
+                                                    'underline decoration-2 underline-offset-4 hover:text-navy hover:decoration-gold' => $grandchild->url,
+                                                    'font-semibold text-navy decoration-gold' => $current,
+                                                    'text-ink decoration-transparent' => ! $current,
                                                 ])
                                             >{{ $grandchild->label }}</{{ $tag }}>
                                         </li>
@@ -91,12 +90,13 @@
         </div>
 
         @if (filled($node->description))
-            <div data-mega-intro class="flex w-52 shrink-0 flex-col justify-center bg-navy-tint p-6">
-                <p class="font-serif text-lg font-semibold text-navy">{{ $node->label }}</p>
-                <p class="mt-2 text-base text-ink">{{ $node->description }}</p>
+            <div data-mega-intro data-surface="dark" class="ground-navy flex w-60 shrink-0 flex-col justify-center p-6 text-white xl:w-72 xl:p-8">
+                <span aria-hidden="true" class="title-bar"></span>
+                <p class="mt-5 font-serif text-xl font-semibold">{{ $node->label }}</p>
+                <p class="mt-3 text-base text-navy-line">{{ $node->description }}</p>
 
                 @if ($node->url)
-                    <a href="{{ $node->url }}" class="mt-4 inline-flex min-h-11 self-start items-center gap-1 text-base font-medium text-navy underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-150 hover:decoration-current">
+                    <a href="{{ $node->url }}" class="mt-5 inline-flex min-h-11 items-center gap-2 self-start font-semibold text-gold-light transition-colors duration-200 hover:text-white">
                         {{ $node->label }} sayfası
                         <x-icon name="arrow-right" class="size-4" />
                     </a>
@@ -106,8 +106,8 @@
     </div>
 
     @if ($ownLink)
-        <div class="border-t border-line px-6">
-            <a data-panel-link href="{{ $node->url }}" class="inline-flex min-h-11 items-center gap-1 text-base font-semibold text-navy underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-150 hover:decoration-current">
+        <div class="border-t border-line px-6 xl:px-8">
+            <a data-panel-link href="{{ $node->url }}" class="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-navy underline decoration-gold decoration-2 underline-offset-4 transition-colors duration-200 hover:text-gold-deep">
                 {{ $node->label }} sayfası
                 <x-icon name="arrow-right" class="size-4" />
             </a>

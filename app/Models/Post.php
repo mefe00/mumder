@@ -13,6 +13,7 @@ use App\Models\Concerns\LogsChanges;
 use App\Models\Concerns\Publishable;
 use App\Models\Contracts\Previewable;
 use App\Support\PlainText;
+use App\Support\SafeUrl;
 use Database\Factories\PostFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -95,11 +96,21 @@ class Post extends Model implements HasMedia, Previewable
     }
 
     /**
-     * Public news address (site-relative). The single place to switch to a named route in Phase 5.
+     * Public news address (site-relative).
      */
     public function url(): string
     {
-        return '/medya/haberler/'.$this->slug;
+        return route('haberler.show', ['slug' => $this->slug], absolute: false);
+    }
+
+    /**
+     * The source link when it is an http(s) address, for the "Kaynağa Git" button; otherwise null.
+     */
+    public function safeSourceUrl(): ?string
+    {
+        $url = SafeUrl::clean($this->source_url);
+
+        return $url !== null && preg_match('#^https?://#i', $url) === 1 ? $url : null;
     }
 
     protected function seoDescriptionSource(): ?string
