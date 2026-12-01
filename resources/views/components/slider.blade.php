@@ -65,7 +65,7 @@
                     @if ($poster)
                         {{-- Poster: the text never sits on the picture. Phone and tablet: picture block on top, text below. From 1024 px: text left, picture right. --}}
                         <div data-slide-layout="poster" class="flex size-full flex-col lg:flex-row">
-                            <div data-slide-media class="media-frame h-[52%] shrink-0 bg-navy-deep lg:order-2 lg:h-auto lg:w-5/12">
+                            <div data-slide-media class="media-frame h-1/2 shrink-0 bg-navy-deep lg:order-2 lg:h-auto lg:w-5/12">
                                 <x-image :src="$slide['imageSrc']" alt="" aria-hidden="true" data-media-blur class="media-blur" />
                                 <div aria-hidden="true" class="absolute inset-0 bg-navy-deep/45"></div>
                                 <div class="absolute inset-0 flex items-center justify-center p-4 md:p-6 lg:p-4 lg:pb-20">
