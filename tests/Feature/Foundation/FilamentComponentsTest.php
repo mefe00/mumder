@@ -56,6 +56,7 @@ it('shows the publish state as a coloured badge', function () {
 });
 
 it('labels the scheduled state like the publish filter', function () {
+    $this->travelTo('2026-12-01 10:00');
     $scheduled = Article::create(['title' => 'b', 'status' => 'published', 'published_at' => '2026-12-02 10:00']);
 
     expect(StatusColumn::make()->record($scheduled)->formatState(StatusColumn::stateFor($scheduled)))->toBe('Zamanlanmış');
