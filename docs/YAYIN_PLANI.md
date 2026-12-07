@@ -1,30 +1,74 @@
 # MÜMDER müşteri önizlemesi ve otomatik yayın planı
 
-7 Aralık 2026. İlk teslimin amacı, Faz 5 sürümünü ek hosting ücreti olmadan sabit bir HTTPS adresinden göstermek ve müşteriye `/panel` erişimi vermek. İlk seçenek mevcut TurHost paketi. GitHub’dan otomatik yayın, müşteri gösteriminden sonra ele alınacak.
+7 Aralık 2026. Müşteri gösterimi son görev. Hedef, hazır sürümü ek hosting ücreti olmadan sabit bir HTTPS adresinden göstermek ve müşteriye `/panel` erişimi vermek. İlk seçenek mevcut TurHost paketi.
+
+## Görev sırası
+
+1. **Formlar ve bildirimler.** Üyelik, burs, bağış ve iletişim formlarını KVKK metinleri ve e-posta bildirimleriyle bağla.
+2. **Demo ve otomatik yayın provası.** Ayrı demo veritabanı ve medya alanı kullan. Aynı dağıtım betiğiyle iki sürümü deneyip kayıt ve dosyaların kalıcılığını kontrol et.
+3. **TurHost kurulumu.** Paket yeteneklerine göre SSH veya FTPS ve cron yolunu seç. Gösterilecek ortamı ve SMTP teslimini doğrula.
+4. **Müşteri gösterimi.** Site ve panel bağlantılarını demo hesabıyla müşteriye ver. Kurum metinleri, haberleri, belgeleri ve görselleri müşteri panelden yükler ve yayımlar.
 
 ## TurHost paketini doğrula
 
 | Kontrol | Gereken |
 | --- | --- |
-| Alan adı ve SSL | `demo.mumder.org.tr` gibi bağımsız bir alt alan adı, kendi belge kökü ve HTTPS. Alt alan adı belge kökü Laravel’in `public/` dizinine bakmalı. |
+| Alan adı ve SSL | `demo.mumder.org.tr` bağımsız alt alan adı, ayrı belge kökü ve HTTPS ile oluşturuldu. Dağıtım sırasında belge kökü Laravel’in `public/` dizinine bağlanacak. |
 | PHP | PHP 8.3 veya üzeri. `intl`, `pdo_mysql`, `mbstring`, `gd` ve WebP desteği, `fileinfo`, `zip`, `exif` ve diğer Composer gereksinimleri. Yükleme sınırları panel belgelerini karşılamalı. |
 | Veritabanı ve dosyalar | Demo için ayrı MariaDB şeması ve kullanıcı, ayrıca medya için yazılabilir `storage`. Mevcut veritabanı sürümü ve `public/storage` bağlantısı doğrulanmalı. |
 | Komut erişimi | İlk kurulumda migration, seed ve medya işlemleri için PHP CLI; otomasyonda SSH varsa SSH, paylaşımlı pakette izin verilen cron veya cPanel araçları. Yerel şema aktarımı phpMyAdmin ile değerlendirilebilir. |
 
-TurHost’un koşulları paylaşımlı paketlerde SSH erişiminin bulunmadığını belirtiyor. Alt alan adı ve PHP seçimi cPanel üzerinden destekleniyor. Mevcut paketin özellikleri henüz teyit edilmedi. [TurHost kullanım koşulları](https://www.turhost.com/yasal/genel-kosullar/) · [Alt alan adı](https://destek.turhost.com/alt-alan-adi-ekleme/) · [PHP sürümü ve uzantıları](https://destek.turhost.com/cpanel-linux-php-surumunu-degistirme-ve-uzantilarin-yapilandirilmasi/)
+Hesabın cPanel ekranında Etki Alanları, FTP Hesapları, Cron İşleri, Dizin Gizliliği, Database Wizard ve Select PHP Version görünüyor. Kota ekranında 3 alt alan adının 2’si, 5 veritabanının 3’ü kullanımda. İlk adım Etki Alanları listesindeki mevcut alt alan adlarını ve belge köklerini doğrulamak. FTPS bağlantısı, cron üzerinden PHP CLI ve demoya özel web PHP sürümü sunucuda doğrulanacak. TurHost’un koşulları paylaşımlı paketlerde SSH erişiminin bulunmadığını belirtiyor. [TurHost kullanım koşulları](https://www.turhost.com/yasal/genel-kosullar/) · [Etki Alanları](https://docs.cpanel.net/cpanel/domains/domains/) · [PHP sürümü ve uzantıları](https://destek.turhost.com/cpanel-linux-php-surumunu-degistirme-ve-uzantilarin-yapilandirilmasi/)
 
-## İlk müşteri teslimi
+TurHost’ta demo alt alan adı ve ayrı veritabanı oluşturuldu. Dışarıdan geçerli HTTPS ve parolasız istek için `401` doğrulandı. İlk Cron raporunda varsayılan PHP 8.2, ayrıca eksik uzantılarla çalışan Alt-PHP 8.3 ve 8.4 görüldü. cPanel’deki PHP Selector, sunucu yöneticisinin alan adı izolasyonunu kapattığını gösterdi. Kullanıcının kararıyla hesap genelinde PHP 8.3 denendi. PHP Selector 8.3’ü etkin sürüm olarak gösterdi. Ardından ana site, Kariyer ve Marmara Okulu ana sayfaları `200`, parola korumalı demo adresi `401` döndü. İkinci Cron raporunda `/opt/alt/php83/usr/bin/php` ile PHP 8.3.37 ve gereken uzantılar, WebP dahil, doğrulandı. Mevcut sitelerde uyumluluk sorunu çıkarsa PHP Selector’dan hesap varsayılanını 8.2’ye döndür. TurHost daha sonra CageFS izolasyonuyla ilerlerse Laravel’in belge kökü dışındaki `vendor`, uygulama kodu ve kalıcı dosyalara erişimini doğrula. CloudLinux Isolates belge kökünde sembolik bağlantılı bileşenleri kabul etmeyebilir. [cPanel MultiPHP Manager](https://docs.cpanel.net/cpanel/software/multiphp-manager-for-cpanel/) · [CloudLinux Isolates](https://docs.cloudlinux.com/cloudlinuxos/isolates/)
+
+## Demo ortamını hazırlama
+
+Tarayıcıdan yapılan kontrolde demo alt alan adı LiteSpeed üzerinden PHP 8.3.37 kullandı. `dom`, `exif`, `fileinfo`, `gd`, `intl`, `mbstring`, `pdo_mysql`, `xmlreader`, `xmlwriter`, `zip` ve WebP desteği doğrulandı. Dağıtım dizini `/home/mumderor/mumder-staging` olarak seçildi. FTP hesabı yalnız bu dizinin `inbox` alt dizinine erişecek.
 
 1. Composer üretim bağımlılıklarını ve Vite çıktısını yerelde paketle. Uygulama sırlarını TurHost’ta oluştur. Ayrı `APP_KEY`, `APP_DEBUG=false` ve demo alan adına ait `APP_URL` kullan.
-2. Alt alan adını HTTPS ve erişim korumasıyla hazırla. Önizleme ortamına `noindex` ekle.
-3. Demo veritabanına şemayı ve başlangıç verisini kur. Gösterim için uygun yayınlanmış içerik ve genel medya dosyalarını kontrollü taşı. Geliştirme hesapları, gerçek başvurular, özel ekler ve ham veritabanı dökümleri demo paketinin dışında kalır. Müşteriye demo editör hesabı aç. [Veri aktarımı](IMPORT.md)
-4. Müşteri tarayıcısından ana sayfayı ve alt sayfaları aç. `/panel` girişini, deneme duyurusu yayımlamayı ve görsel ile PDF yüklemeyi doğrula. Faz 6’daki üyelik, burs, bağış ve iletişim formları bu sürümde hazırlık aşamasında. [Başvuru durumu](PROJE_DEVIR_NOTU.md#panelden-yayıma-ve-başvuruya)
+2. Alt alan adını ayrı belge kökü, HTTPS ve erişim korumasıyla hazırla. cPanel belge kökünü `public_html` altında zorunlu tutarsa, o kökü Laravel’in `public/` kapsamındaki dosyalarla sınırla. Dağıtım dizini, `.env`, yükleme kutusu ve özel dosyalar tüm web köklerinin dışında kalır. Parolasız erişimin engellendiğini hem demo alt alan adından hem ana alan adının karşılık gelen yolundan doğrula. Önizleme ortamına `noindex` ekle. [cPanel belge kökü ayarları](https://docs.cpanel.net/whm/server-configuration/tweak-settings/domains/)
+3. Demo veritabanına şemayı ve başlangıç menü yapısını kur. Yüklemeleri sentetik bir belge ve örnek bir görselle dene. Kurumsal içeriği müşteri panelde girer. Geliştirme hesapları, gerçek başvurular, özel ekler ve ham veritabanı dökümleri demo paketinin dışında kalır.
+4. Demo adresinden ana sayfayı ve alt sayfaları aç. `/panel` girişini, deneme duyurusu yayımlamayı, görsel ile PDF yüklemeyi ve başvuru formlarını doğrula. [Başvuru altyapısı](PROJE_DEVIR_NOTU.md#panelden-yayıma-ve-başvuruya)
 
-## Daha sonra GitHub’dan yayın
+Yerel prova, üretim paketiyle `bash deploy/demo.sh /mutlak/yol/release.tar.gz` komutundan başlar. Yerel Docker geliştirme imajı `mumder-v2-app` kullanılır. Demo, `127.0.0.1:8092` adresine ve ayrı MariaDB hacmine bağlanır. Paket, `composer install --no-dev`, `php artisan filament:assets` ve `npm run build` sonrası `bash deploy/package.sh /mutlak/yol/release.tar.gz` ile oluşturulur. Demo erişim bilgileri ilk çalıştırmada `storage/demo/shared/.env` içinde üretilir. Yerel posta `array` sürücüsünü kullanır.
+
+## Formları panelden açma
+
+1. **Site → Saklama Süreleri** bölümünde her başvuru türü için kurumun belirlediği süreyi gir.
+2. **Sistem → KVKK Metinleri** bölümünde kurumun onayladığı tür bazlı metinleri oluştur ve yayımla. Yayındaki metni güncellemek için yeni sürüm aç. Ziyaretçinin okuduğunu beyan ettiği sürüm ve zaman kayda bağlanır.
+3. **Başvurular → Burs Dönemleri** bölümünde burs başvurusunun açılış ve kapanış saatlerini belirle.
+4. **Site → Genel Ayarlar → Başvuru Bildirimleri** bölümünde yetkili alıcıları gir. Bildirimler kuyruk üzerinden yalnız başvuru türünü ve yetki gerektiren panel bağlantısını iletir. Teslim durumu panelde görünür. TurHost’ta `MAIL_MAILER=smtp` ve kurumun SMTP ayarları, `QUEUE_CONNECTION=database` ve `MUMDER_SCHEDULE_QUEUE=true` kullanılır. Cron `current/artisan schedule:run` komutunu her dakika çalıştırır.
+
+## GitHub’dan otomatik yayın
 
 `staging` dalına push → GitHub Actions testleri → başarılıysa paketleme → demo sunucusuna aktarım → migration ve sağlık kontrolü. `main` dalı ancak üretim ortamı kurulduğunda o ortama bağlanır. Dağıtımlar uygulama kodunu ve derlenmiş dosyaları günceller. Veritabanı, medya, `.env` ve uygulama anahtarı sunucuda kalıcı tutulur. Geri dönüş için önceki kod paketi ve veritabanı yedeği ayrı tutulur. [Mevcut CI](../.github/workflows/ci.yml)
 
-SSH varsa dağıtım ve komutlar SSH üzerinden yürütülebilir. Yalnız FTPS varsa dosya aktarımı otomatikleşebilir. Migration ve önbellek işlemleri için pakette desteklenen ayrı bir komut yolu doğrulanır.
+`staging` push’u başarılı kontrollerden sonra sürüm paketini üretir. GitHub’da depo değişkeni `STAGING_DEPLOY_ENABLED=true` yapıldığında `staging` ortamının dağıtım ayarları kullanılır. `DEPLOY_TRANSPORT`, `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_PATH` ve gerekirse `DEPLOY_PHP` ortam değişkenleridir. `DEPLOY_HEALTH_URL`, demo ortamının HTTPS `/up` adresidir. `DEPLOY_USER`, `DEMO_USERNAME`, `DEMO_PASSWORD`, `DEPLOY_SIGNING_KEY` ve bağlantı sırları GitHub ortamında saklanır. [GitHub Actions ortamları](https://docs.github.com/en/actions/concepts/workflows-and-actions/deployment-environments)
+
+- **Sunucu ilk kurulumu:** Web kökü dışında bir dağıtım dizini ve `inbox/`, `shared/` alt dizinlerini oluştur. `deploy/release.sh` dosyasını dağıtım dizinine `release.sh` olarak koy. Ortam dosyasını `shared/.env` altında oluştur. `openssl rand -hex 32` ile üretilen aynı imza anahtarı GitHub’ın `DEPLOY_SIGNING_KEY` sırrında ve sunucuda izinleri `0600` olan `shared/deploy-signing-key` dosyasında tutulur. FTPS hesabının `shared/` erişimi olmamalı.
+- **Demo erişimi:** Alt alan adının belge kökünü `current/public` yoluna bağla. `APP_ENV=staging`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true` ve güçlü `DEMO_USERNAME` / `DEMO_PASSWORD` ayarla. Statik dosyaları ve yüklemeleri de korumak için sunucudaki Basic Auth yapılandırmasını `shared/preview.htaccess` dosyasına ekle. Tarayıcı erişiminde aynı kimlik bilgilerini kullan. Yayından önce hem bir sayfanın hem bir medya dosyasının parolasız istekte erişim reddi verdiğini doğrula.
+- **SSH:** `DEPLOY_TRANSPORT=ssh`, `DEPLOY_PATH` sunucu dağıtım dizini ve `DEPLOY_SSH_KEY` / `DEPLOY_KNOWN_HOSTS` bağlantı sırları. Workflow paketi aktarır ve sunucudaki `release.sh` dosyasını çalıştırır.
+- **FTPS:** `DEPLOY_TRANSPORT=ftps`. FTPS hesabını `inbox/` dizinine sınırla, `DEPLOY_PATH` değerine o hesabın gördüğü dizini ve `DEPLOY_FTP_PASSWORD` sırrını gir. cPanel cron `bash /mutlak/yol/release.sh /mutlak/yol /php/cli/yolu` komutunu her dakika çalıştırır. GitHub paketin işlendiğini sunucudan doğrular.
+- **Sürüm geçişi:** Betik hedef ortamın `staging` olduğunu, imzayı ve paket özetini kontrol eder. Ardından migration ve önbellek işlemlerini yapar ve `current` bağlantısını atomik olarak değiştirir. GitHub Actions `/up` üzerinden veritabanını ve devreye alınan commit’i doğrular. Gönderme, migration veya sağlık kontrolü hata verirse ilgili Actions çalıştırması başarısız olur. Eski ve yeni kodun aynı şemayla çalışabildiği migration’lar tasarlanmalıdır.
+
+## Arıza bildirimi ve izleme
+
+Dağıtım hatası GitHub Actions’ta commit ile birlikte görünür. GitHub bildirim ayarlarında Actions için e-posta ve yalnız başarısız çalıştırmalar seçilebilir. Push bildirimleri çalıştırmayı tetikleyen hesaba gider. Zamanlanmış kontrollerin bildirimleri zamanlamayı oluşturan ya da en son değiştiren hesaba gider. [GitHub Actions bildirimleri](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs)
+
+Site yayındayken `Site health` akışı, aktif edilen ortamları yaklaşık 15 dakikada bir dışarıdan kontrol eder. `STAGING_MONITOR_ENABLED` ve `PRODUCTION_MONITOR_ENABLED` depo değişkenleri ortam bazında `true` yapıldığında ilgili kontrol devreye girer. Veritabanına veya gerekli şemaya erişilemiyorsa `/up` cevabı `503` ve `database` bileşeni döner. İzleme GitHub’da çalıştığından veritabanı ya da TurHost SMTP hizmeti kesilse de sonuç Actions’a düşer. Uygulama günlükleri ve cPanel hata kayıtları ayrıntılı inceleme için kullanılır.
+
+## Üretime geçiş
+
+| Sınır | Demo | Üretim |
+| --- | --- | --- |
+| Dal ve GitHub ortamı | `staging` → `staging` | `main` → `production`, ilk geçiş onayla etkinleştirilir |
+| Sunucu adresi | Ayrı alt alan adı ve belge kökü | `mumder.org.tr` ve bağımsız belge kökü |
+| Kalıcı veriler | Demo veritabanı, kullanıcı, uygulama anahtarı ve medya alanı | Ayrı üretim veritabanı, kullanıcı, uygulama anahtarı ve medya alanı |
+
+1. Gösterimde doğrulanan kod paketini üretim dizinine aktar. Eski sitenin dosya ve veritabanı yedeğini al. Müşteri demoya kalıcı içerik girdiyse, üretime taşınacak onaylı kayıtlar ve medya ayrıca belirlenir.
+2. Üretim ortamını kendi verileri ve ayarlarıyla, ana adresi değiştirmeden doğrula. Ana sayfayı, panel oturumunu, dosya yüklemeyi, form ve e-posta akışını, eski adreslerin yönlendirmelerini ve `/up` sonucunu kontrol et.
+3. cPanel, ana alan adının belge kökünü bu ekrandan değiştirmeye izin vermez. TurHost’un ana alan adı geçişini destekleyip desteklemediğini doğrula. Mevcut belge kökünün korunması gerekiyorsa o kökte doğrulanabilir bir yayın ve geri dönüş yöntemi hazırla. Kullanıcı onayından sonra ana adrese geç. Son kontroller tamamlanana kadar önceki dosyaları ve yedekleri geri dönüş için sakla. [Ana alan adının belge kökü](https://docs.cpanel.net/cpanel/domains/domains/manage-the-domain/#new-document-root)
 
 ## Alternatiflerin durumu
 

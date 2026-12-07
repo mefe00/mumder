@@ -20,6 +20,14 @@ class GeneralSettings extends Settings
 
     public ?string $email;
 
+    public ?string $contact_notification_email;
+
+    public ?string $membership_notification_email;
+
+    public ?string $scholarship_notification_email;
+
+    public ?string $donation_notification_email;
+
     public static function group(): string
     {
         return 'general';

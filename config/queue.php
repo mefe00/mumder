@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'schedule_worker' => env('MUMDER_SCHEDULE_QUEUE', false),
 
     /*
     |--------------------------------------------------------------------------

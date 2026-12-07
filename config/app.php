@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'demo_username' => env('DEMO_USERNAME'),
+    'demo_password' => env('DEMO_PASSWORD'),
 
     /*
     |--------------------------------------------------------------------------

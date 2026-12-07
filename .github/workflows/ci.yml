@@ -9,7 +9,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/staging' }}
 
 jobs:
   quality:
@@ -27,7 +27,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       # GitHub "services" bloğu konteynere komut argümanı geçirmeye izin vermez.
       # Collation ayarı compose.yaml ile aynı olmalı (EnvironmentTest bunu denetler),
@@ -66,7 +66,7 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Composer packages
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-${{ matrix.php }}-${{ hashFiles('composer.lock') }}
@@ -79,7 +79,7 @@ jobs:
         run: composer check-platform-reqs
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -107,12 +107,89 @@ jobs:
       pull-requests: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Scan for leaked secrets
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
+
+  package-staging:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
+    needs: [quality, secrets]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, gd, pdo_mysql, mbstring, fileinfo, zip, exif, bcmath
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+      - run: php artisan filament:assets
+      - run: npm ci && npm run build
+      - run: bash deploy/package.sh "$RUNNER_TEMP/release.tar.gz"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: staging-release
+          path: ${{ runner.temp }}/release.tar.gz
+          compression-level: 0
+          retention-days: 7
+
+  deploy-staging:
+    if: vars.STAGING_DEPLOY_ENABLED == 'true'
+    needs: package-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    environment: staging
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: staging-release
+          path: ${{ runner.temp }}/staging-release
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Deploy tested revision
+        env:
+          DEPLOY_TRANSPORT: ${{ vars.DEPLOY_TRANSPORT }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          DEPLOY_PHP: ${{ vars.DEPLOY_PHP }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_FTP_PASSWORD: ${{ secrets.DEPLOY_FTP_PASSWORD }}
+          DEPLOY_SIGNING_KEY: ${{ secrets.DEPLOY_SIGNING_KEY }}
+          HEALTH_URL: ${{ vars.DEPLOY_HEALTH_URL }}
+          HEALTH_USER: ${{ secrets.DEMO_USERNAME }}
+          HEALTH_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+        run: |
+          [[ "$HEALTH_URL" == https://*/up && -n "$HEALTH_USER" && -n "$HEALTH_PASSWORD" ]]
+          bash deploy/send.sh "$RUNNER_TEMP/staging-release/release.tar.gz" "$GITHUB_SHA"
+          bash deploy/check-health.sh "$HEALTH_URL" "$GITHUB_SHA"
+          access_code=$(curl --silent --show-error --proto '=https' --max-time 12 --output /dev/null \
+            --write-out '%{http_code}' "${HEALTH_URL%/up}/favicon.ico")
+          if [[ "$access_code" != 401 && "$access_code" != 403 ]]; then
+            echo "Demo statik dosya erişim koruması doğrulanamadı (HTTP $access_code)." >&2
+            exit 1
+          fi

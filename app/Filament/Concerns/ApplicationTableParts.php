@@ -61,6 +61,20 @@ final class ApplicationTableParts
                 ->label('Tarih')
                 ->dateTime('d.m.Y H:i')
                 ->sortable(),
+            TextColumn::make('notice_status')
+                ->label('E-posta bildirimi')
+                ->badge()
+                ->formatStateUsing(fn (string $state): string => match ($state) {
+                    'queued' => 'Sırada',
+                    'sent' => 'Gönderildi',
+                    'failed' => 'Gönderilemedi',
+                    default => 'Alıcı ayarlanmamış',
+                })
+                ->color(fn (string $state): string => match ($state) {
+                    'sent' => 'success',
+                    'failed' => 'danger',
+                    default => 'gray',
+                }),
             TextColumn::make('retention_until')
                 ->label('Saklama bitişi')
                 ->date('d.m.Y')

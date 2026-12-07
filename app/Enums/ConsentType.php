@@ -12,6 +12,17 @@ enum ConsentType: string implements HasLabel
     case Scholarship = 'burs';
     case Cookie = 'cerez';
 
+    public function retentionKey(): ?string
+    {
+        return match ($this) {
+            self::Contact => 'contact',
+            self::Membership => 'membership',
+            self::Donation => 'donation',
+            self::Scholarship => 'scholarship',
+            self::Cookie => null,
+        };
+    }
+
     public function getLabel(): string
     {
         return match ($this) {

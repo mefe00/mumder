@@ -33,3 +33,4 @@ Thumbs.db
 /storage/app/private/*
 docker/.env
 !docker/db/init.sql
+/storage/demo/

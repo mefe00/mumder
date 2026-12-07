@@ -12,12 +12,6 @@
     $hasBody = $hasBody ?? filled(trim(strip_tags($body)));
     $support = $page->slug === 'destek-ol';
     $isDonation = $formType === \App\Enums\PageFormType::Donation;
-    $formName = match ($formType) {
-        \App\Enums\PageFormType::Membership => 'Üyelik başvuru formu',
-        \App\Enums\PageFormType::Scholarship => 'Burs başvuru formu',
-        \App\Enums\PageFormType::Donation => 'Bağış taahhüt formu',
-        default => 'Başvuru formu',
-    };
 @endphp
 <x-page-shell :page="$page" :breadcrumbs="$breadcrumbs" :section-nav="$sectionNav">
     <div class="space-y-10 md:space-y-14">
@@ -49,15 +43,8 @@
             </section>
         @endif
 
-        @if (! $support)
-            <section aria-labelledby="form-yeri" data-form-placeholder class="rounded-xl bg-sky p-8 md:p-10">
-                <span aria-hidden="true" class="title-bar"></span>
-                <h2 id="form-yeri" class="mt-4 font-serif text-2xl text-navy">{{ $formName }}</h2>
-                <p class="mt-3 max-w-xl text-lg text-ink-muted">Başvuru formu bu sayfada yer alacak.</p>
-                <div class="mt-6">
-                    <x-button href="/iletisim" variant="outline">Bilgi için iletişime geçin</x-button>
-                </div>
-            </section>
+        @if ($formType !== null)
+            <x-application-form :page="$page" :type="$formType" />
         @endif
 
         @if ($bankAccounts !== [])

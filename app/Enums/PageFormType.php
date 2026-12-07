@@ -14,6 +14,16 @@ enum PageFormType: string implements HasLabel
     case Donation = 'bagis';
     case Contact = 'iletisim';
 
+    public function consentType(): ConsentType
+    {
+        return ConsentType::from($this->value);
+    }
+
+    public function submissionType(): ?FormSubmissionType
+    {
+        return FormSubmissionType::tryFrom($this->value);
+    }
+
     public function getLabel(): string
     {
         return match ($this) {

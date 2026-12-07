@@ -1,0 +1,36 @@
+name: mumder-staging-rehearsal
+
+services:
+  db:
+    image: mariadb:10.11
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_turkish_ci
+    environment:
+      MARIADB_DATABASE: mumder_demo
+      MARIADB_USER: mumder_demo
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the demo environment file}
+      MARIADB_RANDOM_ROOT_PASSWORD: '1'
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  app:
+    image: mumder-v2-app
+    environment:
+      MUMDER_LOCAL_REHEARSAL: 'true'
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ${DEMO_RELEASE_ROOT:?Set DEMO_RELEASE_ROOT to an absolute directory}:/demo
+    ports:
+      - "127.0.0.1:${DEMO_PORT:-8092}:8000"
+    working_dir: /demo
+    entrypoint: ["bash", "-c"]
+    command: ["while [ ! -d /demo/current/public ]; do sleep 1; done; cd /demo/current; exec php artisan serve --host=0.0.0.0 --port=8000"]
+
+volumes:
+  db:

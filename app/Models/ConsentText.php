@@ -5,10 +5,13 @@ namespace App\Models;
 use App\Casts\CleanHtml;
 use App\Enums\ConsentType;
 use App\Models\Concerns\LogsChanges;
+use App\Settings\RetentionSettings;
+use App\Support\PlainText;
 use Database\Factories\ConsentTextFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 use LogicException;
 
 /**
@@ -89,7 +92,26 @@ class ConsentText extends Model
 
     public function publish(): void
     {
+        if (($issue = $this->publicationIssue()) !== null) {
+            throw ValidationException::withMessages(['body' => $issue]);
+        }
+
         $this->forceFill(['published_at' => now()])->save();
+    }
+
+    public function publicationIssue(): ?string
+    {
+        $text = PlainText::fromHtml($this->body);
+
+        if ($text === '' || preg_match('/\{\{[^{}]+\}\}/u', $text) === 1) {
+            return 'Yayınlamadan önce aydınlatma metnini tamamlayın ve yer tutucuları doldurun.';
+        }
+
+        $key = $this->type->retentionKey();
+
+        return $key !== null && RetentionSettings::days($key) === null
+            ? 'Önce Ayarlar bölümünde bu başvuru türünün saklama süresini girin.'
+            : null;
     }
 
     /**

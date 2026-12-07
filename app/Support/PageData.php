@@ -281,7 +281,7 @@ final class PageData
     }
 
     /**
-     * The forms come in F6: for now the type and, for donation pages, the bank accounts (single source: DonationSettings).
+     * The form type and, for donation pages, the bank accounts from DonationSettings.
      *
      * @param  array<string, mixed>  $options
      * @return array{formType: ?PageFormType, bankAccounts: list<array<string, ?string>>}

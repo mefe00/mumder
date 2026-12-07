@@ -5,11 +5,20 @@ use App\Filament\Resources\ConsentTexts\Pages\CreateConsentText;
 use App\Filament\Resources\ConsentTexts\Pages\ListConsentTexts;
 use App\Filament\Resources\ConsentTexts\Pages\ViewConsentText;
 use App\Models\ConsentText;
+use App\Settings\RetentionSettings;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 
 function consentAdmin()
 {
     return userWithRole('super_admin', mfa: true);
+}
+
+function setContactRetention(): void
+{
+    $settings = app(RetentionSettings::class);
+    $settings->contact_days = 40;
+    $settings->save();
 }
 
 it('refuses to change the body, version or type of a published text', function () {
@@ -24,6 +33,7 @@ it('refuses to change the body, version or type of a published text', function (
 });
 
 it('lets a draft be edited and published exactly once', function () {
+    setContactRetention();
     $text = ConsentText::factory()->create(['body' => '<p>Taslak</p>']);
 
     $text->update(['body' => '<p>Düzeltildi</p>']);
@@ -86,6 +96,7 @@ it('creates the next version as a draft copy from the panel', function () {
 });
 
 it('publishes a draft from the panel and then offers a new version instead of editing', function () {
+    setContactRetention();
     $draft = ConsentText::factory()->create();
 
     Livewire::actingAs(consentAdmin())->test(ViewConsentText::class, ['record' => $draft->getKey()])
@@ -98,6 +109,18 @@ it('publishes a draft from the panel and then offers a new version instead of ed
     expect($draft->fresh()->published_at)->not->toBeNull();
 
     $this->get("/panel/consent-texts/{$draft->getKey()}/edit")->assertForbidden();
+});
+
+it('keeps an incomplete notice and a notice without a retention period unpublished', function () {
+    $draft = ConsentText::factory()->create(['body' => '<p>Saklama süresi {{KVKK_SAKLAMA_SURESI}}</p>']);
+
+    expect(fn () => $draft->publish())->toThrow(ValidationException::class);
+    $draft->update(['body' => '<p>Tamamlanan örnek metin</p>']);
+
+    Livewire::actingAs(consentAdmin())->test(ViewConsentText::class, ['record' => $draft->getKey()])
+        ->callAction('publish')->assertNotified('Metin yayınlanamadı');
+
+    expect($draft->fresh()->published_at)->toBeNull();
 });
 
 it('has no delete and no bulk actions in the list', function () {

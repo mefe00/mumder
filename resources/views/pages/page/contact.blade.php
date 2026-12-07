@@ -1,5 +1,5 @@
 {{--
-    Fixed page, template "contact": the association's contact details. The form comes in F6; nothing here announces it.
+    Fixed page, template "contact": the association's contact details and contact form.
     Data: $page, $body (cleaned HTML), $breadcrumbs, $sectionNav, $contact {name, address, phone, email; null when empty or a placeholder},
     $socials (list of {key, label, url}).
     A navy card carries the name and the address; phone and e-mail are white cards beside it, each printed only when it has a value.
@@ -78,4 +78,5 @@
             @endif
         </section>
     @endif
+    <x-application-form :page="$page" :type="\App\Enums\PageFormType::Contact" class="mt-10 md:mt-14" />
 </x-page-shell>

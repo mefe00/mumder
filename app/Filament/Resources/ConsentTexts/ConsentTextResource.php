@@ -87,6 +87,12 @@ class ConsentTextResource extends Resource
             ->authorize('update')
             ->visible(fn (ConsentText $record): bool => ! $record->isPublished())
             ->action(function (ConsentText $record): void {
+                if (($issue = $record->publicationIssue()) !== null) {
+                    Notification::make()->warning()->title('Metin yayınlanamadı')->body($issue)->send();
+
+                    return;
+                }
+
                 $record->publish();
 
                 Notification::make()->success()->title('Metin yayınlandı')->send();

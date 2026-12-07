@@ -22,7 +22,7 @@ class PageController extends Controller
 
     public function __invoke(Request $request): View|RedirectResponse
     {
-        $chain = $this->resolve($request->getPathInfo());
+        $chain = self::resolve($request->getPathInfo());
 
         if ($chain === null) {
             return app(RedirectFallbackController::class)($request);
@@ -39,7 +39,7 @@ class PageController extends Controller
      *
      * @return non-empty-list<Page>|null
      */
-    private function resolve(string $pathInfo): ?array
+    public static function resolve(string $pathInfo): ?array
     {
         $segments = explode('/', trim($pathInfo, '/'));
 

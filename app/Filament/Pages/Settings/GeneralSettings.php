@@ -58,6 +58,14 @@ class GeneralSettings extends SettingsPage
                     ->email()
                     ->maxLength(255),
             ])->columns(2),
+            Section::make('Başvuru bildirimleri')
+                ->description('Her form için yetkili ekibin e-posta adresini girin. Bildirim, başvuru bilgileri yerine panel bağlantısı içerir.')
+                ->columns(2)
+                ->schema(array_map(
+                    fn (string $name, string $label): TextInput => TextInput::make($name)->label($label)->email()->maxLength(191),
+                    ['contact_notification_email', 'membership_notification_email', 'scholarship_notification_email', 'donation_notification_email'],
+                    ['İletişim', 'Üyelik', 'Burs', 'Bağış taahhüdü'],
+                )),
             Section::make('Logo ve simge')->schema([
                 FileUpload::make('logo_path')
                     ->label('Logo (SVG, PNG veya WebP; beyaz zemin için)')
