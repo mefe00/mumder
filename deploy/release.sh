@@ -10,6 +10,9 @@ grep -Eq '^APP_ENV=staging[[:space:]]*$' "$root/shared/.env" || { echo 'Bu dağ�
 [[ -s "$root/shared/preview.htaccess" || "${MUMDER_LOCAL_REHEARSAL:-}" = true ]] || { echo 'Demo statik dosya erişim koruması eksik.' >&2; exit 1; }
 mkdir -p "$root/releases" "$root/inbox" "$root/shared/deployed" "$root/shared/storage/app/public" "$root/shared/storage/app/private" \
     "$root/shared/storage/framework/cache/data" "$root/shared/storage/framework/sessions" "$root/shared/storage/logs"
+# LiteSpeed needs to traverse the release and media paths to serve public files.
+chmod 0711 "$root/releases" "$root/shared" "$root/shared/storage" "$root/shared/storage/app"
+chmod 0755 "$root/shared/storage/app/public"
 exec 9>"$root/.deployment.lock"
 flock -n 9 || exit 0
 
@@ -46,6 +49,8 @@ for marker in "${markers[@]}"; do
     if [[ -e "$root/shared/preview.htaccess" ]]; then
         cat "$root/shared/preview.htaccess" >> "$temporary/public/.htaccess"
     fi
+    find "$temporary/public" -type d -exec chmod 0755 {} +
+    find "$temporary/public" -type f -exec chmod 0644 {} +
     ln -s "$root/shared/.env" "$temporary/.env"
     ln -s "$root/shared/storage" "$temporary/storage"
     mkdir -p "$temporary/bootstrap/cache"
