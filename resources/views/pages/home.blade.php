@@ -92,7 +92,8 @@
     $moreDark = 'group inline-flex min-h-11 shrink-0 items-center gap-2 font-semibold text-gold-light transition-colors duration-200 hover:text-white';
     $pillClass = 'mx-1 inline-block h-12 w-20 rounded-full object-cover align-middle shadow-card ring-2 ring-white md:h-16 md:w-28 lg:h-18 lg:w-32';
 @endphp
-<x-layouts::site title="Ana Sayfa" full-title="MÜMDER | Marmara Üniversitesi Mezun ve Mensupları Derneği" description="Marmara Üniversitesi Mezun ve Mensupları Derneği">
+<x-layouts::site title="Ana Sayfa" full-title="MÜMDER | Marmara Üniversitesi Mezun ve Mensupları Derneği"
+    description="Marmara Üniversitesi Mezun ve Mensupları Derneği" :structured-data="\App\Support\SiteMetadata::organization()">
     <h1 class="sr-only">Marmara Üniversitesi Mezun ve Mensupları Derneği</h1>
 
     {{-- ============================== Hero: the sliding news beside the latest event ============================== --}}

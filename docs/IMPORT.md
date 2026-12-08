@@ -110,7 +110,7 @@ Her çalıştırma `storage/app/private/import-reports/YYYYMMDD-HHMMSS[-dry-run]
 
 ## 5. Yayına geçiş
 
-Canlı döküm **boş üretim veritabanına** aktarılır. Staging'de ya da yerelde yapılan deneme aktarımları üretime taşınmaz.
+Bu bölüm, eski siteden yeni bir veritabanına ilk aktarımı anlatır. MÜMDER için içerikler önce demoya aktarılıp editör tarafından gözden geçirilir. Ardından editörün onayladığı demo içerikleri ve bunlara bağlı medya [yayın planına](YAYIN_PLANI.md#içerik-aktarımı-ve-editör-incelemesi) göre üretime alınır.
 
 Üretim TurHost'ta (cPanel) çalışır, orada Docker yoktur. Bu yüzden `docker/legacy-db.sh` ve `LEGACY_SITE_PATH` yalnız yerel geliştirme içindir. Üretimde aynı işi cPanel araçları ve `.env` ayarları yapar.
 

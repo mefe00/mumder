@@ -16,7 +16,8 @@
     $section = count($breadcrumbs) > 2 ? $breadcrumbs[1]['label'] : null;
 @endphp
 
-<x-layouts::site :title="$page->seoTitle()" :description="$page->seoDescription()">
+<x-layouts::site :title="$page->seoTitle()" :description="$page->seoDescription()"
+    :image="$page->ogImageUrl()" :breadcrumbs="$breadcrumbs">
     <x-page-header :title="$page->title" :eyebrow="$section" :breadcrumbs="array_slice($breadcrumbs, 1)" />
 
     <x-container @class(['pt-10 pb-16 md:pt-14 md:pb-24', 'lg:grid lg:grid-cols-12 lg:gap-x-10 xl:gap-x-14' => $hasNav])>

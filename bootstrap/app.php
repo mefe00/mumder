@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\HealthController;
 use App\Http\Middleware\DemoAccess;
+use App\Http\Middleware\PublicSecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         then: fn () => Route::get('/up', HealthController::class)->name('health'),
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->append(DemoAccess::class);
+        $middleware->append([PublicSecurityHeaders::class, DemoAccess::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

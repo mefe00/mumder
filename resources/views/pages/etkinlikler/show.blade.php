@@ -25,7 +25,8 @@
         $rows[] = ['label' => 'Yer', 'value' => $event->location];
     }
 @endphp
-<x-layouts::site :title="$event->seoTitle()" :description="$event->seoDescription()">
+<x-layouts::site :title="$event->seoTitle()" :description="$event->seoDescription()" :image="$event->ogImageUrl()"
+    :structured-data="\App\Support\SiteMetadata::event($event)" :breadcrumbs="$breadcrumbs">
     <x-content.detail-header :title="$event->title" :breadcrumbs="$breadcrumbs" :lead="$event->summary">
         <x-slot:meta>
             <x-content.badge :tone="$hasEnded ? 'glass' : 'gold'">{{ $hasEnded ? 'Geçmiş etkinlik' : 'Yaklaşan etkinlik' }}</x-content.badge>

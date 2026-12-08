@@ -14,7 +14,8 @@
 @php
     $day = $post->published_at->timezone('Europe/Istanbul');
 @endphp
-<x-layouts::site :title="$post->seoTitle()" :description="$post->seoDescription()">
+<x-layouts::site :title="$post->seoTitle()" :description="$post->seoDescription()" :image="$post->ogImageUrl()"
+    social-type="article" :structured-data="\App\Support\SiteMetadata::article($post)" :breadcrumbs="$breadcrumbs">
     <x-content.detail-header :title="$post->title" :breadcrumbs="$breadcrumbs">
         <x-slot:meta>
             <x-content.badge tone="gold">{{ $post->type?->getLabel() ?? 'Haber' }}</x-content.badge>

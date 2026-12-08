@@ -9,19 +9,54 @@
     header slot: the site header. Empty, it is <x-site-header> with the header menu and the current path; a filled slot replaces it.
     footer slot: the site footer. Empty, it is <x-site-footer> (it reads its own data and the footer menu); a filled slot replaces it.
 --}}
-@props(['title', 'fullTitle' => null, 'description' => null, 'noindex' => false])
+@props([
+    'title', 'fullTitle' => null, 'description' => null, 'noindex' => false,
+    'image' => null, 'socialType' => 'website', 'structuredData' => null, 'breadcrumbs' => [],
+])
+@php
+    $settings = app(\App\Settings\SeoSettings::class);
+    $suffix = trim($settings->title_suffix) ?: 'MÜMDER';
+    $tabTitle = filled($fullTitle) ? $fullTitle : ($title === $suffix ? $title : $title.' | '.$suffix);
+    $description = filled($description) ? $description : $settings->default_description;
+    $canonical = \App\Support\SiteMetadata::canonical(request());
+    $image = $image ?? (filled($settings->default_og_image_path)
+        ? \Illuminate\Support\Facades\Storage::disk('public')->url($settings->default_og_image_path) : null);
+    $graph = $noindex ? null : \App\Support\SiteMetadata::graph($structuredData, $breadcrumbs);
+    $favicon = app(\App\Settings\GeneralSettings::class)->favicon_path;
+@endphp
 
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ filled($fullTitle) ? $fullTitle : ($title === 'MÜMDER' ? 'MÜMDER' : $title.' | MÜMDER') }}</title>
+    <title>{{ $tabTitle }}</title>
+    <link rel="icon" href="{{ filled($favicon) ? \Illuminate\Support\Facades\Storage::disk('public')->url($favicon) : asset('images/marka/mumder-dikey.svg') }}">
     @if (filled($description))
         <meta name="description" content="{{ $description }}">
     @endif
     @if ($noindex)
         <meta name="robots" content="noindex, nofollow">
+    @else
+        <link rel="canonical" href="{{ $canonical }}">
+        <meta property="og:type" content="{{ $socialType }}">
+        <meta property="og:locale" content="tr_TR">
+        <meta property="og:site_name" content="MÜMDER">
+        <meta property="og:title" content="{{ $tabTitle }}">
+        <meta property="og:url" content="{{ $canonical }}">
+        <meta name="twitter:card" content="{{ filled($image) ? 'summary_large_image' : 'summary' }}">
+        <meta name="twitter:title" content="{{ $tabTitle }}">
+        @if (filled($description))
+            <meta property="og:description" content="{{ $description }}">
+            <meta name="twitter:description" content="{{ $description }}">
+        @endif
+        @if (filled($image))
+            <meta property="og:image" content="{{ $image }}">
+            <meta name="twitter:image" content="{{ $image }}">
+        @endif
+        @if ($graph !== null)
+            <script type="application/ld+json">{!! \Illuminate\Support\Js::encode($graph, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+        @endif
     @endif
     @vite(['resources/css/app.css', 'resources/js/site.js'])
 </head>

@@ -25,7 +25,8 @@
         default => 'glass',
     };
 @endphp
-<x-layouts::site :title="$project->seoTitle()" :description="$project->seoDescription()">
+<x-layouts::site :title="$project->seoTitle()" :description="$project->seoDescription()" :image="$project->ogImageUrl()"
+    :breadcrumbs="$breadcrumbs">
     <x-content.detail-header :title="$project->name" :lead="$project->summary" :breadcrumbs="$breadcrumbs">
         <x-slot:meta>
             <x-content.badge :tone="$tone"><span class="sr-only">Durum: </span>{{ $project->progress->getLabel() }}</x-content.badge>

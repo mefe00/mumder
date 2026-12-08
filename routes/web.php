@@ -5,10 +5,13 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PreviewController;
 use App\Http\Controllers\PrivateMediaController;
 use App\Http\Controllers\PublicApplicationController;
+use App\Http\Controllers\SearchIndexController;
 use App\Http\Middleware\AuthenticatePanelFile;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/robots.txt', [SearchIndexController::class, 'robots']);
+Route::get('/sitemap.xml', [SearchIndexController::class, 'sitemap']);
 
 Route::post('/form-gonder/{page}', PublicApplicationController::class)
     ->whereNumber('page')->middleware('throttle:public-applications')->name('applications.store');

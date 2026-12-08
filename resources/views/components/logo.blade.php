@@ -32,5 +32,5 @@
 @endphp
 
 <a href="/" aria-label="MÜMDER ana sayfa" {{ $attributes->class(['inline-flex min-h-11 items-center rounded-sm']) }}>
-    <img src="{{ $src }}" alt="MÜMDER" width="145" height="46" class="{{ $height }} w-auto">
+    <img src="{{ $src }}" alt="MÜMDER" width="145" height="46" class="{{ $height }} w-auto object-contain">
 </a>

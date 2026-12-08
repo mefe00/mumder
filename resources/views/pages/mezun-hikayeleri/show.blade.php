@@ -11,7 +11,8 @@
     $day = $story->published_at?->timezone('Europe/Istanbul');
     $role = filled($alumnus->current_position) ? $alumnus->current_position : ($person !== null && filled($person->title) ? $person->title : null);
 @endphp
-<x-layouts::site :title="$story->seoTitle()" :description="$story->seoDescription()">
+<x-layouts::site :title="$story->seoTitle()" :description="$story->seoDescription()" :image="$story->ogImageUrl()"
+    social-type="article" :breadcrumbs="$breadcrumbs">
     <x-content.detail-header :title="$story->title" :breadcrumbs="$breadcrumbs">
         <x-slot:meta>
             <x-content.badge tone="gold">Mezun hikâyesi</x-content.badge>

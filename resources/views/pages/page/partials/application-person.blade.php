@@ -45,8 +45,11 @@
         <div>
             <x-form.label for="documents">Destekleyici belgeler</x-form.label>
             <x-form.help id="documents-help">PDF, JPG veya PNG biçiminde en fazla üç dosya ekleyebilirsiniz. Dosya başına sınır 10 MB.</x-form.help>
-            <input id="documents" name="documents[]" type="file" multiple accept=".pdf,.jpg,.jpeg,.png" aria-describedby="documents-help documents-error" @if ($errors->has('documents') || $errors->has('documents.*')) aria-invalid="true" @endif class="mt-2 block w-full rounded-md border border-ink-muted bg-white p-3 text-base">
-            <x-form.error id="documents-error" :message="$errors->first('documents') ?: $errors->first('documents.*')" />
+            @php($documentError = $errors->first('documents') ?: $errors->first('documents.*'))
+            <input id="documents" name="documents[]" type="file" multiple accept=".pdf,.jpg,.jpeg,.png"
+                aria-describedby="documents-help{{ $documentError ? ' documents-error' : '' }}"
+                @if ($documentError) aria-invalid="true" @endif class="mt-2 block w-full rounded-md border border-ink-muted bg-white p-3 text-base">
+            <x-form.error id="documents-error" :message="$documentError" />
         </div>
     </fieldset>
 @else

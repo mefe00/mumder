@@ -18,7 +18,7 @@ use Illuminate\Http\Request;
  */
 class PageController extends Controller
 {
-    private const MAX_DEPTH = 8;
+    public const MAX_DEPTH = 8;
 
     public function __invoke(Request $request): View|RedirectResponse
     {

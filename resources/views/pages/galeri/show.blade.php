@@ -5,7 +5,8 @@
     $photos       list<array{url, srcset, alt, caption}>   in sort order
     $breadcrumbs  list<array{label, url}>
 --}}
-<x-layouts::site :title="$gallery->seoTitle()" :description="$gallery->seoDescription()">
+<x-layouts::site :title="$gallery->seoTitle()" :description="$gallery->seoDescription()" :image="$gallery->ogImageUrl()"
+    :breadcrumbs="$breadcrumbs">
     <x-page-header :title="$gallery->title" :lead="$gallery->description" :breadcrumbs="$breadcrumbs" />
 
     <x-section tone="white" :sheet="true" labelledby="fotograflar-baslik">
