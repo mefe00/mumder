@@ -17,8 +17,8 @@
 
     A section is printed only when it is switched on and has data; each carries data-section="<key>" (the event card of the hero
     carries "events"). Order: hero (the sliding news beside the latest event) · welcome sentence and quick access · Sayılarla MÜMDER
-    (navy) · news beside events (white) · Fotoğraflarla MÜMDER (navy-deep, photo mosaic) · Neler Sunuyoruz (white) · Başkan'dan Mesaj
-    (sky) · Değerli Mezunlarımız (navy) · İş Birliği Kurumlarımız (white) · membership band (photo under navy) · kamu yararı (sand) · footer.
+    (navy) · news beside events (white) · membership band · Fotoğraflarla MÜMDER (navy-deep) · Neler Sunuyoruz (white)
+    · Başkan'dan Mesaj (sky) · Değerli Mezunlarımız (navy) · İş Birliği Kurumlarımız (white) · kamu yararı (sand) · footer.
     After the hero every band is a "sheet": rounded top corners, 2 rem over the band before it. The page has one h1, hidden from the
     eye (the slider headlines are h2). The welcome sentence is draft wording that waits for the association's approval.
 --}}
@@ -48,29 +48,14 @@
         'value' => $stat['value'].($stat['suffix'] ?? ''),
     ])->all();
 
-    // Photographs: three round ones in the welcome sentence, then the mosaic (the rest when there are enough, else all). Known
-    // landscape photographs (poster === false) come first and alone make the round ones; photographs of unknown shape (null) and
-    // posters (true: portrait or square, text baked in) only fill in when there are too few, unknown ones before posters.
     $photos = collect($galleryPhotos);
     $landscape = $photos->filter(fn (array $photo): bool => ($photo['poster'] ?? null) === false)->values();
-    $ordered = $landscape
+    $gallery = $landscape
         ->concat($photos->filter(fn (array $photo): bool => ($photo['poster'] ?? null) === null))
         ->concat($photos->filter(fn (array $photo): bool => ($photo['poster'] ?? null) === true))
+        ->take(4)
         ->values();
-    $pills = $landscape->take(3)->values();
-    $mosaic = ($ordered->count() - $pills->count() >= 5 ? $ordered->slice($pills->count()) : $ordered)->take(7)->values();
-    $bandPhoto = $landscape->get($pills->count() + $mosaic->count()) ?? $landscape->get(5) ?? $ordered->first();
-
-    // Tile shapes of the mosaic by number of photographs: a 2-column grid on a phone, 4 columns from 768 px.
-    $shapes = match (true) {
-        $mosaic->count() >= 7 => ['col-span-2 row-span-2', '', 'row-span-2', '', 'col-span-2', '', ''],
-        $mosaic->count() === 6 => ['col-span-2 row-span-2', '', 'row-span-2', '', 'col-span-2', 'col-span-2'],
-        $mosaic->count() === 5 => ['col-span-2 row-span-2', '', '', '', ''],
-        $mosaic->count() === 4 => ['col-span-2 row-span-2', '', '', 'col-span-2'],
-        $mosaic->count() === 3 => ['col-span-2 row-span-2', 'md:col-span-2', 'md:col-span-2'],
-        $mosaic->count() === 2 => ['row-span-2 md:col-span-2', 'row-span-2 md:col-span-2'],
-        default => ['col-span-2 row-span-2 md:col-span-4'],
-    };
+    $bandPhoto = $landscape->get(4) ?? $landscape->first();
 
     // Quick access tiles: ground, title, text, round arrow badge.
     $tiles = [
@@ -80,26 +65,25 @@
         ['bg-sand text-navy', 'text-navy', 'text-ink-muted', 'bg-gold/25 text-navy group-hover:bg-navy group-hover:text-white'],
     ];
 
-    // News: the first three beside the events (feature card and two cards), the rest as a plain list in the side column.
     $hasNews = $on('latest_news') && $latestPosts->isNotEmpty();
-    $otherPosts = $hasNews ? $latestPosts->slice(3)->values() : collect();
     $hasEvents = $on('events') && $events !== [];
-    $hasSide = $hasEvents || $otherPosts->isNotEmpty();
     $newsHeading = $hasNews ? 'son-haberler' : 'etkinlikler';
 
-    $h2 = 'mt-4 font-serif text-3xl text-navy';
+    $h2 = 'font-serif text-3xl text-navy';
     $more = 'group inline-flex min-h-11 shrink-0 items-center gap-2 font-semibold text-navy transition-colors duration-200 hover:text-gold-deep';
     $moreDark = 'group inline-flex min-h-11 shrink-0 items-center gap-2 font-semibold text-gold-light transition-colors duration-200 hover:text-white';
-    $pillClass = 'mx-1 inline-block h-12 w-20 rounded-full object-cover align-middle shadow-card ring-2 ring-white md:h-16 md:w-28 lg:h-18 lg:w-32';
 @endphp
 <x-layouts::site title="Ana Sayfa" full-title="MÜMDER | Marmara Üniversitesi Mezun ve Mensupları Derneği"
-    description="Marmara Üniversitesi Mezun ve Mensupları Derneği" :structured-data="\App\Support\SiteMetadata::organization()">
+    description="Marmara Üniversitesi Mezun ve Mensupları Derneği" :structured-data="\App\Support\SiteMetadata::organization()" :noindex="request()->routeIs('visual-editor.preview')">
     <h1 class="sr-only">Marmara Üniversitesi Mezun ve Mensupları Derneği</h1>
 
     {{-- ============================== Hero: the sliding news beside the latest event ============================== --}}
-    <div class="-mt-(--header-block) bg-sky pt-(--header-block) pb-16 md:pb-20">
+    @php
+        ob_start();
+    @endphp
+    <div class="-mt-(--header-block) bg-sky pt-(--header-block) pb-12 md:pb-14">
         @if ($hasSlider || ($hasEvents && $spot))
-            <x-container class="pt-4 md:pt-5">
+            <x-container class="max-w-(--container-wide)! pt-4 md:pt-5">
                 <div class="grid gap-4 md:gap-6 lg:grid-cols-12">
                     @if ($hasSlider)
                         <div data-section="slider" @class(['min-w-0', 'lg:col-span-8' => $hasEvents && $spot, 'lg:col-span-12' => ! ($hasEvents && $spot)])>
@@ -130,21 +114,23 @@
             </x-container>
         @endif
     </div>
+    @php
+        $visualContents['hero'] = (string) ob_get_clean();
+    @endphp
 
     {{-- ============================== Karşılama cümlesi ve hızlı erişim ============================== --}}
+    @php
+        ob_start();
+    @endphp
     @if ($on('welcome'))
         <div data-section="welcome">
             <x-section tone="paper" :sheet="true" labelledby="karsilama-baslik">
                 <x-container>
-                    <span aria-hidden="true" class="title-bar"></span>
                     <h2 id="karsilama-baslik" class="sr-only">Karşılama</h2>
-                    <p class="mt-6 max-w-6xl font-serif text-statement font-normal text-navy">
+                    <p class="max-w-6xl font-serif text-statement font-normal text-navy">
                         Marmara’nın mezunlarını
-                        @if ($pills->has(0))<x-image :src="$pills[0]['url']" :srcset="$pills[0]['srcset']" sizes="8rem" alt="" class="{{ $pillClass }}" />@endif
                         buluşturuyor, öğrencilerine
-                        @if ($pills->has(1))<x-image :src="$pills[1]['url']" :srcset="$pills[1]['srcset']" sizes="8rem" alt="" class="{{ $pillClass }}" />@endif
                         burs veriyor, üniversitemize
-                        @if ($pills->has(2))<x-image :src="$pills[2]['url']" :srcset="$pills[2]['srcset']" sizes="8rem" alt="" class="{{ $pillClass }}" />@endif
                         değer katıyoruz.
                     </p>
 
@@ -170,124 +156,159 @@
             </x-section>
         </div>
     @endif
+    @php
+        $visualContents['welcome'] = (string) ob_get_clean();
+    @endphp
 
     {{-- ============================== Sayılarla MÜMDER ============================== --}}
+    @php
+        ob_start();
+    @endphp
     @if ($on('stats') && $stats !== [])
         <div data-section="stats">
             <x-stat-band :sheet="true" title="Sayılarla MÜMDER" :stats="$statData" />
         </div>
     @endif
+    @php
+        $visualContents['stats'] = (string) ob_get_clean();
+    @endphp
 
-    {{-- ============================== Son Haberler beside Etkinlikler ============================== --}}
-    @if ($hasNews || $hasSide)
+    {{-- ============================== Son Haberler ve Etkinlikler ============================== --}}
+    @php
+        ob_start();
+    @endphp
+    @if ($hasNews || $hasEvents)
         <x-section tone="white" :sheet="true" :labelledby="$newsHeading">
             <x-container>
-                <div class="grid gap-x-12 gap-y-16 lg:grid-cols-12">
+                <div @class(['grid gap-10 lg:gap-12', 'lg:grid-cols-12' => $hasNews && $hasEvents])>
                     @if ($hasNews)
-                        <div data-section="latest_news" @class(['min-w-0', 'lg:col-span-8' => $hasSide, 'lg:col-span-12' => ! $hasSide])>
-                            <div class="mb-8 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 md:mb-10">
-                                <div>
-                                    <span aria-hidden="true" class="title-bar"></span>
-                                    <h2 id="son-haberler" class="{{ $h2 }}">Son Haberler</h2>
-                                </div>
+                        <div data-section="latest_news" @class(['min-w-0', 'lg:col-span-8' => $hasEvents])>
+                            <div class="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:mb-6">
+                                <h2 id="son-haberler" class="{{ $h2 }}">Son Haberler</h2>
                                 <a href="/medya/haberler" class="{{ $more }}">
                                     <span class="link-grow">Tüm haberler</span>
                                     <x-icon name="arrow-right" class="nudge size-5" />
                                 </a>
                             </div>
 
-                            <x-news-layout :posts="$latestPosts" :limit="$hasSide ? 3 : 5" :columns="$hasSide ? 2 : 3" :eager="! $hasSlider && ! ($hasEvents && $spot)" />
+                            <ul role="list" class="grid gap-3">
+                                @foreach ($latestPosts as $post)
+                                    <li class="min-w-0">
+                                        <x-card
+                                            variant="compact"
+                                            :href="$post->url()"
+                                            :title="$post->title"
+                                            :date="$post->published_at"
+                                            :image-src="$post->coverUrl('480')"
+                                            :image-srcset="$post->coverSrcset()"
+                                            :image-alt="(string) $post->cover_alt"
+                                            :poster="$post->coverPoster()"
+                                            :eager="$loop->first && ! $hasSlider && ! ($hasEvents && $spot)"
+                                        />
+                                    </li>
+                                @endforeach
+                            </ul>
                         </div>
                     @endif
 
-                    @if ($hasSide)
-                        <div @class(['min-w-0', 'lg:col-span-4' => $hasNews, 'lg:col-span-12' => ! $hasNews])>
-                            @if ($hasEvents)
-                                <div class="mb-8 md:mb-10">
-                                    <span aria-hidden="true" class="title-bar"></span>
-                                    <h2 id="etkinlikler" class="{{ $h2 }}">Etkinlikler</h2>
-                                </div>
+                    @if ($hasEvents)
+                        <div @class(['min-w-0', 'lg:col-span-4' => $hasNews])>
+                            <div class="mb-5 flex min-h-11 items-center md:mb-6">
+                                <h2 id="etkinlikler" class="{{ $h2 }}">Etkinlikler</h2>
+                            </div>
 
-                                <div class="rounded-xl bg-sky p-6 md:p-8">
-                                    <ul class="divide-y divide-navy/15">
-                                        @foreach ($events as $event)
-                                            @php $start = Carbon::instance($event['startsAt'])->timezone('Europe/Istanbul'); @endphp
-                                            <li class="flex gap-5 py-6 first:pt-0 last:pb-0">
-                                                <time datetime="{{ $start->toDateString() }}" class="flex size-24 shrink-0 flex-col items-center justify-center rounded-lg bg-navy text-center text-white shadow-card">
-                                                    <span class="font-serif text-day font-semibold">{{ $start->format('j') }}</span>
-                                                    <span class="mt-1 text-sm font-semibold text-gold-light">{{ $start->translatedFormat('F') }}</span>
-                                                </time>
-                                                <div class="min-w-0">
-                                                    @unless ($event['upcoming'])
-                                                        <p class="text-sm font-semibold text-gold-deep">Geçmiş etkinlik · {{ $start->format('Y') }}</p>
-                                                    @endunless
-                                                    <h3 class="font-serif text-xl font-semibold break-words text-navy">{{ $event['title'] }}</h3>
-                                                    @if (filled($event['location']))
-                                                        <p class="mt-1 text-base text-ink-muted">{{ $event['location'] }}</p>
-                                                    @endif
-                                                </div>
-                                            </li>
-                                        @endforeach
-                                    </ul>
-
-                                    <a href="/faaliyetler/etkinlikler" class="{{ $more }} mt-6">
-                                        <span class="link-grow">Tüm etkinlikler</span>
-                                        <x-icon name="arrow-right" class="nudge size-5" />
-                                    </a>
-                                </div>
-                            @endif
-
-                            @if ($otherPosts->isNotEmpty())
-                                <h2 @class(['font-serif text-xl font-semibold text-navy', 'mt-12' => $hasEvents])>Diğer haberler</h2>
-                                <ul class="mt-3 divide-y divide-line-cool border-t-2 border-navy">
-                                    @foreach ($otherPosts as $post)
-                                        @php $day = $post->published_at?->timezone('Europe/Istanbul'); @endphp
-                                        <li class="row group relative py-4">
-                                            @if ($day)
-                                                <p><time datetime="{{ $day->toDateString() }}" class="text-sm font-semibold text-gold-deep">{{ $day->translatedFormat('j F Y') }}</time></p>
-                                            @endif
-                                            <p class="font-serif text-lg font-semibold text-navy">
-                                                <a href="{{ $post->url() }}" class="stretch group-hover:text-gold-deep">{{ $post->title }}</a>
-                                            </p>
+                            <div class="rounded-xl bg-sky p-5 md:p-6">
+                                <ul class="divide-y divide-navy/15">
+                                    @foreach ($events as $event)
+                                        @php $start = Carbon::instance($event['startsAt'])->timezone('Europe/Istanbul'); @endphp
+                                        <li class="flex gap-4 py-4 first:pt-0 last:pb-0">
+                                            <time datetime="{{ $start->toDateString() }}" class="flex size-16 shrink-0 flex-col items-center justify-center rounded-lg bg-navy text-center text-white shadow-card">
+                                                <span class="font-serif text-2xl font-semibold">{{ $start->format('j') }}</span>
+                                                <span class="text-sm font-semibold text-gold-light">{{ $start->translatedFormat('F') }}</span>
+                                            </time>
+                                            <div class="min-w-0">
+                                                @unless ($event['upcoming'])
+                                                    <p class="text-sm font-semibold text-gold-deep">Geçmiş etkinlik · {{ $start->format('Y') }}</p>
+                                                @endunless
+                                                <h3 class="font-serif text-lg leading-snug font-semibold break-words text-navy">{{ $event['title'] }}</h3>
+                                                @if (filled($event['location']))
+                                                    <p class="mt-1 text-base text-ink-muted">{{ $event['location'] }}</p>
+                                                @endif
+                                            </div>
                                         </li>
                                     @endforeach
                                 </ul>
-                            @endif
+
+                                <a href="/faaliyetler/etkinlikler" class="{{ $more }} mt-4">
+                                    <span class="link-grow">Tüm etkinlikler</span>
+                                    <x-icon name="arrow-right" class="nudge size-5" />
+                                </a>
+                            </div>
                         </div>
                     @endif
                 </div>
             </x-container>
         </x-section>
     @endif
+    @php
+        $visualContents['news'] = (string) ob_get_clean();
+    @endphp
 
-    {{-- ============================== Fotoğraflarla MÜMDER: the photo mosaic on navy-deep ============================== --}}
-    @if ($on('gallery') && $mosaic->isNotEmpty())
+    {{-- ============================== Üyelik bandı ============================== --}}
+    @php
+        ob_start();
+    @endphp
+    @if ($on('membership_band'))
+        <div data-section="membership_band">
+            <x-band
+                tone="navy-dark"
+                :sheet="true"
+                id="uyelik-baslik"
+                title="Aramıza katılın"
+                text="MÜMDER'e üye olun, mezunlar topluluğunun bir parçası olun."
+                :image-src="$bandPhoto['url'] ?? null"
+                :image-srcset="$bandPhoto['srcset'] ?? null"
+                class="md:py-20!"
+            >
+                <x-slot:actions>
+                    <x-button variant="gold" size="lg" href="/uye-ol">Üye Ol</x-button>
+                    <x-button variant="ghost" size="lg" href="/destek-ol">Destek Ol</x-button>
+                </x-slot:actions>
+            </x-band>
+        </div>
+    @endif
+    @php
+        $visualContents['membership_band'] = (string) ob_get_clean();
+    @endphp
+
+    {{-- ============================== Fotoğraflarla MÜMDER ============================== --}}
+    @php
+        ob_start();
+    @endphp
+    @if ($on('gallery') && $gallery->isNotEmpty())
         <div data-section="gallery">
-            <section aria-labelledby="galeri" data-surface="dark" class="sheet bg-navy-deep py-16 text-white md:py-24">
+            <section aria-labelledby="galeri" data-surface="dark" class="sheet bg-navy-deep py-12 text-white md:py-16">
                 <x-container>
-                    <div class="mb-8 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 md:mb-12">
-                        <div>
-                            <span aria-hidden="true" class="title-bar"></span>
-                            <h2 id="galeri" class="mt-4 font-serif text-3xl text-white">Fotoğraflarla MÜMDER</h2>
-                        </div>
+                    <div class="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:mb-6">
+                        <h2 id="galeri" class="font-serif text-3xl text-white">Fotoğraflarla MÜMDER</h2>
                         <a href="/medya/galeri" class="{{ $moreDark }}">
                             <span class="link-grow">Galeriye git</span>
                             <x-icon name="arrow-right" class="nudge size-5" />
                         </a>
                     </div>
 
-                    <ul class="rows-bento grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-                        @foreach ($mosaic as $photo)
-                            <li class="{{ $shapes[$loop->index] ?? '' }} group relative min-h-0 overflow-hidden rounded-lg bg-navy-dark shadow-card">
+                    <ul role="list" class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+                        @foreach ($gallery as $photo)
+                            <li class="relative aspect-4/3 min-w-0 overflow-hidden rounded-lg bg-navy-dark shadow-card">
                                 <x-image
                                     :src="$photo['url']"
                                     :srcset="$photo['srcset']"
-                                    :sizes="$loop->first ? '(min-width: 48rem) 38rem, 100vw' : '(min-width: 48rem) 19rem, 50vw'"
+                                    sizes="(min-width: 48rem) 19rem, 50vw"
                                     :alt="$photo['alt']"
                                     :redundant-with="$photo['galleryTitle']"
-                                    class="zoom size-full object-cover object-center"
+                                    :class="($photo['poster'] ?? null) === false ? 'size-full object-cover' : 'size-full object-contain'"
                                 />
-                                <div class="shade-caption absolute inset-x-0 bottom-0 px-4 pt-10 pb-3"><p class="line-clamp-2 text-sm font-semibold text-white">{{ $photo['galleryTitle'] }}</p></div>
+                                <div class="shade-caption absolute inset-x-0 bottom-0 px-3 pt-7 pb-2"><p class="line-clamp-2 text-sm font-semibold text-white">{{ $photo['galleryTitle'] }}</p></div>
                             </li>
                         @endforeach
                     </ul>
@@ -295,14 +316,19 @@
             </section>
         </div>
     @endif
+    @php
+        $visualContents['gallery'] = (string) ob_get_clean();
+    @endphp
 
     {{-- ============================== Neler Sunuyoruz ============================== --}}
+    @php
+        ob_start();
+    @endphp
     @if ($on('services') && $services !== [])
         <div data-section="services">
             <x-section tone="white" :sheet="true" labelledby="neler-sunuyoruz-baslik">
                 <x-container>
                     <div class="mb-8 md:mb-12">
-                        <span aria-hidden="true" class="title-bar"></span>
                         <h2 id="neler-sunuyoruz-baslik" class="{{ $h2 }}">Neler Sunuyoruz</h2>
                     </div>
                     <x-services-grid :services="$services" />
@@ -310,8 +336,14 @@
             </x-section>
         </div>
     @endif
+    @php
+        $visualContents['services'] = (string) ob_get_clean();
+    @endphp
 
     {{-- ============================== Başkan'dan Mesaj ============================== --}}
+    @php
+        ob_start();
+    @endphp
     @if ($on('president') && $president !== null)
         <div data-section="president">
             <x-section tone="sky" :sheet="true" labelledby="baskandan-mesaj-baslik">
@@ -331,16 +363,21 @@
             </x-section>
         </div>
     @endif
+    @php
+        $visualContents['president'] = (string) ob_get_clean();
+    @endphp
 
     {{-- ============================== Değerli Mezunlarımız ============================== --}}
+    @php
+        ob_start();
+    @endphp
     @if ($on('alumni') && $alumni !== [])
         <div data-section="alumni">
             <x-section tone="navy" :sheet="true" labelledby="mezunlar-baslik">
                 <x-container>
                     <div class="mb-10 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 md:mb-14">
                         <div>
-                            <span aria-hidden="true" class="title-bar"></span>
-                            <h2 id="mezunlar-baslik" class="mt-4 font-serif text-3xl text-white">Değerli Mezunlarımız</h2>
+                            <h2 id="mezunlar-baslik" class="font-serif text-3xl text-white">Değerli Mezunlarımız</h2>
                         </div>
                         <a href="/mezunlar/degerli-mezunlarimiz" class="{{ $moreDark }}">
                             <span class="link-grow">Tüm mezunlar</span>
@@ -366,14 +403,19 @@
             </x-section>
         </div>
     @endif
+    @php
+        $visualContents['alumni'] = (string) ob_get_clean();
+    @endphp
 
     {{-- ============================== İş Birliği Kurumlarımız ============================== --}}
+    @php
+        ob_start();
+    @endphp
     @if ($on('partners') && $partners !== [])
         <div data-section="partners">
             <x-section tone="white" :sheet="true" labelledby="is-birligi-baslik">
                 <x-container>
                     <div class="mb-8 md:mb-12">
-                        <span aria-hidden="true" class="title-bar"></span>
                         <h2 id="is-birligi-baslik" class="{{ $h2 }}">İş Birliği Kurumlarımız</h2>
                     </div>
 
@@ -395,32 +437,22 @@
             </x-section>
         </div>
     @endif
-
-    {{-- ============================== Üyelik bandı ============================== --}}
-    @if ($on('membership_band'))
-        <div data-section="membership_band">
-            <x-band
-                tone="navy-dark"
-                :sheet="true"
-                id="uyelik-baslik"
-                title="Aramıza katılın"
-                text="MÜMDER'e üye olun, mezunlar topluluğunun bir parçası olun."
-                :image-src="$bandPhoto['url'] ?? null"
-                :image-srcset="$bandPhoto['srcset'] ?? null"
-                class="md:py-28!"
-            >
-                <x-slot:actions>
-                    <x-button variant="gold" size="lg" href="/uye-ol">Üye Ol</x-button>
-                    <x-button variant="ghost" size="lg" href="/destek-ol">Destek Ol</x-button>
-                </x-slot:actions>
-            </x-band>
-        </div>
-    @endif
+    @php
+        $visualContents['partners'] = (string) ob_get_clean();
+    @endphp
 
     {{-- ============================== Kamu yararı şeridi ============================== --}}
+    @php
+        ob_start();
+    @endphp
     @if ($on('public_benefit') && filled($publicBenefitText))
         <div data-section="public_benefit">
             <x-band tone="sand" :sheet="true" :inline="true" title="Kamu yararına çalışan dernek" :text="$publicBenefitText" />
         </div>
     @endif
+    @php
+        $visualContents['public_benefit'] = (string) ob_get_clean();
+    @endphp
+
+    <x-visual.canvas target="home" :contents="$visualContents" />
 </x-layouts::site>

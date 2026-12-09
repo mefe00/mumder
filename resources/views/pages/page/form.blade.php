@@ -18,7 +18,6 @@
         @if ($support)
             <section aria-labelledby="burs-ver-secenek" data-support-primary class="ground-deep grid overflow-hidden rounded-xl text-white shadow-panel md:grid-cols-12" data-surface="dark">
                 <div class="p-8 md:col-span-8 md:p-12">
-                    <span aria-hidden="true" class="title-bar bg-gold-light!"></span>
                     <h2 id="burs-ver-secenek" class="mt-4 font-serif text-3xl text-white">Burs Ver</h2>
                     <p class="mt-4 max-w-xl text-lg text-navy-line">Bir öğrencimizin eğitimine burs vererek destek olun; taahhüt formu ve hesap bilgileri Burs Ver sayfasında.</p>
                 </div>
@@ -34,7 +33,6 @@
         @if ($hasBody)
             <section @if ($support) aria-labelledby="diger-destek" @endif>
                 @if ($support)
-                    <span aria-hidden="true" class="title-bar"></span>
                     <h2 id="diger-destek" class="mt-4 mb-6 font-serif text-2xl text-navy">Diğer destek türleri</h2>
                 @endif
                 <div class="rounded-xl bg-white p-6 shadow-card ring-1 ring-line-cool md:p-10">
@@ -49,7 +47,6 @@
 
         @if ($bankAccounts !== [])
             <section aria-labelledby="banka-hesaplari">
-                <span aria-hidden="true" class="title-bar"></span>
                 <h2 id="banka-hesaplari" class="mt-4 font-serif text-2xl text-navy">Banka Hesaplarımız</h2>
 
                 <ul role="list" class="mt-6 grid gap-6 xl:grid-cols-2">

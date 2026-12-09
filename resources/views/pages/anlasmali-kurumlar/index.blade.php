@@ -33,7 +33,6 @@
                         <section @if ($category !== '') aria-labelledby="kategori-{{ $loop->index }}" @endif class="grid gap-6 lg:grid-cols-12 lg:gap-10">
                             @if ($category !== '')
                                 <div class="lg:col-span-3">
-                                    <span aria-hidden="true" class="title-bar"></span>
                                     <h2 id="kategori-{{ $loop->index }}" class="mt-4 font-serif text-2xl text-navy">{{ $category }}</h2>
                                 </div>
                             @endif

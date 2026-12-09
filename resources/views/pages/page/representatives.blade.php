@@ -37,7 +37,8 @@
                                     @endif
 
                                     <div class="min-w-0">
-                                        <p class="font-serif text-lg font-semibold break-words text-navy">{{ $item['name'] }}</p>
+                                        <x-person-biography :id="'temsilci-ozgecmis-'.$loop->parent->index.'-'.$loop->index" :name="$item['name']" :biography="$item['biography']"
+                                            class="font-serif text-lg font-semibold break-words text-navy" />
                                         @if (filled($item['role']))
                                             <p class="text-base break-words text-ink-muted">{{ $item['role'] }}</p>
                                         @endif

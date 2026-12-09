@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class CleanHtml implements CastsAttributes
 {
+    public function __construct(private readonly string $options = '') {}
+
     public function get(Model $model, string $key, mixed $value, array $attributes): ?string
     {
         return $value === null ? null : (string) $value;
@@ -20,6 +22,6 @@ class CleanHtml implements CastsAttributes
 
     public function set(Model $model, string $key, mixed $value, array $attributes): ?string
     {
-        return $value === null ? null : RichText::clean((string) $value);
+        return $value === null ? null : RichText::clean((string) $value, allowImages: $this->options === 'images');
     }
 }

@@ -24,12 +24,12 @@
 
     @if ($founders !== [])
         <section aria-labelledby="kurucular" @class(['mt-10 md:mt-14' => $hasBody])>
-            <span aria-hidden="true" class="title-bar"></span>
-            <h2 id="kurucular" class="mt-4 font-serif text-2xl text-navy">Kurucularımız</h2>
+            <h2 id="kurucular" class="font-serif text-2xl text-navy">Kurucularımız</h2>
             <x-grid cols="3" mobile="2" class="mt-8">
                 @foreach ($founders as $founder)
                     <li>
-                        <x-person-card :name="$founder['name']" :role="$founder['role']" :photo-src="$founder['photoUrl']" :photo-srcset="$founder['photoSrcset']" :photo-alt="$founder['photoAlt']" />
+                        <x-person-card :name="$founder['name']" :role="$founder['role']" :photo-src="$founder['photoUrl']" :photo-srcset="$founder['photoSrcset']" :photo-alt="$founder['photoAlt']"
+                            :biography="$founder['biography']" :biography-id="'kurucu-ozgecmis-'.$loop->index" />
                     </li>
                 @endforeach
             </x-grid>
@@ -38,12 +38,12 @@
 
     @if ($formerChairs !== [])
         <section aria-labelledby="onceki-baskanlar" @class(['rounded-xl bg-sand p-6 md:p-10', 'mt-10 md:mt-14' => $hasBody || $founders !== []])>
-            <span aria-hidden="true" class="title-bar"></span>
-            <h2 id="onceki-baskanlar" class="mt-4 font-serif text-2xl text-navy">Önceki Dönem Başkanlarımız</h2>
+            <h2 id="onceki-baskanlar" class="font-serif text-2xl text-navy">Önceki Dönem Başkanlarımız</h2>
             <x-grid cols="3" mobile="2" class="mt-8">
                 @foreach ($formerChairs as $chair)
                     <li>
-                        <x-person-card :name="$chair['name']" :role="$years($chair)" :photo-src="$chair['photoUrl']" :photo-srcset="$chair['photoSrcset']" :photo-alt="$chair['photoAlt']" />
+                        <x-person-card :name="$chair['name']" :role="$years($chair)" :photo-src="$chair['photoUrl']" :photo-srcset="$chair['photoSrcset']" :photo-alt="$chair['photoAlt']"
+                            :biography="$chair['biography']" :biography-id="'onceki-baskan-ozgecmis-'.$loop->index" />
                     </li>
                 @endforeach
             </x-grid>

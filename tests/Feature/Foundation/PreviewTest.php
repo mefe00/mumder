@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Page;
+use App\Models\Post;
 use App\Models\User;
 use Illuminate\Support\Facades\URL;
 use Tests\Fixtures\Article;
@@ -51,4 +53,24 @@ it('rejects an expired preview signature', function () {
     $this->travel(31)->minutes();
 
     $this->get($url)->assertForbidden();
+});
+
+it('renders a draft page and an undated draft news article with the public templates', function () {
+    $parent = Page::factory()->create(['title' => 'Taslak üst sayfa']);
+    $page = Page::factory()->for($parent, 'parent')->create(['title' => 'Taslak alt sayfa']);
+    $post = Post::factory()->create(['title' => 'Tasarım önizlemesi', 'published_at' => null]);
+
+    $this->get($page->path())->assertNotFound();
+    $this->get($page->previewUrl())->assertOk()
+        ->assertSee('data-content-preview', escape: false)
+        ->assertSee('Taslak üst sayfa')
+        ->assertSee('Taslak alt sayfa')
+        ->assertSee('data-footer-legal', escape: false)
+        ->assertDontSee('rel="canonical"', escape: false);
+
+    $this->get($post->url())->assertNotFound();
+    $this->get($post->previewUrl())->assertOk()
+        ->assertSee('Tasarım önizlemesi')
+        ->assertSee('data-footer-legal', escape: false)
+        ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
 });

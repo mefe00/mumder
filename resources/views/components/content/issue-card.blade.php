@@ -29,7 +29,6 @@
                 class="media-main transition-transform duration-200 motion-safe:group-hover:scale-103"
             />
         @else
-            <span aria-hidden="true" class="title-bar bg-gold-light!"></span>
             <p aria-hidden="true" class="mt-4 font-serif text-3xl font-semibold text-white">{{ $issued->translatedFormat('F') }}</p>
             <p aria-hidden="true" class="font-serif text-2xl text-gold-light">{{ $issued->format('Y') }}</p>
         @endif

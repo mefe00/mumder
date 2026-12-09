@@ -1,6 +1,8 @@
 <?php
 
+use App\Settings\GeneralSettings;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Storage;
 
 function homeHtml(): string
 {
@@ -33,6 +35,27 @@ it('prints a full tab title when asked, and the home page uses it', function () 
 
 it('declares Turkish', function () {
     expect(homeHtml())->toContain('<html lang="tr">');
+});
+
+it('serves the uploaded favicon and falls back when the upload is unavailable', function () {
+    Storage::fake('public');
+    $settings = app(GeneralSettings::class);
+    $settings->favicon_path = 'settings/tab-icon.png';
+    $settings->save();
+
+    $this->get('/favicon.ico')->assertRedirect(asset('images/marka/mumder-dikey.svg'));
+
+    Storage::disk('public')->put('settings/tab-icon.png', 'image');
+    $this->get('/favicon.ico')->assertRedirect(Storage::disk('public')->url('settings/tab-icon.png'));
+    $this->get('/')->assertOk()->assertSee('rel="icon" href="/favicon.ico?v=', escape: false);
+});
+
+it('returns a branded Turkish 404 with recovery links', function () {
+    $this->get('/olmayan-sayfa')->assertNotFound()
+        ->assertSee('<html lang="tr">', escape: false)
+        ->assertSee('Sayfa bulunamadı')
+        ->assertSee('Ana sayfaya dön')
+        ->assertDontSee('rel="canonical"', escape: false);
 });
 
 it('has a skip link to main', function (string $path) {

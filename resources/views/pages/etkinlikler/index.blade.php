@@ -12,7 +12,6 @@
     <x-section tone="white" :sheet="true" labelledby="yaklasan-baslik">
         <x-container>
             <div class="mb-8 md:mb-10">
-                <span aria-hidden="true" class="title-bar"></span>
                 <h2 id="yaklasan-baslik" class="mt-4 font-serif text-3xl text-navy">Yaklaşan Etkinlikler</h2>
             </div>
 
@@ -38,7 +37,6 @@
     <x-section tone="sand" :sheet="true" labelledby="gecmis-baslik">
         <x-container>
             <div class="mb-8 md:mb-12">
-                <span aria-hidden="true" class="title-bar"></span>
                 <h2 id="gecmis-baslik" class="mt-4 font-serif text-3xl text-navy">Geçmiş Etkinlikler</h2>
             </div>
 

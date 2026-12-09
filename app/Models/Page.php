@@ -52,7 +52,7 @@ class Page extends Model implements HasMedia, Previewable
     protected function casts(): array
     {
         return [
-            'body' => CleanHtml::class,
+            'body' => CleanHtml::class.':images',
             'template' => PageTemplate::class,
             'template_options' => 'array',
             'sort_order' => 'integer',

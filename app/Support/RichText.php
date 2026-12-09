@@ -16,6 +16,8 @@ use Symfony\Component\HtmlSanitizer\Visitor\AttributeSanitizer\AttributeSanitize
  */
 final class RichText
 {
+    public const IMAGE_DIRECTORY = 'content-images';
+
     /** @var list<string> */
     private const ELEMENTS = [
         'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'sub', 'sup', 'ul', 'ol', 'li', 'h2', 'h3', 'h4',
@@ -38,7 +40,9 @@ final class RichText
 
     private static ?HtmlSanitizer $sanitizer = null;
 
-    public static function clean(?string $html): string
+    private static ?HtmlSanitizer $sanitizerWithImages = null;
+
+    public static function clean(?string $html, bool $allowImages = false): string
     {
         $html = trim((string) $html);
 
@@ -50,7 +54,10 @@ final class RichText
 
         $html = preg_replace('/<\/(?:'.implode('|', self::SEPARATED_BLOCKS).')\s*>/i', '$0 ', $html) ?? $html;
 
-        $clean = trim(self::sanitizer()->sanitize($html));
+        $clean = trim(self::sanitizer($allowImages)->sanitize($html));
+        if ($allowImages) {
+            $clean = preg_replace('/<img\b(?![^>]*\ssrc=")[^>]*>/', '', $clean) ?? $clean;
+        }
 
         // Links that open a new tab must not leak window.opener.
         return preg_replace_callback(
@@ -60,33 +67,67 @@ final class RichText
         ) ?? $clean;
     }
 
-    private static function sanitizer(): HtmlSanitizer
+    public static function isImageAttachment(string $path): bool
     {
-        if (self::$sanitizer instanceof HtmlSanitizer) {
-            return self::$sanitizer;
-        }
+        return preg_match('~\A'.self::IMAGE_DIRECTORY.'/[a-zA-Z0-9_-]{1,100}\.(?:png|jpe?g|gif|webp)\z~i', $path) === 1;
+    }
 
+    private static function sanitizer(bool $allowImages): HtmlSanitizer
+    {
+        return $allowImages
+            ? self::$sanitizerWithImages ??= self::buildSanitizer(true)
+            : self::$sanitizer ??= self::buildSanitizer(false);
+    }
+
+    private static function buildSanitizer(bool $allowImages): HtmlSanitizer
+    {
         $config = (new HtmlSanitizerConfig)
             ->allowLinkSchemes(SafeUrl::SCHEMES)
             ->allowRelativeLinks(false)
-            ->withMaxInputLength(2_000_000)
-            ->withAttributeSanitizer(new class implements AttributeSanitizerInterface
+            ->allowRelativeMedias($allowImages)
+            ->withMaxInputLength(2_000_000);
+
+        if ($allowImages) {
+            $config = $config->withAttributeSanitizer(new class implements AttributeSanitizerInterface
             {
                 public function getSupportedElements(): array
                 {
-                    return ['a'];
+                    return ['img'];
                 }
 
                 public function getSupportedAttributes(): array
                 {
-                    return ['target'];
+                    return ['src', 'data-id'];
                 }
 
                 public function sanitizeAttribute(string $element, string $attribute, string $value, HtmlSanitizerConfig $config): ?string
                 {
-                    return $value === '_blank' ? $value : null;
+                    return match ($attribute) {
+                        'src' => str_starts_with($value, '/storage/') && RichText::isImageAttachment(substr($value, 9)) ? $value : null,
+                        'data-id' => RichText::isImageAttachment($value) ? $value : null,
+                        default => null,
+                    };
                 }
             });
+        }
+
+        $config = $config->withAttributeSanitizer(new class implements AttributeSanitizerInterface
+        {
+            public function getSupportedElements(): array
+            {
+                return ['a'];
+            }
+
+            public function getSupportedAttributes(): array
+            {
+                return ['target'];
+            }
+
+            public function sanitizeAttribute(string $element, string $attribute, string $value, HtmlSanitizerConfig $config): ?string
+            {
+                return $value === '_blank' ? $value : null;
+            }
+        });
 
         // Every known body element is unwrapped first (tag removed, text kept); the allow-list
         // and the dropped list below then take precedence. Head-only elements (style, title...)
@@ -100,11 +141,14 @@ final class RichText
         }
 
         $config = $config->allowElement('a', ['href', 'target']);
+        if ($allowImages) {
+            $config = $config->allowElement('img', ['src', 'alt', 'data-id']);
+        }
 
         foreach (self::DROPPED_WITH_CONTENT as $element) {
             $config = $config->dropElement($element);
         }
 
-        return self::$sanitizer = new HtmlSanitizer($config);
+        return new HtmlSanitizer($config);
     }
 }

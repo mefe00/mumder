@@ -27,6 +27,13 @@ class GalleryController extends Controller
     {
         $gallery = Gallery::query()->published()->where('slug', $slug)->with('items.media')->firstOrFail();
 
+        return $this->render($gallery);
+    }
+
+    public function render(Gallery $gallery): View
+    {
+        $gallery->loadMissing('items.media');
+
         return view('pages.galeri.show', [
             'gallery' => $gallery,
             'photos' => self::photosOf($gallery),

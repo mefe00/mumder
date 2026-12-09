@@ -26,7 +26,8 @@
         : [];
     $hub = $hubItems !== [];
 
-    $signed = $president !== null && $hasBody && mb_stripos(strip_tags($body), $president['name']) === false;
+    $hasQuote = filled($president['quote'] ?? null);
+    $signed = $hasQuote && $hasBody && mb_stripos(strip_tags($body), $president['name']) === false;
 @endphp
 <x-page-shell :page="$page" :breadcrumbs="$breadcrumbs" :section-nav="$hub ? [] : $sectionNav">
     @if ($hub)
@@ -35,7 +36,6 @@
                 @foreach ($hubItems as $item)
                     <li class="flex min-w-0">
                         <div class="group relative flex min-h-40 w-full flex-col rounded-lg bg-white p-6 shadow-card ring-1 ring-line-cool lift md:p-7">
-                            <span aria-hidden="true" class="title-bar"></span>
                             <p class="mt-4 font-serif text-xl font-semibold break-words text-navy">
                                 <a href="{{ $item['url'] }}" class="stretch focus-visible:outline-none">{{ $item['label'] }}</a>
                             </p>
@@ -65,10 +65,17 @@
                         </div>
                     </div>
 
-                    <blockquote class="md:col-span-8">
-                        <span aria-hidden="true" class="block h-12 font-serif text-4xl leading-none font-semibold text-gold">“</span>
-                        <p class="font-serif text-xl break-words text-navy md:text-xl">{{ $president['quote'] }}</p>
-                    </blockquote>
+                    @if ($hasQuote)
+                        <blockquote class="md:col-span-8">
+                            <span aria-hidden="true" class="block h-12 font-serif text-4xl leading-none font-semibold text-gold">“</span>
+                            <p class="font-serif text-xl break-words text-navy md:text-xl">{{ $president['quote'] }}</p>
+                        </blockquote>
+                    @else
+                        <div class="md:col-span-8">
+                            <h2 class="font-serif text-2xl break-words text-navy">{{ $president['name'] }}</h2>
+                            <p class="mt-2 text-base text-ink-muted">{{ $president['title'] }}</p>
+                        </div>
+                    @endif
                 </div>
 
                 @if ($hasBody)

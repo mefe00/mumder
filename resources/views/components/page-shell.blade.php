@@ -17,9 +17,18 @@
 @endphp
 
 <x-layouts::site :title="$page->seoTitle()" :description="$page->seoDescription()"
-    :image="$page->ogImageUrl()" :breadcrumbs="$breadcrumbs">
+    :image="$page->ogImageUrl()" :breadcrumbs="$breadcrumbs" :noindex="request()->routeIs('preview', 'visual-editor.preview')">
+    @php
+        ob_start();
+    @endphp
     <x-page-header :title="$page->title" :eyebrow="$section" :breadcrumbs="array_slice($breadcrumbs, 1)" />
+    @php
+        $visualContents['heading'] = (string) ob_get_clean();
+    @endphp
 
+    @php
+        ob_start();
+    @endphp
     <x-container @class(['pt-10 pb-16 md:pt-14 md:pb-24', 'lg:grid lg:grid-cols-12 lg:gap-x-10 xl:gap-x-14' => $hasNav])>
         @if ($hasNav)
             <x-section-nav :items="$sectionNav" :title="$section" class="mb-8 lg:col-span-3 lg:mb-0" />
@@ -29,4 +38,9 @@
             {{ $slot }}
         </div>
     </x-container>
+    @php
+        $visualContents['body'] = (string) ob_get_clean();
+    @endphp
+
+    <x-visual.canvas :target="\App\Support\VisualSections::keyFor($page)" :contents="$visualContents" :page-title="$page->title" />
 </x-layouts::site>

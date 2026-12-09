@@ -1,5 +1,5 @@
 {{--
-    "Sayılarla MÜMDER": the strongest moment of the home page. A navy surface (a soft diagonal wash), a gold bar and a white 3xl
+    "Sayılarla MÜMDER": a navy surface (a soft diagonal wash), a white 3xl
     heading, and the figures as a description list: <dt> is the label, <dd> the figure; the figure shows on top (flex-col-reverse),
     the reader hears label then figure. Each figure sits in a rounded, faintly lit cell: a big gold-light serif figure (figure size),
     a navy-line label.
@@ -34,7 +34,6 @@
             @if (isset($eyebrow) && trim((string) $eyebrow) !== '')
                 {{ $eyebrow }}
             @endif
-            <span aria-hidden="true" class="title-bar"></span>
             <{{ $heading }} id="{{ $headingId }}" class="mt-4 max-w-3xl text-3xl text-white">{{ $title }}</{{ $heading }}>
 
             <dl @class(['mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-14', $columns, 'lg:gap-5' => count($stats) > 4])>

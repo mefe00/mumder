@@ -27,7 +27,6 @@
             @foreach ($groups as $category => $items)
                 <section @if ($groups->count() > 1) aria-labelledby="kategori-{{ $loop->index }}" @endif>
                     @if ($groups->count() > 1)
-                        <span aria-hidden="true" class="title-bar"></span>
                         <h2 id="kategori-{{ $loop->index }}" class="mt-3 font-serif text-2xl text-navy">{{ $category }}</h2>
                     @endif
 

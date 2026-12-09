@@ -33,8 +33,8 @@ function pdfDocument(array $attributes): Document
 it('gives a board page its board and its current members in order, without ended terms and trashed people', function () {
     $board = Board::factory()->create(['name' => 'Yönetim Kurulu']);
     $other = Board::factory()->create(['name' => 'Denetim Kurulu']);
-    BoardMember::factory()->create(['board_id' => $board->id, 'person_id' => Person::factory()->create(['name' => 'İkinci Kişi']), 'role' => 'Üye', 'sort_order' => 2]);
-    BoardMember::factory()->create(['board_id' => $board->id, 'person_id' => Person::factory()->create(['name' => 'Birinci Kişi']), 'role' => 'Başkan', 'is_chair' => true, 'sort_order' => 1]);
+    BoardMember::factory()->create(['board_id' => $board->id, 'person_id' => Person::factory()->create(['name' => 'İkinci Kişi', 'bio' => '<p>&nbsp;</p>']), 'role' => 'Üye', 'sort_order' => 2]);
+    BoardMember::factory()->create(['board_id' => $board->id, 'person_id' => Person::factory()->create(['name' => 'Birinci Kişi', 'bio' => '<p>Başkanın paneldeki özgeçmişi.</p>']), 'role' => 'Başkan', 'is_chair' => true, 'sort_order' => 1]);
     BoardMember::factory()->term(2010, 2012)->create(['board_id' => $board->id, 'person_id' => Person::factory()->create(['name' => 'Eski Kişi']), 'sort_order' => 3]);
     BoardMember::factory()->create(['board_id' => $board->id, 'person_id' => tap(Person::factory()->create(['name' => 'Silinmiş Kişi']))->delete(), 'sort_order' => 4]);
     BoardMember::factory()->create(['board_id' => $other->id, 'sort_order' => 1]);
@@ -44,7 +44,9 @@ it('gives a board page its board and its current members in order, without ended
         ->assertViewHas('board', fn (Board $viewBoard) => $viewBoard->is($board))
         ->assertViewHas('members', fn (array $members) => array_column($members, 'name') === ['Birinci Kişi', 'İkinci Kişi']
             && $members[0]['role'] === 'Başkan' && $members[0]['person'] instanceof Person && array_key_exists('photoUrl', $members[0]))
-        ->assertSee('Birinci Kişi');
+        ->assertSee('aria-controls="kurul-baskan-ozgecmis-0"', false)
+        ->assertSee('Başkanın paneldeki özgeçmişi.')
+        ->assertDontSee('aria-controls="kurul-uye-ozgecmis-0"', false);
 });
 
 it('gives a board page without a board an empty member list', function () {
@@ -73,7 +75,7 @@ it('gives a representatives page only its scope, grouped by place in order', fun
     Representative::factory()->create(['location_name' => 'İzmir', 'person_id' => Person::factory()->create(['name' => 'İzmir Temsilcisi 1']), 'sort_order' => 1]);
     Representative::factory()->create(['location_name' => 'Ankara', 'person_id' => Person::factory()->create(['name' => 'Ankara Temsilcisi']), 'sort_order' => 2]);
     Representative::factory()->create(['location_name' => 'İzmir', 'person_id' => Person::factory()->create(['name' => 'İzmir Temsilcisi 2']), 'sort_order' => 3]);
-    Representative::factory()->country()->create(['location_name' => 'Almanya', 'sort_order' => 4]);
+    Representative::factory()->country()->create(['location_name' => 'Almanya', 'person_id' => Person::factory()->create(['bio' => '<p>Almanya temsilcisinin özgeçmişi.</p>']), 'sort_order' => 4]);
     Representative::factory()->create(['location_name' => 'Bursa', 'sort_order' => 5])->delete();
     templatePage('il-temsilcilikleri', PageTemplate::Representatives, ['scope' => 'il']);
     templatePage('ulke-temsilcilikleri', PageTemplate::Representatives, ['scope' => 'ulke']);
@@ -84,7 +86,22 @@ it('gives a representatives page only its scope, grouped by place in order', fun
                 && array_column($groups[0]['items'], 'name') === ['İzmir Temsilcisi 1', 'İzmir Temsilcisi 2']
                 && $groups[1]['items'][0]['person'] instanceof Person;
         });
-    $this->get('/ulke-temsilcilikleri')->assertViewHas('representatives', fn (array $groups) => array_column($groups, 'location') === ['Almanya']);
+    $this->get('/ulke-temsilcilikleri')->assertViewHas('representatives', fn (array $groups) => array_column($groups, 'location') === ['Almanya'])
+        ->assertSee('aria-controls="temsilci-ozgecmis-0-0"', false)
+        ->assertSee('Almanya temsilcisinin özgeçmişi.');
+});
+
+it('embeds the MÜMDER map and permits the Google map frame on the contact page only', function () {
+    app()->detectEnvironment(fn () => 'production');
+    templatePage('iletisim', PageTemplate::Contact);
+
+    $contact = $this->get('/iletisim')->assertOk()
+        ->assertSee('https://www.google.com/maps/embed?', false)
+        ->assertSee('https://www.google.com/maps?cid=9423813257929222916', false);
+    $home = $this->get('/')->assertOk();
+
+    expect($contact->headers->get('Content-Security-Policy'))->toContain('frame-src https://www.google.com/maps/embed')
+        ->and($home->headers->get('Content-Security-Policy'))->not->toContain('frame-src');
 });
 
 it('gives a documents page only the documents of its category that have a file, newest year first', function () {

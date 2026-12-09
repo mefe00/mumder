@@ -1,7 +1,10 @@
 <?php
 
 use App\Enums\PageTemplate;
+use App\Models\Board;
+use App\Models\BoardMember;
 use App\Models\Page;
+use App\Models\Person;
 use App\Settings\HomepageSettings;
 
 beforeEach(fn () => $this->withoutVite());
@@ -38,6 +41,16 @@ it('gives the president message page a null president while the settings are emp
     presidentPage('baskandan-mesaj');
 
     $this->get('/hakkimizda/baskandan-mesaj')->assertOk()->assertViewHas('president', null);
+});
+
+it('shows the current chair’s portrait on the message page with no homepage quote', function () {
+    $board = Board::factory()->create(['name' => 'Yönetim Kurulu', 'slug' => 'yonetim-kurulu']);
+    BoardMember::factory()->chair()->create(['board_id' => $board->id, 'person_id' => Person::factory()->create(['name' => 'Mehmet Genç'])->id]);
+    presidentPage('baskandan-mesaj');
+
+    $this->get('/hakkimizda/baskandan-mesaj')->assertOk()
+        ->assertSee('images/mehmet-genc.webp', false)
+        ->assertSee('Mehmet Genç');
 });
 
 it('does not give another default page a president', function () {

@@ -54,12 +54,14 @@ it('keeps basic Latin in the latin faces only', function () {
     }
 });
 
-it('is loaded by the app stylesheet, which is the only entry besides the script', function () {
+it('loads the font declarations only from the public app stylesheet', function () {
     expect(file_get_contents(resource_path('css/app.css')))->toContain("@import './fonts.css';");
 
     // No other stylesheet or CDN may bring in a font.
-    $css = collect(glob(resource_path('css/*.css')))->map(basename(...))->sort()->values()->all();
-
-    expect($css)->toBe(['app.css', 'fonts.css'])
-        ->and(file_get_contents(resource_path('css/fonts.css')))->not->toMatch('/https?:\/\//');
+    expect(file_get_contents(resource_path('css/fonts.css')))->not->toMatch('/https?:\/\//');
+    foreach (glob(resource_path('css/*.css')) as $path) {
+        if (! in_array(basename($path), ['app.css', 'fonts.css'], true)) {
+            expect(file_get_contents($path))->not->toContain('@font-face', 'fonts.css');
+        }
+    }
 });

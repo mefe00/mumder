@@ -7,7 +7,7 @@
     variant="feature"   picture 16:10 and the text side by side once the card is 42 rem wide (container query: put the card in a
                         wrapper with class "@container"; <x-news-layout> does), stacked below. The big card at the top of <x-news-layout>.
     variant="compact"   horizontal: small 4:3 picture on the left, date and title lg on the right, no excerpt.
-    variant="spot"      a tall teaser for the side of a hero (the latest or next event): the picture fills the space above, then a
+    variant="spot"      a teaser for the side of a hero (the latest or next event): the picture fills the space above, then a
                         label chip, the title, the date and the place, and the closing words (cta) in text. Needs label; meta and cta are optional.
 
     poster     what the picture is (null = unknown, true = a poster or logo, false = a photo; the models know it: coverPoster()).
@@ -73,6 +73,7 @@
         $feature => 'text-3xl',
         $compact && $hasImage => 'text-lg',
         $compact => 'text-xl',
+        $spot => 'text-lg',
         $hasImage => 'text-xl',
         default => 'text-2xl',
     };
@@ -115,8 +116,7 @@
                 'aspect-16/10 @2xl:aspect-auto @2xl:min-h-72 @2xl:w-3/5 @2xl:shrink-0' => $feature && ! $isPoster,
                 'aspect-4/3 @2xl:aspect-auto @2xl:min-h-96 @2xl:w-2/5 @2xl:shrink-0' => $feature && $isPoster,
                 'aspect-4/3 w-28 shrink-0 rounded-md sm:w-40' => $compact,
-                'aspect-4/3 md:aspect-auto md:w-2/5 md:shrink-0 lg:min-h-0 lg:w-auto lg:flex-1' => $spot && ! $isPoster,
-                'aspect-square md:aspect-auto md:w-2/5 md:shrink-0 lg:min-h-0 lg:w-auto lg:flex-1' => $spot && $isPoster,
+                'aspect-16/9 md:aspect-auto md:w-2/5 md:shrink-0 lg:min-h-0 lg:w-auto lg:flex-1' => $spot,
             ])
         >
             @unless ($isPhoto)
@@ -139,7 +139,7 @@
         'p-6' => $hasImage && ! $compact && ! $feature,
         'p-6 @2xl:justify-center @2xl:p-8' => $feature && $hasImage,
         'justify-center' => ($compact && $hasImage) || ! $hasImage,
-        'gap-3 p-6 md:flex-1 lg:flex-none' => $spot,
+        'gap-2 p-5 md:flex-1 lg:flex-none' => $spot,
     ])>
         @if ($spot && filled($label))
             <p><span class="inline-block rounded-full bg-sky px-4 py-1 text-sm font-semibold text-navy">{{ $label }}</span></p>

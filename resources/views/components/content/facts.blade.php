@@ -1,5 +1,5 @@
 {{--
-    The side card of a detail page: a gold bar, a heading and a list of label / value rows (date, time, place, status),
+    The side card of a detail page: a heading and a list of label / value rows (date, time, place, status),
     with room for buttons under it. Sky by default, navy for a card that should stand out.
 
     title   heading (an h2).
@@ -15,7 +15,6 @@
 @endphp
 
 <aside aria-labelledby="{{ $id }}" {{ $attributes->class(['rounded-xl p-6 md:p-8', 'bg-sky text-ink' => ! $dark, 'ground-navy text-white shadow-card' => $dark]) }} @if ($dark) data-surface="dark" @endif>
-    <span aria-hidden="true" @class(['title-bar', 'bg-gold-light!' => $dark])></span>
     <h2 id="{{ $id }}" @class(['mt-4 font-serif text-xl', 'text-navy' => ! $dark, 'text-white' => $dark])>{{ $title }}</h2>
 
     @if ($rows !== [])

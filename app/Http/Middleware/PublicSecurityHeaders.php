@@ -3,7 +3,9 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as ViewResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 class PublicSecurityHeaders
@@ -24,6 +26,10 @@ class PublicSecurityHeaders
         }
         if (str_starts_with((string) $response->headers->get('Content-Type'), 'text/html')
             && ! $request->is('panel', 'panel/*', 'livewire/*', 'livewire-*')) {
+            $view = $response instanceof ViewResponse ? $response->getOriginalContent() : null;
+            $includesMap = $view instanceof View && $view->name() === 'pages.page.contact';
+            $editorPreview = $request->routeIs('visual-editor.preview');
+
             $response->headers->set('Content-Security-Policy', implode('; ', [
                 "default-src 'self'",
                 "script-src 'self'",
@@ -31,7 +37,8 @@ class PublicSecurityHeaders
                 "img-src 'self' data: https:",
                 "object-src 'none'",
                 "base-uri 'self'",
-                "frame-ancestors 'none'",
+                $editorPreview ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
+                ...($includesMap ? ['frame-src https://www.google.com/maps/embed'] : []),
                 "form-action 'self'",
             ]));
         }

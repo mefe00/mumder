@@ -9,6 +9,7 @@ use App\Models\Gallery;
 use App\Models\GalleryItem;
 use App\Models\Page;
 use App\Models\PartnerInstitution;
+use App\Models\Person;
 use App\Models\Post;
 use App\Models\Service;
 use App\Models\Stat;
@@ -16,6 +17,7 @@ use App\Settings\HomepageSettings;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
@@ -92,25 +94,37 @@ class HomeContent
     }
 
     /**
-     * Null while the name or the quote is empty. The photo is the one set in the settings, else the chair's photo.
+     * The home page requires a quotation. The message page can show the current chair's portrait without one.
      *
      * @return array{name: string, title: string, quote: string, photoUrl: string|null, url: string|null}|null
      */
-    public function president(): ?array
+    public function president(bool $requireQuote = true): ?array
     {
         $settings = $this->homepage;
 
-        if (blank($settings->president_name) || blank($settings->president_quote)) {
+        if ($requireQuote && (blank($settings->president_name) || blank($settings->president_quote))) {
             return null;
         }
 
+        $chair = blank($settings->president_name) || blank($settings->president_photo_path) ? $this->currentChair() : null;
+        $name = filled($settings->president_name) ? $settings->president_name : $chair?->name;
+        if (blank($name)) {
+            return null;
+        }
+
+        $photoUrl = filled($settings->president_photo_path)
+            ? Storage::disk('public')->url($settings->president_photo_path)
+            : $chair?->photoUrl('480');
+
+        if (! $requireQuote && $photoUrl === null && Str::lower(Str::ascii(trim($name), 'tr')) === 'mehmet genc') {
+            $photoUrl = asset('images/mehmet-genc.webp');
+        }
+
         return [
-            'name' => $settings->president_name,
+            'name' => $name,
             'title' => filled($settings->president_title) ? $settings->president_title : 'Yönetim Kurulu Başkanı',
-            'quote' => $settings->president_quote,
-            'photoUrl' => filled($settings->president_photo_path)
-                ? Storage::disk('public')->url($settings->president_photo_path)
-                : $this->chairPhotoUrl(),
+            'quote' => (string) $settings->president_quote,
+            'photoUrl' => $photoUrl,
             'url' => $this->presidentPageUrl(),
         ];
     }
@@ -344,21 +358,19 @@ class HomeContent
         return $this->homepage->sections;
     }
 
-    /**
-     * Photo of the current chair of the Yönetim Kurulu (small conversion), if the person has one.
-     */
-    private function chairPhotoUrl(): ?string
+    private function currentChair(): ?Person
     {
         $board = Board::query()->where('slug', 'yonetim-kurulu')->first();
 
         $chair = $board?->currentMembers()
             ->where('is_chair', true)
+            ->whereHas('person', fn ($query) => $query->withoutTrashed())
             ->with('person.media')
             ->reorder()
             ->orderBy('sort_order')->orderBy('id')
             ->first();
 
-        return $chair?->person?->photoUrl('480');
+        return $chair?->person;
     }
 
     /**

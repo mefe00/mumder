@@ -108,7 +108,6 @@
             @foreach ($columns as $index => $column)
                 <nav data-footer-column aria-labelledby="footer-column-{{ $index }}" class="min-w-0 lg:col-span-2">
                     <h2 id="footer-column-{{ $index }}" class="{{ $heading }}">{{ $column->label }}</h2>
-                    <span aria-hidden="true" class="title-bar mt-3"></span>
                     <ul class="mt-4">
                         @foreach ($column->children as $item)
                             <li>
@@ -126,7 +125,6 @@
             @if ($quick->isNotEmpty())
                 <nav data-footer-quick aria-labelledby="footer-quick" class="min-w-0 lg:col-span-2">
                     <h2 id="footer-quick" class="{{ $heading }}">Hızlı Erişim</h2>
-                    <span aria-hidden="true" class="title-bar mt-3"></span>
                     <ul class="mt-4">
                         @foreach ($quick as $item)
                             <li><a href="{{ $item->url }}" @if ($item->isCurrent($currentPath)) aria-current="page" @endif class="{{ $link }}">{{ $item->label }}</a></li>
@@ -138,7 +136,6 @@
             @if ($showContact)
                 <div data-footer-contact class="col-span-2 min-w-0 md:col-span-1 lg:col-span-2">
                     <h2 class="{{ $heading }}">İletişim</h2>
-                    <span aria-hidden="true" class="title-bar mt-3"></span>
 
                     @if ($hasContact)
                         @if ($address !== '')

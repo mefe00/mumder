@@ -1,7 +1,7 @@
 {{--
     The header entry whose children have children of their own (Hakkımızda): a rounded, shadowed panel (up to 1024 px) centred under the header bar (direction A's mega menu).
     Each child is a column heading with its own children listed below it, in at most three columns balanced by
-    length. On the right, an intro box on a navy ground (gold bar, white text) when the top-level item has a description
+    length. On the right, an intro box with white text on a navy ground when the top-level item has a description
     (MenuNode::$description, written in the panel); a link "{label} sayfası" when the item has an address.
     No description, no box: then a link bar "{label} sayfası" closes the panel instead (when the item has an address
     that none of its children already points to), so the item's own page stays reachable. With the box, its link does it.
@@ -91,7 +91,6 @@
 
         @if (filled($node->description))
             <div data-mega-intro data-surface="dark" class="ground-navy flex w-60 shrink-0 flex-col justify-center p-6 text-white xl:w-72 xl:p-8">
-                <span aria-hidden="true" class="title-bar"></span>
                 <p class="mt-5 font-serif text-xl font-semibold">{{ $node->label }}</p>
                 <p class="mt-3 text-base text-navy-line">{{ $node->description }}</p>
 

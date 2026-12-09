@@ -134,7 +134,7 @@ class PageForm
                             ->visible(fn (Get $get): bool => $template($get) === PageTemplate::Form->value)
                             ->disabled($locked)
                             ->dehydrated($written),
-                        RichBody::make('body')
+                        RichBody::make('body', withImages: true)
                             ->label('Gövde')
                             ->required(fn (Get $get): bool => in_array($template($get), [null, PageTemplate::Default->value], true))
                             ->helperText('Özel şablonlarda bu metin listenin üstünde gösterilir.')

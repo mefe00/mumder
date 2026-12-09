@@ -6,15 +6,22 @@ use App\Http\Controllers\PreviewController;
 use App\Http\Controllers\PrivateMediaController;
 use App\Http\Controllers\PublicApplicationController;
 use App\Http\Controllers\SearchIndexController;
+use App\Http\Controllers\SiteIconController;
+use App\Http\Controllers\VisualLayoutPreviewController;
 use App\Http\Middleware\AuthenticatePanelFile;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/robots.txt', [SearchIndexController::class, 'robots']);
 Route::get('/sitemap.xml', [SearchIndexController::class, 'sitemap']);
+Route::get('/favicon.ico', SiteIconController::class)->name('site.favicon');
 
 Route::post('/form-gonder/{page}', PublicApplicationController::class)
     ->whereNumber('page')->middleware('throttle:public-applications')->name('applications.store');
+
+Route::get('/onizleme/tasarim/{target}', VisualLayoutPreviewController::class)
+    ->where('target', 'home|page-[1-9][0-9]{0,18}')
+    ->name('visual-editor.preview');
 
 Route::get('/onizleme/{type}/{id}', PreviewController::class)
     ->middleware('signed')

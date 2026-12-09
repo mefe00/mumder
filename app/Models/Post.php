@@ -44,7 +44,7 @@ class Post extends Model implements HasMedia, Previewable
     {
         return [
             'type' => PostType::class,
-            'body' => CleanHtml::class,
+            'body' => CleanHtml::class.':images',
             'is_featured' => 'boolean',
             'featured_until' => 'datetime',
             'source_url' => SafeUrlCast::class,

@@ -4,6 +4,7 @@ namespace App\Filament\Forms;
 
 use App\Support\RichText;
 use Filament\Forms\Components\RichEditor;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * The panel's rich text editor. Its toolbar is fitted to {@see RichText::clean()}: a button
@@ -14,7 +15,7 @@ use Filament\Forms\Components\RichEditor;
  *  - alignStart, alignCenter, alignEnd, alignJustify: they write `style="text-align: ..."`, and the
  *    sanitizer strips every `style` attribute, so the alignment would silently vanish on save.
  *  - codeBlock: `<pre>`/`<code>` are not in the allow-list (unwrapped to plain text).
- *  - attachFiles: embedded images are not allowed in body text; images go through the media fields.
+ * Embedded images are available only in article and page bodies.
  *
  * The table's floating toolbar drops merge and split: they write `colspan`/`rowspan`, which the
  * sanitizer also strips, so a merged table would fall apart.
@@ -22,15 +23,16 @@ use Filament\Forms\Components\RichEditor;
 final class RichBody
 {
     /** @var list<string> */
-    public const DISABLED_BUTTONS = [
+    private const DISABLED_BUTTONS = [
         'alignStart', 'alignCenter', 'alignEnd', 'alignJustify',
-        'codeBlock', 'attachFiles',
+        'codeBlock',
     ];
 
-    public static function make(string $name = 'body'): RichEditor
+    public static function make(string $name = 'body', bool $withImages = false): RichEditor
     {
-        return RichEditor::make($name)
+        $editor = RichEditor::make($name)
             ->disableToolbarButtons(self::DISABLED_BUTTONS)
+            ->fileAttachments($withImages)
             ->floatingToolbars([
                 'table' => [
                     'tableAddColumnBefore', 'tableAddColumnAfter', 'tableDeleteColumn',
@@ -39,5 +41,21 @@ final class RichBody
                     'tableDelete',
                 ],
             ]);
+
+        if (! $withImages) {
+            return $editor;
+        }
+
+        return $editor
+            ->fileAttachmentsDisk('public')
+            ->fileAttachmentsVisibility('public')
+            ->fileAttachmentsDirectory(RichText::IMAGE_DIRECTORY)
+            ->fileAttachmentsAcceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+            ->fileAttachmentsMaxSize(10240)
+            ->preventFileAttachmentPathTampering()
+            ->getFileAttachmentUrlUsing(static fn (mixed $file): ?string => is_string($file)
+                && RichText::isImageAttachment($file) && Storage::disk('public')->exists($file)
+                ? '/storage/'.$file
+                : null);
     }
 }

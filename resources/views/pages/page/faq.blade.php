@@ -34,7 +34,6 @@
 
         <aside aria-labelledby="soru-var" class="mt-12 flex flex-col gap-5 rounded-xl bg-navy p-6 text-white md:flex-row md:items-center md:justify-between md:p-8" data-surface="dark">
             <div>
-                <span aria-hidden="true" class="title-bar bg-gold-light!"></span>
                 <h2 id="soru-var" class="mt-3 font-serif text-xl text-white">Sorunuza yanıt bulamadınız mı?</h2>
                 <p class="mt-1 text-base text-navy-line">Bize yazın, dernek olarak size dönelim.</p>
             </div>

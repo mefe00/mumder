@@ -10,12 +10,11 @@
 
     slides may carry imagePoster (?bool, from Post::coverPoster(); a slide without the key counts as false): true = a poster or square picture with its own text on it, false = a photograph, null = unknown (unreadable file), which takes the poster layout so the text never covers a picture that may carry its own.
 
-    Layout: a framed card (24 px corners, layered shadow) as wide as its container, as high as the window allows (h-hero:
-    the window minus the floating header, 34 to 46 rem; 30 to 36 rem on a phone), so nothing jumps while it moves. Put it in a
+    Layout: a framed card (24 px corners, layered shadow) as wide as its container, with the same compact height (h-hero) on every slide. Put it in a
     grid beside the event card (<x-card variant="spot">) or alone. Two layouts, chosen per slide:
     - Photograph (landscape): the picture covers the card (object-cover), shaded from the bottom (and from the left on a
       tablet and up) so the white text on it keeps its contrast. Text bottom left.
-    - Poster (imagePoster): the text never sits on the picture. Below 1024 px the picture block is on top (52% of the card:
+    - Poster (imagePoster): the text never sits on the picture. Below 1024 px the picture block is on top (46% of the card:
       its blurred copy as the ground, the picture whole and object-contain) and the text block below; from 1024 px the text
       panel (navy-deep ground) is on the left and the picture block (5/12) on the right. The picture is never cropped.
     Text: date (on a white chip), headline (line-clamp-3), excerpt (CSS line-clamp, not on a phone) and a gold "Haberi oku"
@@ -65,7 +64,7 @@
                     @if ($poster)
                         {{-- Poster: the text never sits on the picture. Phone and tablet: picture block on top, text below. From 1024 px: text left, picture right. --}}
                         <div data-slide-layout="poster" class="flex size-full flex-col lg:flex-row">
-                            <div data-slide-media class="media-frame h-1/2 shrink-0 bg-navy-deep lg:order-2 lg:h-auto lg:w-5/12">
+                            <div data-slide-media class="slider-poster-media media-frame shrink-0 bg-navy-deep lg:order-2 lg:h-auto lg:w-5/12">
                                 <x-image :src="$slide['imageSrc']" alt="" aria-hidden="true" data-media-blur class="media-blur" />
                                 <div aria-hidden="true" class="absolute inset-0 bg-navy-deep/45"></div>
                                 <div class="absolute inset-0 flex items-center justify-center p-4 md:p-6 lg:p-4 lg:pb-20">
@@ -81,20 +80,20 @@
                                 </div>
                             </div>
 
-                            <div data-slide-text class="flex min-h-0 min-w-0 flex-1 flex-col items-start justify-start overflow-hidden p-6 pb-24 md:px-10 lg:justify-center lg:p-10 lg:pb-24">
+                            <div data-slide-text class="flex min-h-0 min-w-0 flex-1 flex-col items-start justify-start overflow-hidden p-4 pb-16 md:px-8 lg:justify-center lg:p-8 lg:pb-20">
                                 @if ($day)
                                     <p><span class="inline-block rounded-full bg-white px-4 py-1 text-sm font-semibold text-navy"><time datetime="{{ $day->toDateString() }}">{{ $day->translatedFormat('j F Y') }}</time></span></p>
                                 @endif
 
-                                <{{ $heading }} class="mt-3 line-clamp-3 font-serif text-2xl font-semibold break-words text-white lg:mt-4">
+                                <{{ $heading }} class="mt-2 line-clamp-3 font-serif text-lg leading-snug font-semibold break-words text-white lg:mt-3 lg:text-xl">
                                     <a href="{{ $slide['href'] }}" class="{{ $link }}">{{ $slide['title'] }}</a>
                                 </{{ $heading }}>
 
                                 @if (filled($slide['excerpt'] ?? null))
-                                    <p class="mt-4 hidden max-w-2xl text-base text-white lg:line-clamp-3">{{ $slide['excerpt'] }}</p>
+                                    <p class="mt-3 hidden max-w-2xl text-sm text-white lg:line-clamp-2">{{ $slide['excerpt'] }}</p>
                                 @endif
 
-                                <span aria-hidden="true" class="mt-6 hidden min-h-12 items-center justify-center gap-2 rounded-full bg-gold px-6 text-base font-semibold text-navy-deep transition-colors duration-200 group-hover:bg-gold-light lg:inline-flex">
+                                <span aria-hidden="true" class="mt-4 hidden min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-5 text-sm font-semibold text-navy-deep transition-colors duration-200 group-hover:bg-gold-light lg:inline-flex">
                                     Haberi oku
                                     <x-icon name="arrow-right" class="nudge size-5" />
                                 </span>
@@ -105,7 +104,7 @@
                             <x-image
                                 :src="$slide['imageSrc']"
                                 :srcset="$slide['imageSrcset'] ?? null"
-                                sizes="(min-width: 64rem) 50rem, 100vw"
+                                sizes="(min-width: 64rem) 60rem, 100vw"
                                 :alt="$slide['imageAlt'] ?? ''"
                                 :redundant-with="$slide['title']"
                                 :eager="$loop->first"
@@ -121,20 +120,20 @@
 
                     @unless ($poster)
                         {{-- A positioned block with z-index: the stretched title link then spans the whole slide. --}}
-                        <div class="absolute inset-x-0 bottom-0 z-10 flex max-w-4xl min-w-0 flex-col items-start p-6 pb-24 md:p-10 md:pb-28">
+                        <div class="absolute inset-x-0 bottom-0 z-10 flex max-w-4xl min-w-0 flex-col items-start p-5 pb-20 md:p-8 md:pb-24">
                             @if ($day)
                                 <p><span class="inline-block rounded-full bg-white px-4 py-1 text-sm font-semibold text-navy"><time datetime="{{ $day->toDateString() }}">{{ $day->translatedFormat('j F Y') }}</time></span></p>
                             @endif
 
-                            <{{ $heading }} class="mt-4 line-clamp-3 font-serif text-3xl font-semibold break-words text-white">
+                            <{{ $heading }} class="mt-2 line-clamp-3 font-serif text-xl font-semibold break-words text-white md:mt-3 md:text-2xl">
                                 <a href="{{ $slide['href'] }}" class="{{ $link }}">{{ $slide['title'] }}</a>
                             </{{ $heading }}>
 
                             @if (filled($slide['excerpt'] ?? null))
-                                <p class="mt-4 hidden max-w-2xl text-lg text-white md:line-clamp-2">{{ $slide['excerpt'] }}</p>
+                                <p class="mt-3 hidden max-w-2xl text-sm text-white md:line-clamp-2">{{ $slide['excerpt'] }}</p>
                             @endif
 
-                            <span aria-hidden="true" class="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gold px-6 text-base font-semibold text-navy-deep transition-colors duration-200 group-hover:bg-gold-light">
+                            <span aria-hidden="true" class="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-5 text-sm font-semibold text-navy-deep transition-colors duration-200 group-hover:bg-gold-light">
                                 Haberi oku
                                 <x-icon name="arrow-right" class="nudge size-5" />
                             </span>

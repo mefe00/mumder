@@ -12,14 +12,16 @@
     $breadcrumbs  list<array{label, url}>
 --}}
 @php
-    $day = $post->published_at->timezone('Europe/Istanbul');
+    $day = $post->published_at?->timezone('Europe/Istanbul');
 @endphp
 <x-layouts::site :title="$post->seoTitle()" :description="$post->seoDescription()" :image="$post->ogImageUrl()"
     social-type="article" :structured-data="\App\Support\SiteMetadata::article($post)" :breadcrumbs="$breadcrumbs">
     <x-content.detail-header :title="$post->title" :breadcrumbs="$breadcrumbs">
         <x-slot:meta>
             <x-content.badge tone="gold">{{ $post->type?->getLabel() ?? 'Haber' }}</x-content.badge>
-            <time datetime="{{ $day->toDateString() }}" class="font-semibold text-white">{{ $day->translatedFormat('j F Y') }}</time>
+            @if ($day !== null)
+                <time datetime="{{ $day->toDateString() }}" class="font-semibold text-white">{{ $day->translatedFormat('j F Y') }}</time>
+            @endif
         </x-slot:meta>
     </x-content.detail-header>
 
@@ -46,7 +48,6 @@
 
                     @if ($related->isNotEmpty())
                         <section aria-labelledby="ilgili-baslik">
-                            <span aria-hidden="true" class="title-bar"></span>
                             <h2 id="ilgili-baslik" class="mt-4 font-serif text-xl text-navy">İlgili haberler</h2>
                             <ul role="list" class="mt-5 space-y-4">
                                 @foreach ($related as $item)
@@ -81,7 +82,6 @@
         <x-section tone="sand" :sheet="true" labelledby="galeri-baslik">
             <x-container>
                 <div class="mb-8 md:mb-12">
-                    <span aria-hidden="true" class="title-bar"></span>
                     <h2 id="galeri-baslik" class="mt-4 font-serif text-3xl text-navy">Fotoğraflar</h2>
                     <p class="mt-2 text-lg text-ink-muted">{{ count($photos) }} fotoğraf. Büyütmek için bir fotoğrafa tıklayın.</p>
                 </div>

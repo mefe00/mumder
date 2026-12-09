@@ -73,15 +73,17 @@ Eski burs sayfasındaki aydınlatma metni yeni form metni hazırlanırken kaynak
 
 ## Üretime geçiş
 
+Son yayın görevi, müşteri revizyonları demoda doğrulandıktan sonra yürütülür. İlk sürümde formlar kapalı kalır. Kurum içeriklerini kendi panelinden girer. Üretim için temiz bir başlangıç hazırlanır. Kurumun korunmasını istediği kayıtlar varsa bunlar ayrıca seçilir.
+
 | Sınır | Demo | Üretim |
 | --- | --- | --- |
 | Dal ve GitHub ortamı | `staging` → `staging` | `main` → `production`, ilk geçiş onayla etkinleştirilir |
 | Sunucu adresi | Ayrı alt alan adı ve belge kökü | `mumder.org.tr` ve bağımsız belge kökü |
 | Kalıcı veriler | Demo veritabanı, kullanıcı, uygulama anahtarı ve medya alanı | Ayrı üretim veritabanı, kullanıcı, uygulama anahtarı ve medya alanı |
 
-1. Gösterimde doğrulanan kod paketini üretim dizinine aktar. Eski sitenin dosya ve veritabanı yedeğini al. Onaylı demo içeriğini ve medyayı yukarıdaki içerik planına göre üretim ortamına al.
-2. Üretim ortamını kendi verileri ve ayarlarıyla, ana adresi değiştirmeden doğrula. Ana sayfayı, panel oturumunu, dosya yüklemeyi, form ve e-posta akışını, eski adreslerin yönlendirmelerini ve `/up` sonucunu kontrol et.
-3. cPanel, ana alan adının belge kökünü bu ekrandan değiştirmeye izin vermez. TurHost’un ana alan adı geçişini destekleyip desteklemediğini doğrula. Mevcut belge kökünün korunması gerekiyorsa o kökte doğrulanabilir bir yayın ve geri dönüş yöntemi hazırla. Kullanıcı onayından sonra ana adrese geç. Son kontroller tamamlanana kadar önceki dosyaları ve yedekleri geri dönüş için sakla. [Ana alan adının belge kökü](https://docs.cpanel.net/cpanel/domains/domains/manage-the-domain/#new-document-root)
+1. Onaylanan sürümü ayrı veritabanı, medya alanı ve editör hesaplarıyla üretim ortamında hazırla. Ana adresten bağımsız provada panel oturumunu, içerik kaydetmeyi, dosya yüklemeyi ve formların kapalı olduğunu doğrula.
+2. Eski sitenin dosya ve veritabanı yedeğini al. TurHost’ta ana alan adının belge kökü için uygulanabilir geçiş yöntemini ve eski siteye dönüşü doğrula. [Ana alan adının belge kökü](https://docs.cpanel.net/cpanel/domains/domains/manage-the-domain/#new-document-root)
+3. Yayın onayıyla ana adresi geçir. HTTPS, ana sayfa, panel, medya, eski adreslerin yönlendirmeleri ve `/up` sonucunu kontrol et. Parola ve `noindex` korumasının demoda etkin, ana adreste devre dışı olduğunu doğrula.
 
 ## Alternatiflerin durumu
 

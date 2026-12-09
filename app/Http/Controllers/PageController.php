@@ -28,10 +28,22 @@ class PageController extends Controller
             return app(RedirectFallbackController::class)($request);
         }
 
-        $page = $chain[array_key_last($chain)];
-        $data = PageData::for($page, $chain);
+        return $this->render($chain[array_key_last($chain)], $chain);
+    }
 
-        return view('pages.page.'.$page->template->value, $data);
+    /** @param non-empty-list<Page>|null $chain */
+    public function render(Page $page, ?array $chain = null): View
+    {
+        if ($chain === null) {
+            $chain = [$page];
+            $ancestor = $page;
+            while (count($chain) < self::MAX_DEPTH && $ancestor->parent !== null) {
+                $ancestor = $ancestor->parent;
+                array_unshift($chain, $ancestor);
+            }
+        }
+
+        return view('pages.page.'.$page->template->value, PageData::for($page, $chain));
     }
 
     /**

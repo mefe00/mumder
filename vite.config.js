@@ -7,7 +7,9 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/css/app.css',
+                'resources/css/visual-page-editor.css',
                 'resources/js/site.js',
+                'resources/js/visual-page-editor.js',
             ],
             refresh: true,
         }),

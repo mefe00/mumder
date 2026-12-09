@@ -51,13 +51,9 @@
 
     <x-container :class="$containerClass">
         <div @class(['min-w-0', 'max-w-3xl' => ! $inline, 'mx-auto' => ! $split && ! $inline])>
-            @if (! $inline)
-                <span aria-hidden="true" @class(['title-bar', 'mx-auto' => ! $split])></span>
-            @endif
             <{{ $heading }} id="{{ $headingId }}" @class([
                 'break-words',
                 'font-serif' => ! $inline,
-                'mt-4' => ! $inline,
                 'text-3xl' => $split,
                 'text-xl' => ! $split && ! $inline,
                 'shrink-0 font-sans text-base font-semibold' => $inline,

@@ -11,7 +11,7 @@
     The photo gets alt="" because the name is printed right under it; a link around the card is named by the name only.
     Put the card in a <li> of <x-grid>. Name and role are printed as stored.
 --}}
-@props(['name', 'role' => null, 'photoSrc' => null, 'photoSrcset' => null, 'photoAlt' => '', 'href' => null, 'shape' => 'card'])
+@props(['name', 'role' => null, 'photoSrc' => null, 'photoSrcset' => null, 'photoAlt' => '', 'href' => null, 'shape' => 'card', 'biography' => null, 'biographyId' => null])
 
 @php
     $round = match ($shape) {
@@ -25,6 +25,8 @@
     $frame = $round
         ? 'mx-auto w-full max-w-44 rounded-full ring-2 ring-navy-line ring-offset-4 ring-offset-paper transition-shadow duration-200 group-hover:ring-gold in-data-[surface=dark]:ring-white/85 in-data-[surface=dark]:ring-offset-navy-dark in-data-[surface=dark]:group-hover:ring-gold'
         : 'rounded-lg shadow-card';
+
+    $nameClass = 'break-words font-semibold text-ink in-data-[surface=dark]:text-white '.($round ? 'font-serif text-lg' : 'text-base');
 @endphp
 
 <article {{ $attributes->class([
@@ -47,16 +49,20 @@
     @endif
 
     <div @class(['min-w-0', 'mt-4' => ! $round, 'mt-6' => $round])>
-        <p @class(['break-words font-semibold text-ink in-data-[surface=dark]:text-white', 'text-base' => ! $round, 'font-serif text-lg' => $round])>
-            @if (filled($href))
-                <a
-                    href="{{ $href }}"
-                    class="underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 group-hover:decoration-gold group-has-focus-visible:decoration-gold after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none"
-                >{{ $name }}</a>
-            @else
-                {{ $name }}
-            @endif
-        </p>
+        @if ($biography !== null && $biographyId !== null)
+            <x-person-biography :id="$biographyId" :name="$name" :biography="$biography" :class="$nameClass.' [&>button]:after:absolute [&>button]:after:inset-0'" />
+        @else
+            <p class="{{ $nameClass }}">
+                @if (filled($href))
+                    <a
+                        href="{{ $href }}"
+                        class="underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 group-hover:decoration-gold group-has-focus-visible:decoration-gold after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none"
+                    >{{ $name }}</a>
+                @else
+                    {{ $name }}
+                @endif
+            </p>
+        @endif
         @if (filled($role))
             <p class="mt-1 break-words text-sm text-ink-muted in-data-[surface=dark]:text-navy-line">{{ $role }}</p>
         @endif

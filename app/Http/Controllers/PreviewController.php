@@ -2,7 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AlumniStory;
 use App\Models\Contracts\Previewable;
+use App\Models\Event;
+use App\Models\Gallery;
+use App\Models\Page;
+use App\Models\Post;
 use App\Support\RichText;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Response;
@@ -33,11 +38,19 @@ class PreviewController extends Controller
         /** @var Model $record */
         $record = $class::query()->findOrFail($id);
 
-        return response()
-            ->view('preview', [
+        $view = match (true) {
+            $record instanceof Page => app(PageController::class)->render($record),
+            $record instanceof Post => app(PostController::class)->render($record),
+            $record instanceof Event => app(EventController::class)->render($record),
+            $record instanceof Gallery => app(GalleryController::class)->render($record),
+            $record instanceof AlumniStory => app(AlumniStoryController::class)->render($record),
+            default => view('preview', [
                 'title' => (string) ($record->getAttribute('title') ?? $record->getAttribute('name') ?? ''),
                 'body' => RichText::clean((string) $record->getAttribute('body')),
-            ])
+            ]),
+        };
+
+        return response($view)
             ->header('X-Robots-Tag', 'noindex, nofollow')
             ->header('Referrer-Policy', 'no-referrer')
             ->header('Cache-Control', 'private, no-store');

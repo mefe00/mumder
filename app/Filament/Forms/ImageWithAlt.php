@@ -23,6 +23,7 @@ class ImageWithAlt
                 ->collection($collection)
                 ->image()
                 ->imageEditor()
+                ->openable()
                 ->maxSize(8192)
                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                 ->live(),

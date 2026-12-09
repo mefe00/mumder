@@ -5,10 +5,11 @@
     $closed = $form->closedMessage();
 @endphp
 <section id="basvuru-formu" aria-labelledby="basvuru-basligi" {{ $attributes->class(['scroll-mt-28 rounded-xl bg-sky p-5 md:p-10']) }}>
-    <span aria-hidden="true" class="title-bar"></span>
     <h2 id="basvuru-basligi" class="mt-4 font-serif text-2xl text-navy">{{ $type->getLabel() }}</h2>
 
-    @if (session('application_received') === $page->id)
+    @if (request()->routeIs('preview', 'visual-editor.preview'))
+        <p class="mt-4 text-ink-muted">Önizlemede başvuru gönderimi kapalıdır.</p>
+    @elseif (session('application_received') === $page->id)
         <x-alert tone="success" title="Gönderiminiz alındı" class="mt-6">
             Teşekkür ederiz. İlgili ekibimiz gönderiminizi inceleyecek.
         </x-alert>

@@ -120,7 +120,6 @@
     --header-h: 4rem;
     /* The floating header's whole block: its 12 px top margin and its bar. The first band of a page runs under it. */
     --header-block: calc(var(--header-h) + 0.75rem);
-    --hero-h: 36rem;
     --bento-row: 9rem;
 }
 
@@ -155,12 +154,12 @@
     }
 }
 
-/* Height of the slider card: the window minus the floating header, never below 34 rem or above 46 rem (a phone: 30 to 36 rem). */
+/* Keep the manşet compact at every viewport height. */
 @utility h-hero {
-    height: clamp(30rem, calc(100svh - 7rem), 36rem);
+    height: clamp(23rem, 58svh, 27rem);
 
     @media (width >= 64rem) {
-        height: clamp(34rem, calc(100svh - 7rem), 46rem);
+        height: clamp(24rem, 56svh, 30rem);
     }
 }
 
@@ -244,15 +243,6 @@
     margin-top: -2rem;
     border-top-left-radius: var(--radius-xl);
     border-top-right-radius: var(--radius-xl);
-}
-
-/* The title motif: a short, thick gold bar above (or before) a section title. */
-@utility title-bar {
-    display: block;
-    width: 2.5rem;
-    height: 0.25rem;
-    border-radius: var(--radius-full);
-    background: var(--color-gold);
 }
 
 /* Navy grounds: a quiet diagonal wash (dark and deep) and the hero ground. */
@@ -620,5 +610,16 @@
 @layer base {
     html:has(dialog[open]) {
         overflow: hidden;
+    }
+}
+
+@layer components {
+    .person-biography-dialog {
+        width: calc(100% - 2rem);
+        max-height: calc(100dvh - 2rem);
+    }
+
+    .slider-poster-media {
+        height: 46%;
     }
 }

@@ -104,7 +104,7 @@ Genel kurallar:
 - **Alt menüler:** Revizyon listesinin 1. Bölümüyle birebir aynı. Hakkımızda iki kademeli mega menü olacak.
 - **Footer:** Kurumun tam unvanı ve tam adresi, iletişim bilgileri, hızlı linkler, "Logo ve Basın Kiti", KVKK ve çerez politikası linkleri, sosyal medya (NSosyal dahil; LinkedIn: linkedin.com/in/mumderorgtr), otomatik güncellenen © yılı.
 - **URL yapısı:** Türkçe ve hiyerarşik. Örnekler: `/hakkimizda/tarihcemiz`, `/burs/burs-ver`, `/medya/haberler/{slug}`, `/faaliyetler/etkinlikler/{slug}`. Her haberin ve her etkinliğin kendi URL'si olacak.
-- **Ana sayfa sırası:** kayan haber/duyuru (yanında son/yaklaşan etkinlik kartı) → karşılama cümlesi ve hızlı erişim → Sayılarla MÜMDER → Son Haberler → Neler Sunuyoruz → Başkan'dan Mesaj (küçük fotoğraf, kısa alıntı) → kamu yararı şeridi → üyelik bandı → footer. Masaüstünde toplam yükseklik yaklaşık 4.000 px.
+- **Varsayılan ana sayfa sırası:** kısa ve geniş manşet (varsa yanında etkinlik) → görselsiz karşılama cümlesi ve hızlı erişim → Sayılarla MÜMDER → Son Haberler ve Etkinlikler → Aramıza Katılın → Fotoğraflarla MÜMDER → Neler Sunuyoruz → Başkan’dan Mesaj → mezunlar ve iş birliği kurumları → kamu yararı → alt bilgi. Editör bölümleri yeniden sıralayabilir. Masaüstünde toplam yükseklik hedefi yaklaşık 4.000 px.
 - **Bağış sayfaları** (Efe kararı, 2026-11-29; revizyon listesi 1. Bölüm · Burs sayfası 2, çakışmada Yusuf'un notları geçerli):
   - `/burs/burs-ver` asıl burs bağışı sayfasıdır: burs taahhüt formu ve hesap bilgileri.
   - `/destek-ol` genel bağış sayfasıdır. İlk seçenek "Burs Ver" ve `/burs/burs-ver`'e gider; diğer destek türleri altında yer alır.
@@ -120,7 +120,7 @@ Genel kurallar:
 - **Bileşen dili:**
   - Köşeler 12–24 px (kart 16, büyük panel ve bölüm üst köşeleri 24, butonlar hap). Yumuşak, katmanlı, lacivert tonlu gölge. Kartlar hover'da hafif yükselir, görsel hafif büyür (150–250 ms).
   - Haber kartı: görsel + tarih + başlık + özet; kartın tamamı tıklanır. Afiş/logo oranındaki görseller kırpılmaz: bulanık kopyası zemin, kendisi `object-contain`.
-  - Bölüm başlığı motifi: başlığın üstünde kısa, kalın altın çizgi.
+  - Bölüm başlıkları, 9 Aralık revizyonuna göre kısa altın çizgi olmadan gösterilir.
   - Header: kenarlardan içeride, yuvarlak köşeli, gölgeli "yüzen" beyaz bar (yapışkan); Üye Ol çerçeveli, Destek Ol altın dolu. Mega menü yuvarlak köşeli gölgeli panel, sağda lacivert tanıtım kutusu.
   - İç sayfa başlığı ince bir şerit: H1, tek satır açıklama, breadcrumb.
   - Değerli Mezunlarımız: 4–5 sütunlu, eşit boyutlu kart ızgarası.

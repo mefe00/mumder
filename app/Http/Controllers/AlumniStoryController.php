@@ -29,6 +29,12 @@ class AlumniStoryController extends Controller
     {
         $story = AlumniStory::query()->published()->where('slug', $slug)->with(['media', 'alumnus.person.media'])->firstOrFail();
 
+        return $this->render($story);
+    }
+
+    public function render(AlumniStory $story): View
+    {
+        $story->loadMissing(['media', 'alumnus.person.media']);
         $alumnus = $story->alumnus;
         $person = $alumnus->person;
 

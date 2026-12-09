@@ -12,7 +12,7 @@
 @props(['html' => null, 'lead' => false, 'letter' => false])
 
 @php
-    $clean = \App\Support\RichText::clean($html);
+    $clean = \App\Support\RichText::clean($html, allowImages: true);
 
     // A sanitized <table> never carries attributes, so the opening and closing tags are replaced as they are.
     $clean = str_replace(
@@ -20,8 +20,10 @@
         ['<div role="region" tabindex="0" aria-label="Tablo, yatay kaydırılabilir" class="overflow-x-auto"><table>', '</table></div>'],
         $clean,
     );
+
+    $clean = preg_replace('/<img\s/', '<img loading="lazy" decoding="async" ', $clean) ?? $clean;
 @endphp
 
 @if ($clean !== '')
-    <div {{ $attributes->class(['rich-text']) }} @if ($lead) data-lead @endif @if ($letter) data-letter @endif>{!! $clean !!}</div>
+    <div {{ $attributes->class(['rich-text [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-lg']) }} @if ($lead) data-lead @endif @if ($letter) data-letter @endif>{!! $clean !!}</div>
 @endif

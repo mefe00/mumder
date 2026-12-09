@@ -17,12 +17,15 @@
     $settings = app(\App\Settings\SeoSettings::class);
     $suffix = trim($settings->title_suffix) ?: 'MÜMDER';
     $tabTitle = filled($fullTitle) ? $fullTitle : ($title === $suffix ? $title : $title.' | '.$suffix);
+    $isPreview = request()->routeIs('preview');
+    $noindex = $noindex || $isPreview;
     $description = filled($description) ? $description : $settings->default_description;
     $canonical = \App\Support\SiteMetadata::canonical(request());
     $image = $image ?? (filled($settings->default_og_image_path)
         ? \Illuminate\Support\Facades\Storage::disk('public')->url($settings->default_og_image_path) : null);
     $graph = $noindex ? null : \App\Support\SiteMetadata::graph($structuredData, $breadcrumbs);
     $favicon = app(\App\Settings\GeneralSettings::class)->favicon_path;
+    $iconVersion = $favicon === null ? [] : ['v' => substr(hash('sha256', $favicon), 0, 12)];
 @endphp
 
 <!DOCTYPE html>
@@ -31,7 +34,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $tabTitle }}</title>
-    <link rel="icon" href="{{ filled($favicon) ? \Illuminate\Support\Facades\Storage::disk('public')->url($favicon) : asset('images/marka/mumder-dikey.svg') }}">
+    <link rel="icon" href="{{ route('site.favicon', $iconVersion, absolute: false) }}">
     @if (filled($description))
         <meta name="description" content="{{ $description }}">
     @endif
@@ -62,6 +65,10 @@
 </head>
 <body class="flex min-h-dvh flex-col">
     <a href="#icerik" class="sr-only rounded-full bg-navy px-5 py-3 font-semibold text-white focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50">İçeriğe atla</a>
+
+    @if ($isPreview)
+        <p class="bg-sky px-4 py-2 text-center text-sm font-semibold text-navy" data-content-preview>Önizleme</p>
+    @endif
 
     @if (isset($header) && trim((string) $header) !== '')
         {{ $header }}

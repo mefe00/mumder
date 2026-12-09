@@ -31,11 +31,10 @@
         </div>
     @else
         <section aria-labelledby="kurul-uyeleri" @class(['mt-10 md:mt-14' => $hasIntro])>
-            <span aria-hidden="true" class="title-bar"></span>
-            <h2 id="kurul-uyeleri" class="mt-4 font-serif text-2xl text-navy">{{ $board?->name ?? 'Kurul Üyeleri' }}</h2>
+            <h2 id="kurul-uyeleri" class="font-serif text-2xl text-navy">{{ $board?->name ?? 'Kurul Üyeleri' }}</h2>
 
             @foreach ($chairs as $chair)
-                <article data-chair class="mt-8 grid overflow-hidden rounded-xl bg-navy text-white shadow-panel md:grid-cols-12" data-surface="dark">
+                <article data-chair class="relative mt-8 grid overflow-hidden rounded-xl bg-navy text-white shadow-panel md:grid-cols-12" data-surface="dark">
                     <div class="aspect-4/3 bg-navy-dark md:col-span-5 md:aspect-auto md:min-h-80">
                         @if (filled($chair['photoUrl']))
                             <x-image :src="$chair['photoUrl']" :srcset="$chair['photoSrcset']" sizes="(min-width: 64rem) 22rem, (min-width: 48rem) 40vw, 100vw" :alt="$chair['photoAlt']" :redundant-with="$chair['name']" :eager="$loop->first" class="size-full object-cover object-top" />
@@ -44,8 +43,8 @@
                         @endif
                     </div>
                     <div class="flex min-w-0 flex-col justify-center p-6 md:col-span-7 md:p-10">
-                        <span aria-hidden="true" class="title-bar bg-gold-light!"></span>
-                        <h3 class="mt-4 font-serif text-2xl break-words text-white md:text-3xl">{{ $chair['name'] }}</h3>
+                        <x-person-biography :id="'kurul-baskan-ozgecmis-'.$loop->index" :name="$chair['name']" :biography="$chair['biography']" :heading="true"
+                            class="font-serif text-2xl break-words text-white md:text-3xl [&>button]:after:absolute [&>button]:after:inset-0" />
                         @if (filled($chair['role']))
                             <p class="mt-2 text-lg font-semibold text-gold-light">{{ $chair['role'] }}</p>
                         @endif
@@ -60,7 +59,8 @@
                 <x-grid cols="4" mobile="2" class="mt-10">
                     @foreach ($others as $member)
                         <li>
-                            <x-person-card shape="portrait" :name="$member['name']" :role="$member['role']" :photo-src="$member['photoUrl']" :photo-srcset="$member['photoSrcset']" :photo-alt="$member['photoAlt']" />
+                            <x-person-card shape="portrait" :name="$member['name']" :role="$member['role']" :photo-src="$member['photoUrl']" :photo-srcset="$member['photoSrcset']" :photo-alt="$member['photoAlt']"
+                                :biography="$member['biography']" :biography-id="'kurul-uye-ozgecmis-'.$loop->index" />
                         </li>
                     @endforeach
                 </x-grid>

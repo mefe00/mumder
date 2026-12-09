@@ -1,15 +1,15 @@
 {{--
-    The header band of an inner page: breadcrumb, the gold bar (with the section name beside it), the page's one H1 (3xl serif)
+    The header band of an inner page: breadcrumb, optional section name, the page's one H1 (3xl serif)
     and a one-line lead. The band runs up under the floating header (the pill sits on it) and has rounded bottom corners (24 px).
     Short but not bare: content plus 40 px below. The sky tone is a soft diagonal gradient (sky at the top left, fading to white at
     the bottom right) over a fine cool line under the rounded edge; the navy tone keeps its dark gradient (ground-deep). There are no
-    shapes in the band: a picture (when one is given) is the only thing on its right side, and the gold bar is its only ornament.
+    shapes in the band: a picture (when one is given) is the only thing on its right side.
 
     title        the page title; the one H1 of the page.
     lead         optional one-line description.
-    eyebrow      optional section name ("Hakkımızda"), printed beside the gold bar above the title.
+    eyebrow      optional section name ("Hakkımızda"), printed above the title.
     breadcrumbs  list of array{label, url} after "Ana Sayfa", ending with the page itself (its url is ignored). Empty: no trail.
-    tone         sky (default, a pale blue ground, navy text) or navy (the dark ground, white text, light gold bar).
+    tone         sky (a pale blue ground and navy text) or navy (a dark ground and white text).
     image-src, image-srcset, image-alt
                  optional picture for the right side from 1024 px (a detail page's cover). The band stays short on a phone: no picture there.
                  The picture is shown whole, never cropped (a poster stays a poster).
@@ -37,13 +37,10 @@
             <div @class(['min-w-0', 'lg:col-span-7' => $hasImage])>
                 <x-breadcrumb :items="$trail" :tone="$dark ? 'dark' : 'light'" />
 
-                <div @class(['flex items-center gap-3', 'mt-5' => $trail !== []])>
-                    <span aria-hidden="true" @class(['title-bar', 'bg-gold-light!' => $dark])></span>
-                    @if (filled($eyebrow))
-                        <p data-page-eyebrow @class(['text-base font-semibold', 'text-gold-deep' => ! $dark, 'text-gold-light' => $dark])>{{ $eyebrow }}</p>
-                    @endif
-                </div>
-                <{{ $heading }} @class(['mt-4 text-3xl break-words', 'text-navy' => ! $dark, 'text-white' => $dark])>{{ $title }}</{{ $heading }}>
+                @if (filled($eyebrow))
+                    <p data-page-eyebrow @class(['text-base font-semibold', 'mt-5' => $trail !== [], 'text-gold-deep' => ! $dark, 'text-gold-light' => $dark])>{{ $eyebrow }}</p>
+                @endif
+                <{{ $heading }} @class(['text-3xl break-words', 'mt-4' => $trail !== [] || filled($eyebrow), 'text-navy' => ! $dark, 'text-white' => $dark])>{{ $title }}</{{ $heading }}>
 
                 @if (filled($lead))
                     <p data-page-lead @class(['mt-3 max-w-3xl text-lg', 'text-ink-muted' => ! $dark, 'text-navy-line' => $dark])>{{ $lead }}</p>

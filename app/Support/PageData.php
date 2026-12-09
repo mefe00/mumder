@@ -58,7 +58,7 @@ final class PageData
             ])
             ->all();
 
-        $body = RichText::clean($page->body);
+        $body = RichText::clean($page->body, allowImages: true);
 
         return [
             'page' => $page,
@@ -96,7 +96,7 @@ final class PageData
      */
     private static function president(): array
     {
-        return ['president' => app(HomeContent::class)->president()];
+        return ['president' => app(HomeContent::class)->president(requireQuote: false)];
     }
 
     /**
@@ -313,6 +313,7 @@ final class PageData
             'photoUrl' => $person->photoUrl(),
             'photoSrcset' => $person->responsiveSrcset('photo'),
             'photoAlt' => (string) $person->photo_alt,
+            'biography' => self::plainText((string) $person->bio) !== '' ? $person->bio : null,
             'person' => $person,
         ];
     }
@@ -325,7 +326,7 @@ final class PageData
     {
         $text = self::plainText($html);
 
-        return $text !== '' && $text !== self::plainText(SiteStructureSeeder::PLACEHOLDER);
+        return str_contains($html, '<img ') || ($text !== '' && $text !== self::plainText(SiteStructureSeeder::PLACEHOLDER));
     }
 
     private static function plainText(string $html): string

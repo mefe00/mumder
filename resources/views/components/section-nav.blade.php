@@ -20,7 +20,6 @@
         <div class="-mx-4 md:-mx-6 lg:mx-0 fit-under-header lg:rounded-lg lg:bg-white lg:p-4 lg:shadow-card lg:ring-1 lg:ring-line-cool">
             @if (filled($title))
                 <p data-section-title class="mb-3 hidden px-3 lg:block">
-                    <span aria-hidden="true" class="title-bar"></span>
                     <span class="mt-3 block font-serif text-lg font-semibold text-navy">{{ $title }}</span>
                 </p>
             @endif

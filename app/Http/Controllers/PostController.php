@@ -40,11 +40,19 @@ class PostController extends Controller
     {
         $post = Post::query()->published()->where('slug', $slug)->with('media')->firstOrFail();
 
+        return $this->render($post);
+    }
+
+    public function render(Post $post): View
+    {
+        $post->loadMissing('media');
+        $hasPublicationDate = $post->getAttribute('published_at') !== null;
+
         return view('pages.haberler.show', [
             'post' => $post,
             'photos' => $this->photos($post),
-            'previous' => $this->neighbour($post, older: true),
-            'next' => $this->neighbour($post, older: false),
+            'previous' => $hasPublicationDate ? $this->neighbour($post, older: true) : null,
+            'next' => $hasPublicationDate ? $this->neighbour($post, older: false) : null,
             'related' => $this->listed()->whereKeyNot($post->getKey())->with('media')
                 ->orderByDesc('published_at')->orderByDesc('id')->limit(3)->get(),
             'sourceUrl' => $post->safeSourceUrl(),

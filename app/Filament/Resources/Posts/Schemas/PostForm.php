@@ -46,7 +46,7 @@ class PostForm
                             ->label('Özet')
                             ->rows(3)
                             ->maxLength(300),
-                        RichBody::make('body')
+                        RichBody::make('body', withImages: true)
                             ->label('Gövde')
                             ->required()
                             ->columnSpanFull(),

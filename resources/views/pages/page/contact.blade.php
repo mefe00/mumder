@@ -3,7 +3,7 @@
     Data: $page, $body (cleaned HTML), $breadcrumbs, $sectionNav, $contact {name, address, phone, email; null when empty or a placeholder},
     $socials (list of {key, label, url}).
     A navy card carries the name and the address; phone and e-mail are white cards beside it, each printed only when it has a value.
-    The social accounts are pills with the account's mark and its name. There is no map.
+    The social accounts are pills with the account's mark and name. The map opens at the MÜMDER place in Google Maps.
 --}}
 @php
     // $hasBody comes from PageData (false for an empty body or the seeder's stand-in text): no body box then.
@@ -25,15 +25,13 @@
         </div>
     @else
         <section aria-labelledby="iletisim-bilgileri" @class(['mt-10 md:mt-14' => $hasBody])>
-            <span aria-hidden="true" class="title-bar"></span>
-            <h2 id="iletisim-bilgileri" class="mt-4 font-serif text-2xl text-navy">İletişim Bilgileri</h2>
+            <h2 id="iletisim-bilgileri" class="font-serif text-2xl text-navy">İletişim Bilgileri</h2>
 
             <div @class(['mt-8 grid gap-6', 'lg:grid-cols-12' => $hasMain && $hasSide, 'md:grid-cols-2' => ! $hasMain && $contact['phone'] && $contact['email']])>
                 @if ($hasMain)
                     <div data-surface="dark" @class(['ground-navy rounded-xl p-8 text-white shadow-panel md:p-10', 'lg:col-span-7' => $hasSide])>
-                        <span aria-hidden="true" class="title-bar bg-gold-light!"></span>
                         @if ($contact['name'])
-                            <h3 class="mt-4 font-serif text-2xl break-words text-white">{{ $contact['name'] }}</h3>
+                            <h3 class="font-serif text-2xl break-words text-white">{{ $contact['name'] }}</h3>
                         @endif
                         @if ($contact['address'])
                             <p class="mt-6 text-base font-semibold text-gold-light">Adres</p>
@@ -78,5 +76,16 @@
             @endif
         </section>
     @endif
+    <section class="mt-10 md:mt-14" aria-labelledby="konum-baslik">
+        <div class="mb-4 flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="konum-baslik" class="font-serif text-2xl text-navy">Konum</h2>
+            <a href="https://www.google.com/maps?cid=9423813257929222916" target="_blank" rel="noopener noreferrer"
+                class="font-semibold text-navy underline underline-offset-4">Google Haritalar’da aç<span class="sr-only"> (yeni sekmede açılır)</span></a>
+        </div>
+        <iframe title="MÜMDER konumu, Google Haritalar"
+            src="https://www.google.com/maps/embed?origin=mfe&amp;pb=!1m2!2m1!1sM%C3%9CMDER,+Kalenderhane,+Fatih,+%C4%B0stanbul!3m1!1str!5m1!1str"
+            width="880" height="360" referrerpolicy="strict-origin-when-cross-origin"
+            class="block h-72 w-full rounded-xl border-0 bg-sky md:h-96"></iframe>
+    </section>
     <x-application-form :page="$page" :type="\App\Enums\PageFormType::Contact" class="mt-10 md:mt-14" />
 </x-page-shell>

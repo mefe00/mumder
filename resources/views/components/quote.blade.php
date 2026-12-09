@@ -7,7 +7,7 @@
              portrait: a split row (direction D): a round portrait (square box, rounded full, 240 px on a phone and centred, 320 px from 1024 px;
              the photo is scaled up 10 % to cut off the white ring that is part of the source file)
              with a gold disc pushed out behind it to the lower right (the same look as the president on /hakkimizda/baskandan-mesaj),
-             beside it the gold bar, the section heading (title), the quotation (quote size) and the caption
+             beside it the section heading (title), the quotation (quote size) and the caption
              under a gold line. Needs title; level sets its heading level (default 2); id its id. Without a photo, initials on a navy
              ground fill the portrait. Use it inside a <x-container>; the caller names the section with the same id.
     text       the quotation.
@@ -38,7 +38,6 @@
         </div>
 
         <figure class="min-w-0 flex-1 self-stretch lg:self-center">
-            <span aria-hidden="true" class="title-bar"></span>
             @if (filled($title))
                 <{{ $heading }} @if (filled($id)) id="{{ $id }}" @endif class="mt-4 text-3xl text-navy">{{ $title }}</{{ $heading }}>
             @endif

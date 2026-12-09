@@ -25,6 +25,13 @@ class EventController extends Controller
     {
         $event = Event::query()->published()->where('slug', $slug)->with('media')->firstOrFail();
 
+        return $this->render($event);
+    }
+
+    public function render(Event $event): View
+    {
+        $event->loadMissing('media');
+
         return view('pages.etkinlikler.show', [
             'event' => $event,
             'hasEnded' => $event->hasEnded(),

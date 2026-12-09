@@ -34,7 +34,7 @@ it('renders on the navy surface, with big gold-light serif figures in lit cells 
         ->and(Dom::count($html, '//dt[contains(@class, "text-navy-line")][contains(@class, "text-base")]'))->toBe(4)
         ->and(Dom::count($html, '//dl/div[contains(@class, "rounded-lg")][contains(@class, "ring-1")]'))->toBe(4)
         ->and(Dom::count($html, '//h2[contains(@class, "text-white")][contains(@class, "text-3xl")]'))->toBe(1)
-        ->and(Dom::count($html, '//section//span[@aria-hidden="true"][contains(@class, "title-bar")]'))->toBe(1);
+        ->and(Dom::count($html, '//section//span[@aria-hidden="true"][contains(@class, "title-bar")]'))->toBe(0);
 });
 
 it('takes the number of columns from the number of stats', function (int $count, string $class) {

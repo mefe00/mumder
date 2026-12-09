@@ -200,29 +200,7 @@ it('prints no stats, services or president section while they are empty', functi
         ->and($response->viewData('president'))->toBeNull();
 });
 
-it('keeps posters out of the round pictures of the welcome sentence', function () {
-    $photo = fn (string $name, bool $poster): array => [
-        'url' => "/storage/{$name}.webp", 'srcset' => null, 'alt' => $name, 'galleryTitle' => 'Galeri', 'galleryUrl' => null,
-        'ratio' => $poster ? 0.7 : 1.5, 'poster' => $poster,
-    ];
-
-    $html = view('pages.home', [
-        'slides' => collect(), 'latestPosts' => collect(), 'stats' => [], 'services' => [], 'president' => null,
-        'publicBenefitText' => null, 'alumni' => [], 'events' => [], 'partners' => [], 'quickLinks' => [],
-        'galleryPhotos' => [$photo('afis', true), $photo('a', false), $photo('b', false), $photo('c', false), $photo('d', false)],
-        'sections' => ['welcome' => true, 'gallery' => true],
-    ])->render();
-
-    $round = Dom::query($html, '//div[@data-section="welcome"]//img[contains(@class, "rounded-full")]');
-
-    expect($round)->toHaveCount(3);
-
-    foreach ($round as $image) {
-        expect($image->getAttribute('src'))->not->toContain('afis');
-    }
-});
-
-it('keeps pictures of unknown shape out of the round pictures but lets the mosaic use them', function () {
+it('renders a text-only welcome and a four-picture gallery with its wide photographs first', function () {
     $photo = fn (string $name, ?bool $poster): array => [
         'url' => "/storage/{$name}.webp", 'srcset' => null, 'alt' => $name, 'galleryTitle' => 'Galeri', 'galleryUrl' => null,
         'ratio' => $poster === null ? null : ($poster ? 0.7 : 1.5), 'poster' => $poster,
@@ -231,17 +209,26 @@ it('keeps pictures of unknown shape out of the round pictures but lets the mosai
     $html = view('pages.home', [
         'slides' => collect(), 'latestPosts' => collect(), 'stats' => [], 'services' => [], 'president' => null,
         'publicBenefitText' => null, 'alumni' => [], 'events' => [], 'partners' => [], 'quickLinks' => [],
-        'galleryPhotos' => [$photo('bilinmeyen', null), $photo('a', false), $photo('b', false), $photo('c', false), $photo('d', false)],
+        'galleryPhotos' => [$photo('afis', true), $photo('a', false), $photo('bilinmeyen', null), $photo('b', false), $photo('c', false)],
         'sections' => ['welcome' => true, 'gallery' => true],
     ])->render();
 
-    $round = Dom::query($html, '//div[@data-section="welcome"]//img[contains(@class, "rounded-full")]');
+    $gallery = Dom::query($html, '//*[@data-section="gallery"]//img');
+    $sources = array_map(fn (DOMElement $image): string => $image->getAttribute('src'), iterator_to_array($gallery));
 
-    expect($round)->toHaveCount(3);
+    expect(Dom::count($html, '//*[@data-section="welcome"]//img'))->toBe(0)
+        ->and($sources)->toBe(['/storage/a.webp', '/storage/b.webp', '/storage/c.webp', '/storage/bilinmeyen.webp'])
+        ->and($gallery[3]->getAttribute('class'))->toContain('object-contain');
+});
 
-    foreach ($round as $image) {
-        expect($image->getAttribute('src'))->not->toContain('bilinmeyen');
-    }
+it('keeps the newest news together and puts membership before the photo gallery', function () {
+    seedAllHomeSections();
+    Post::factory()->published()->count(4)->create();
 
-    expect($html)->toContain('bilinmeyen.webp');
+    $response = $this->get('/')->assertOk();
+    $html = $response->getContent();
+
+    $response->assertSeeInOrder(['data-section="latest_news"', 'data-section="membership_band"', 'data-section="gallery"'], false);
+    expect(Dom::count($html, '//*[@data-section="latest_news"]//article[@data-variant="compact"]'))->toBe(5)
+        ->and(Dom::count($html, '//main//*[contains(@class, "title-bar")]'))->toBe(0);
 });
