@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 Route::get('/robots.txt', [SearchIndexController::class, 'robots']);
 Route::get('/sitemap.xml', [SearchIndexController::class, 'sitemap']);
-Route::get('/favicon.ico', SiteIconController::class)->name('site.favicon');
+Route::get('/_site/simge', SiteIconController::class)->name('site.favicon');
 
 Route::post('/form-gonder/{page}', PublicApplicationController::class)
     ->whereNumber('page')->middleware('throttle:public-applications')->name('applications.store');

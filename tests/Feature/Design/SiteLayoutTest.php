@@ -43,11 +43,11 @@ it('serves the uploaded favicon and falls back when the upload is unavailable', 
     $settings->favicon_path = 'settings/tab-icon.png';
     $settings->save();
 
-    $this->get('/favicon.ico')->assertRedirect(asset('images/marka/mumder-dikey.svg'));
+    $this->get('/_site/simge')->assertRedirect(asset('images/marka/mumder-dikey.svg'));
 
     Storage::disk('public')->put('settings/tab-icon.png', 'image');
-    $this->get('/favicon.ico')->assertRedirect(Storage::disk('public')->url('settings/tab-icon.png'));
-    $this->get('/')->assertOk()->assertSee('rel="icon" href="/favicon.ico?v=', escape: false);
+    $this->get('/_site/simge')->assertRedirect(Storage::disk('public')->url('settings/tab-icon.png'));
+    $this->get('/')->assertOk()->assertSee('rel="icon" href="/_site/simge?v=', escape: false);
 });
 
 it('returns a branded Turkish 404 with recovery links', function () {
