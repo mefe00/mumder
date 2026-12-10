@@ -66,6 +66,8 @@ final class VisualSections
         'borderRadius' => ['Köşe yuvarlaklığı', 0, 240],
     ];
 
+    private const PART_ID_PATTERN = '/^[a-z][a-z0-9_-]{0,63}$/D';
+
     /** @return array<string, string> */
     public static function labels(string $target): array
     {
@@ -128,7 +130,7 @@ final class VisualSections
     {
         $rules = [
             'sections' => ['required', 'array', 'list', 'max:40'],
-            'sections.*' => ['required', 'array:id,type,hidden,replace,title,text,image,alt,buttonLabel,buttonHref,styles,cloneOf'],
+            'sections.*' => ['required', 'array:id,type,hidden,replace,title,text,image,alt,buttonLabel,buttonHref,styles,cloneOf,parts'],
             'sections.*.id' => ['required', 'string', 'distinct', 'regex:/^[a-z][a-z0-9_-]{0,63}$/D'],
             'sections.*.type' => ['required', 'in:native,custom'],
             'sections.*.hidden' => ['required', 'boolean'],
@@ -148,10 +150,24 @@ final class VisualSections
             'sections.*.styles.*.color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/D'],
             'sections.*.styles.*.backgroundColor' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/D'],
             'sections.*.styles.*.backgroundImage' => self::imageRule(),
+            'sections.*.parts' => ['sometimes', 'bail', 'array', 'max:80', static function (string $attribute, array $parts, Closure $fail): void {
+                foreach (array_keys($parts) as $part) {
+                    if (preg_match(self::PART_ID_PATTERN, (string) $part) !== 1) {
+                        $fail('Öğe kimliği geçersiz.');
+
+                        return;
+                    }
+                }
+            }],
+            'sections.*.parts.*' => ['array:desktop,tablet,mobile'],
+            'sections.*.parts.*.*' => ['array:width,height'],
         ];
 
         foreach (self::NUMERIC_FIELDS as $name => [, $min, $max]) {
             $rules['sections.*.styles.*.'.$name] = ['nullable', 'integer', "between:{$min},{$max}"];
+            if ($name === 'width' || $name === 'height') {
+                $rules['sections.*.parts.*.*.'.$name] = $rules['sections.*.styles.*.'.$name];
+            }
         }
 
         /** @var list<array<string, mixed>> $validated */
@@ -205,6 +221,12 @@ final class VisualSections
                 $style = $section['styles'][$device] ?? [];
                 $selector = '[data-visual-section="'.$section['id'].'"]';
                 $sheet .= self::sectionCss($selector, $style);
+
+                foreach ($section['parts'] ?? [] as $part => $viewports) {
+                    if (preg_match(self::PART_ID_PATTERN, (string) $part) === 1) {
+                        $sheet .= self::partCss($selector.' [data-visual-part="'.$part.'"]', $viewports[$device] ?? []);
+                    }
+                }
             }
 
             if ($sheet !== '') {
@@ -307,6 +329,29 @@ final class VisualSections
                 static fn (string $value): string => $value.'!important',
                 $typography,
             ));
+    }
+
+    /** @param array<string, mixed> $style */
+    private static function partCss(string $selector, array $style): string
+    {
+        $declarations = [];
+        $overflow = '';
+        foreach (['width', 'height'] as $dimension) {
+            [, $min, $max] = self::NUMERIC_FIELDS[$dimension];
+            $value = filter_var($style[$dimension] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
+            if ($value === false) {
+                continue;
+            }
+
+            if ($dimension === 'width') {
+                array_push($declarations, "--visual-part-width:{$value}px", '--visual-part-grow:0', 'width:var(--visual-part-width)', 'max-width:100%');
+            } else {
+                array_push($declarations, "height:{$value}px", 'min-height:0');
+                $overflow = self::rule($selector.':not(.h-hero)', ['overflow:auto']);
+            }
+        }
+
+        return self::rule($selector, $declarations).$overflow;
     }
 
     /** @param list<string> $declarations */

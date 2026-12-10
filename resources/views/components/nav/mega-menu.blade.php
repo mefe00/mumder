@@ -54,8 +54,8 @@
                                     @if ($child->url) href="{{ $child->url }}" @endif
                                     @if ($headingCurrent) aria-current="page" @endif
                                     @class([
-                                        'flex min-h-11 items-center',
-                                        'underline decoration-2 underline-offset-8 transition-colors duration-200 hover:text-gold-deep' => $child->url,
+                                        'flex min-h-11 items-center rounded-lg px-2',
+                                        'underline decoration-2 underline-offset-8 transition-colors duration-200 hover:bg-sky hover:text-gold-deep focus-visible:bg-sky' => $child->url,
                                         'decoration-gold' => $child->url,
                                     ])
                                 >{{ $child->label }}</{{ $headingTag }}>
@@ -73,8 +73,8 @@
                                                 @if ($grandchild->url) href="{{ $grandchild->url }}" @endif
                                                 @if ($current) aria-current="page" @endif
                                                 @class([
-                                                    'flex min-h-11 items-center text-base transition-colors duration-200',
-                                                    'underline decoration-2 underline-offset-4 hover:text-navy hover:decoration-gold' => $grandchild->url,
+                                                    'flex min-h-11 items-center rounded-lg px-2 text-base transition-colors duration-200',
+                                                    'underline decoration-2 underline-offset-4 hover:bg-sky hover:text-navy hover:decoration-gold focus-visible:bg-sky' => $grandchild->url,
                                                     'font-semibold text-navy decoration-gold' => $current,
                                                     'text-ink decoration-transparent' => ! $current,
                                                 ])
@@ -105,8 +105,8 @@
     </div>
 
     @if ($ownLink)
-        <div class="border-t border-line px-6 xl:px-8">
-            <a data-panel-link href="{{ $node->url }}" class="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-navy underline decoration-gold decoration-2 underline-offset-4 transition-colors duration-200 hover:text-gold-deep">
+        <div class="border-t border-line px-6 py-2 xl:px-8">
+            <a data-panel-link href="{{ $node->url }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-base font-semibold text-navy underline decoration-gold decoration-2 underline-offset-4 transition-colors duration-200 hover:bg-sky hover:text-gold-deep focus-visible:bg-sky">
                 {{ $node->label }} sayfası
                 <x-icon name="arrow-right" class="size-4" />
             </a>

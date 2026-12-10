@@ -171,6 +171,8 @@ it('gives a contact page the contact data and drops placeholder values', functio
             'email' => null,
         ])
         ->assertViewHas('socials', fn (array $socials) => array_column($socials, 'key') === ['instagram'])
+        ->assertSeeInOrder(['data-visual-part="contact-map"', 'href="tel:02120000000"'], false)
+        ->assertDontSee('data-visual-part="contact-mail"', false)
         ->assertDontSee('{{NSOSYAL_LINKI}}');
 });
 
@@ -188,7 +190,8 @@ it('gives donation form pages the bank accounts and other form pages none', func
     $this->get('/burs-ver')->assertOk()->assertViewIs('pages.page.form')
         ->assertViewHas('formType', PageFormType::Donation)
         ->assertViewHas('bankAccounts', fn (array $accounts) => count($accounts) === 1 && $accounts[0]['bank_name'] === 'Örnek Banka')
-        ->assertSee('TR330006100519786457841326');
+        ->assertSee('data-iban="TR330006100519786457841326"', false)
+        ->assertSeeInOrder(['TR33 0006 1005 1978 6457 8413 26', 'Hesap adı', 'Örnek Banka', 'IBAN’ı kopyala']);
     $this->get('/destek-ol')->assertViewHas('bankAccounts', fn (array $accounts) => count($accounts) === 1);
     $this->get('/uye-ol')->assertOk()->assertViewHas('formType', PageFormType::Membership)->assertViewHas('bankAccounts', []);
     expect($burs->path())->toBe('/burs-ver');

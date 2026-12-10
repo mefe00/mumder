@@ -55,7 +55,7 @@
                 {{ $slot }}
             </div>
         @else
-            <ul class="min-w-64 rounded-xl border border-line bg-white py-2 text-ink shadow-panel">
+            <ul class="min-w-64 space-y-1 rounded-xl border border-line bg-white p-2 text-ink shadow-panel">
                 @if ($ownLink)
                     <li class="mb-1 border-b border-line pb-1">
                         <a
@@ -63,7 +63,7 @@
                             href="{{ $node->url }}"
                             @if ($ownCurrent) aria-current="page" @endif
                             @class([
-                                'flex min-h-11 items-center gap-1 px-5 text-base font-semibold text-navy transition-colors duration-200 hover:bg-sky hover:text-gold-deep',
+                                'flex min-h-11 items-center gap-1 rounded-lg px-3 text-base font-semibold text-navy transition-colors duration-200 hover:bg-sky hover:text-gold-deep focus-visible:bg-sky',
                                 'bg-sky' => $ownCurrent,
                             ])
                         >
@@ -82,8 +82,8 @@
                             @if ($child->url) href="{{ $child->url }}" @endif
                             @if ($current) aria-current="page" @endif
                             @class([
-                                'flex min-h-11 items-center px-5 text-base transition-colors duration-200',
-                                'hover:bg-sky hover:text-navy' => $child->url,
+                                'flex min-h-11 items-center rounded-lg px-3 text-base transition-colors duration-200',
+                                'hover:bg-sky hover:text-navy focus-visible:bg-sky' => $child->url,
                                 'bg-sky font-semibold text-navy' => $current,
                                 'text-ink' => ! $current,
                             ])

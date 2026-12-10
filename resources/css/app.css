@@ -163,6 +163,29 @@
     }
 }
 
+@media (width >= 64rem) {
+    .home-hero-grid {
+        display: flex;
+    }
+
+    .home-hero-grid > [data-section] {
+        display: contents;
+    }
+
+    .home-hero-grid [data-visual-part] {
+        min-width: 0;
+        flex: var(--visual-part-grow, 1) 1 var(--visual-part-width, 0%);
+    }
+
+    .home-hero-grid [data-visual-part="hero-slider"] {
+        flex-grow: var(--visual-part-grow, 2);
+    }
+}
+
+.contact-actions {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
 @layer base {
     html {
         scroll-behavior: smooth;

@@ -84,17 +84,19 @@
     <div class="-mt-(--header-block) bg-sky pt-(--header-block) pb-12 md:pb-14">
         @if ($hasSlider || ($hasEvents && $spot))
             <x-container class="max-w-(--container-wide)! pt-4 md:pt-5">
-                <div class="grid gap-4 md:gap-6 lg:grid-cols-12">
+                <div class="home-hero-grid grid gap-4 md:gap-6">
                     @if ($hasSlider)
-                        <div data-section="slider" @class(['min-w-0', 'lg:col-span-8' => $hasEvents && $spot, 'lg:col-span-12' => ! ($hasEvents && $spot)])>
-                            <x-slider :slides="$slideData" label="Öne çıkan haberler" />
+                        <div data-section="slider" class="min-w-0">
+                            <x-slider :slides="$slideData" label="Öne çıkan haberler" data-visual-part="hero-slider" data-visual-label="Haber slider’ı" />
                         </div>
                     @endif
 
                     @if ($hasEvents && $spot)
-                        <div data-section="events" @class(['min-w-0', 'lg:col-span-4' => $hasSlider, 'lg:col-span-12' => ! $hasSlider])>
+                        <div data-section="events" class="min-w-0">
                             <x-card
                                 variant="spot"
+                                data-visual-part="hero-event"
+                                data-visual-label="Manşet etkinlik kartı"
                                 href="/faaliyetler/etkinlikler"
                                 :label="$spot['upcoming'] ? 'Yaklaşan etkinlik' : 'Son etkinlik'"
                                 :title="$spot['title']"
@@ -140,7 +142,8 @@
                                 @foreach ($quickLinks as $link)
                                     @php [$ground, $titleTone, $textTone, $badge] = $tiles[$loop->index % 4]; @endphp
                                     <li class="flex">
-                                        <a href="{{ $link['url'] }}" class="group flex min-h-44 w-full flex-col rounded-lg p-7 shadow-card ring-1 ring-line-cool/60 lift {{ $ground }}">
+                                        <a href="{{ $link['url'] }}" data-visual-part="quick-link-{{ basename($link['url']) }}" data-visual-label="{{ $link['title'] }}"
+                                            class="group flex min-h-44 w-full flex-col rounded-lg p-7 shadow-card ring-1 ring-line-cool/60 lift {{ $ground }}">
                                             <span class="font-serif text-xl font-semibold {{ $titleTone }}">{{ $link['title'] }}</span>
                                             <span class="mt-3 text-base {{ $textTone }}">{{ $link['description'] }}</span>
                                             <span aria-hidden="true" class="mt-auto flex size-11 items-center justify-center self-end rounded-full transition-colors duration-200 {{ $badge }}">
@@ -196,6 +199,8 @@
                                     <li class="min-w-0">
                                         <x-card
                                             variant="compact"
+                                            data-visual-part="news-{{ $post->id }}"
+                                            data-visual-label="{{ $post->title }}"
                                             :href="$post->url()"
                                             :title="$post->title"
                                             :date="$post->published_at"
@@ -221,7 +226,7 @@
                                 <ul class="divide-y divide-navy/15">
                                     @foreach ($events as $event)
                                         @php $start = Carbon::instance($event['startsAt'])->timezone('Europe/Istanbul'); @endphp
-                                        <li class="flex gap-4 py-4 first:pt-0 last:pb-0">
+                                        <li data-visual-part="event-{{ $event['id'] }}" data-visual-label="{{ $event['title'] }}" class="flex gap-4 py-4 first:pt-0 last:pb-0">
                                             <time datetime="{{ $start->toDateString() }}" class="flex size-16 shrink-0 flex-col items-center justify-center rounded-lg bg-navy text-center text-white shadow-card">
                                                 <span class="font-serif text-2xl font-semibold">{{ $start->format('j') }}</span>
                                                 <span class="text-sm font-semibold text-gold-light">{{ $start->translatedFormat('F') }}</span>
@@ -299,7 +304,8 @@
 
                     <ul role="list" class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                         @foreach ($gallery as $photo)
-                            <li class="relative aspect-4/3 min-w-0 overflow-hidden rounded-lg bg-navy-dark shadow-card">
+                            <li data-visual-part="photo-{{ $photo['id'] ?? substr(hash('sha256', $photo['url']), 0, 16) }}" data-visual-label="{{ $photo['alt'] }}"
+                                class="relative aspect-4/3 min-w-0 overflow-hidden rounded-lg bg-navy-dark shadow-card">
                                 <x-image
                                     :src="$photo['url']"
                                     :srcset="$photo['srcset']"
@@ -350,6 +356,8 @@
                 <x-container>
                     <x-quote
                         variant="portrait"
+                        data-visual-part="president-quote"
+                        data-visual-label="Başkan’dan mesaj kartı"
                         id="baskandan-mesaj-baslik"
                         title="Başkan'dan Mesaj"
                         :text="$president['quote']"
@@ -390,6 +398,8 @@
                             <li class="min-w-0">
                                 <x-person-card
                                     shape="round"
+                                    data-visual-part="alumnus-{{ $person['id'] }}"
+                                    data-visual-label="{{ $person['name'] }}"
                                     :name="$person['name']"
                                     :role="$person['title']"
                                     :photo-src="$person['photoUrl']"
@@ -423,7 +433,9 @@
                         @foreach ($partners as $partner)
                             @php $partnerTag = filled($partner['url']) ? 'a' : 'div'; @endphp
                             <li class="flex min-w-0">
-                                <{{ $partnerTag }} @if (filled($partner['url'])) href="{{ $partner['url'] }}" rel="noopener" @endif class="group flex h-28 w-full items-center justify-center rounded-lg bg-white p-4 shadow-card ring-1 ring-line-cool lift md:h-32 md:p-5">
+                                <{{ $partnerTag }} @if (filled($partner['url'])) href="{{ $partner['url'] }}" rel="noopener" @endif
+                                    data-visual-part="partner-{{ $partner['id'] }}" data-visual-label="{{ $partner['name'] }}"
+                                    class="group flex h-28 w-full items-center justify-center rounded-lg bg-white p-4 shadow-card ring-1 ring-line-cool lift md:h-32 md:p-5">
                                     @if (filled($partner['logoUrl']))
                                         <img src="{{ $partner['logoUrl'] }}" alt="{{ $partner['logoAlt'] }}" loading="lazy" decoding="async" class="max-h-full max-w-full object-contain">
                                     @else

@@ -18,17 +18,20 @@ function initialize(root) {
     const list = find('[data-section-list]');
     const history = find('[data-versions]');
     const fields = find('[data-editor-fields]');
+    const partPicker = find('[data-editor-part]');
     const normalize = sections => sections.map(section => ({
         ...section,
         styles: Object.fromEntries(Object.entries(section.styles || {})),
+        parts: Object.fromEntries(Object.entries(section.parts || {})),
     }));
     const blankSection = {
         type: 'custom', hidden: false, replace: true, title: '', text: '',
-        image: null, alt: '', buttonLabel: '', buttonHref: '', styles: {},
+        image: null, alt: '', buttonLabel: '', buttonHref: '', styles: {}, parts: {},
     };
 
     let sections = normalize(data.sections);
     let active = sections[0]?.id;
+    let activePart = '';
     let device = 'desktop';
     let revision = data.revision;
     let versions = data.versions;
@@ -45,6 +48,8 @@ function initialize(root) {
 
     const sectionName = section => data.labels[section.id] ?? (section.title || (section.cloneOf ? `${data.labels[section.cloneOf]} kopyası` : 'Yeni bölüm'));
     const selected = () => sections.find(section => section.id === active);
+    const sectionMarker = () => frameDocument?.querySelector(`[data-visual-section="${CSS.escape(active || '')}"]`);
+    const snapshot = () => ({sections: structuredClone(sections), active, activePart});
     const call = (method, ...args) => component.$call(method, ...args);
 
     function announce(message, error = false) {
@@ -127,7 +132,7 @@ function initialize(root) {
 
     function edit(change) {
         if (working) return;
-        const before = {sections: structuredClone(sections), active};
+        const before = snapshot();
         change();
         undo.push(before);
         if (undo.length > 50) undo.shift();
@@ -137,15 +142,17 @@ function initialize(root) {
 
     function travel(from, to) {
         if (working || from.length === 0) return;
-        to.push({sections: structuredClone(sections), active});
+        to.push(snapshot());
         const previous = from.pop();
         sections = previous.sections;
         active = previous.active;
+        activePart = previous.activePart;
         afterEdit();
     }
 
-    function switchSection(id, scroll = false) {
+    function switchSection(id, scroll = false, part = '') {
         active = id;
+        activePart = part;
         render();
         updateCanvasSelection(scroll);
     }
@@ -224,9 +231,20 @@ function initialize(root) {
 
         const custom = section.type === 'custom';
         const hasOriginal = !custom || Boolean(section.cloneOf);
-        find('[data-selected-name]').textContent = sectionName(section);
-        find('[data-native-control]').hidden = !hasOriginal;
-        find('[data-content-controls]').hidden = hasOriginal && !section.replace;
+        const parts = section.hidden || section.replace ? [] : [...(sectionMarker()?.querySelectorAll('[data-visual-part]') ?? [])];
+        const options = [['', 'Bölümün tamamı'], ...parts.map(part => [part.dataset.visualPart, part.dataset.visualLabel])];
+        if (JSON.stringify(options) !== partPicker.dataset.options) {
+            partPicker.replaceChildren(...options.map(([id, label]) => new Option(label, id)));
+            partPicker.dataset.options = JSON.stringify(options);
+        }
+        const part = parts.find(item => item.dataset.visualPart === activePart);
+        if (!part) activePart = '';
+        partPicker.value = activePart;
+        find('[data-part-control]').hidden = parts.length === 0;
+        for (const control of elements('[data-section-only]')) control.hidden = Boolean(part);
+        find('[data-selected-name]').textContent = part?.dataset.visualLabel ?? sectionName(section);
+        find('[data-native-control]').hidden = Boolean(part) || !hasOriginal;
+        find('[data-content-controls]').hidden = Boolean(part) || (hasOriginal && !section.replace);
         button('remove').hidden = !custom;
         button('duplicate').disabled = sections.length >= 40;
 
@@ -235,7 +253,7 @@ function initialize(root) {
             if (input.type === 'checkbox') input.checked = Boolean(value);
             else if (input !== document.activeElement) input.value = value ?? '';
         }
-        const styles = section.styles[device] || {};
+        const styles = (part ? section.parts[activePart] : section.styles)?.[device] ?? {};
         for (const input of elements('[data-style]')) {
             if (input !== document.activeElement) input.value = styles[input.dataset.style] ?? '';
         }
@@ -272,25 +290,32 @@ function initialize(root) {
         updateCanvasSelection();
     }
 
-    function setStyle(section, viewport, key, value) {
-        const deviceStyles = section.styles[viewport] ?? {};
+    function setStyle(section, viewport, key, value, part = '') {
+        const styles = part ? (section.parts[part] ??= {}) : section.styles;
+        const deviceStyles = styles[viewport] ?? {};
         if (value === null || value === '') delete deviceStyles[key];
         else deviceStyles[key] = value;
-        if (Object.keys(deviceStyles).length) section.styles[viewport] = deviceStyles;
-        else delete section.styles[viewport];
+        if (Object.keys(deviceStyles).length) styles[viewport] = deviceStyles;
+        else delete styles[viewport];
+        if (part && Object.keys(styles).length === 0) delete section.parts[part];
     }
+
+    partPicker.addEventListener('change', () => switchSection(active, true, partPicker.value));
 
     for (const input of elements('[data-field], [data-style]')) {
         input.addEventListener('change', () => {
             const section = selected();
             if (!section || !input.reportValidity()) return;
             const styleKey = input.dataset.style;
+            const part = activePart;
+            if (part && styleKey !== 'width' && styleKey !== 'height') return;
+            const styles = part ? section.parts[part] : section.styles;
             const value = input.type === 'checkbox' ? input.checked
                 : input.type === 'number' && input.value !== '' ? Number(input.value) : input.value.trim();
-            if (styleKey && (section.styles[device]?.[styleKey] ?? '') === value) return;
+            if (styleKey && (styles?.[device]?.[styleKey] ?? '') === value) return;
             if (!styleKey && (section[input.dataset.field] ?? '') === value) return;
             edit(() => {
-                if (styleKey) setStyle(section, device, styleKey, value);
+                if (styleKey) setStyle(section, device, styleKey, value, part);
                 else section[input.dataset.field] = value;
             });
         });
@@ -385,7 +410,7 @@ function initialize(root) {
                 return;
             }
             if (method !== 'publishDraft') {
-                undo.push({sections: structuredClone(sections), active});
+                undo.push(snapshot());
                 redo = [];
             }
             revision = result.revision;
@@ -439,11 +464,12 @@ function initialize(root) {
         for (const marker of frameDocument.querySelectorAll('[data-visual-selected]')) delete marker.dataset.visualSelected;
         for (const handle of frameDocument.querySelectorAll('[data-visual-handle]')) handle.remove();
 
-        const marker = frameDocument.querySelector(`[data-visual-section="${CSS.escape(active || '')}"]`);
+        const section = sectionMarker();
+        const marker = activePart ? section?.querySelector(`[data-visual-part="${CSS.escape(activePart)}"]`) : section;
         if (!marker) return;
         marker.dataset.visualSelected = 'true';
         if (scroll) marker.scrollIntoView({block: 'nearest'});
-        if (selected()?.hidden || !marker.classList.contains('relative')) return;
+        if (selected()?.hidden || (!activePart && !marker.classList.contains('relative'))) return;
 
         for (const [key, name] of [['width', 'Genişliği sürükleyerek ayarla'], ['height', 'Yüksekliği sürükleyerek ayarla'], ['both', 'Boyutu sürükleyerek ayarla']]) {
             const handle = frameDocument.createElement('button');
@@ -468,30 +494,37 @@ function initialize(root) {
         const origin = {x: event.clientX, y: event.clientY};
         const viewport = device;
         const activeBefore = active;
-        const initial = {width: marker.style.width, height: marker.style.height};
+        const part = activePart;
+        const originalStyle = marker.getAttribute('style');
         let width = Math.round(rect.width);
         let height = Math.round(rect.height);
         const drag = next => {
             if (key !== 'height') {
                 width = Math.round(Math.min(2400, Math.max(40, rect.width + next.clientX - origin.x)));
                 marker.style.width = `${width}px`;
+                if (part) {
+                    marker.style.maxWidth = '100%';
+                    marker.style.setProperty('--visual-part-width', `${width}px`);
+                    marker.style.setProperty('--visual-part-grow', '0');
+                }
             }
             if (key !== 'width') {
                 height = Math.round(Math.min(4000, Math.max(40, rect.height + next.clientY - origin.y)));
                 marker.style.height = `${height}px`;
+                if (part) marker.style.minHeight = '0';
             }
         };
         handle.addEventListener('pointermove', drag);
         const end = done => {
             handle.removeEventListener('pointermove', drag);
-            if (activeBefore !== active || done.type === 'pointercancel') {
-                marker.style.width = initial.width;
-                marker.style.height = initial.height;
+            if (activeBefore !== active || part !== activePart || done.type === 'pointercancel') {
+                if (originalStyle === null) marker.removeAttribute('style');
+                else marker.setAttribute('style', originalStyle);
                 return;
             }
             edit(() => {
-                if (key !== 'height') setStyle(section, viewport, 'width', width);
-                if (key !== 'width') setStyle(section, viewport, 'height', height);
+                if (key !== 'height') setStyle(section, viewport, 'width', width, part);
+                if (key !== 'width') setStyle(section, viewport, 'height', height, part);
             });
         };
         handle.addEventListener('pointerup', end, {once: true});
@@ -504,7 +537,10 @@ function initialize(root) {
             if (!frameDocument?.querySelector('[data-visual-section]')) return;
             const overlayStyles = frameDocument.createElement('style');
             overlayStyles.textContent = `
-                [data-visual-selected]{outline:2px solid #146fac;outline-offset:-2px;overflow:visible!important}
+                [data-visual-selected]{outline:2px solid #146fac;outline-offset:-2px}
+                [data-visual-section][data-visual-selected]{overflow:visible!important}
+                [data-visual-part][data-visual-selected]:not(.relative){position:relative}
+                [data-visual-part] iframe{pointer-events:none}
                 [data-visual-handle]{position:absolute;z-index:1000;display:block;width:16px;height:16px;border:2px solid #fff;background:#146fac;border-radius:50%;touch-action:none}
                 [data-visual-handle="width"]{inset:50% 2px auto auto;cursor:ew-resize}
                 [data-visual-handle="height"]{inset:auto auto 2px 50%;cursor:ns-resize}
@@ -513,14 +549,19 @@ function initialize(root) {
             frameDocument.head.append(overlayStyles);
             frameDocument.addEventListener('click', event => {
                 const marker = event.target.closest('[data-visual-section]');
+                const part = event.target.closest('[data-visual-part]')?.dataset.visualPart ?? '';
                 const interactive = event.target.closest('a, button, input, textarea, select, form');
                 if (interactive || marker) {
                     event.preventDefault();
                     event.stopPropagation();
                 }
-                if (marker && marker.dataset.visualSection !== active) switchSection(marker.dataset.visualSection);
+                if (event.target.closest('[data-visual-handle]')) return;
+                if (marker && (marker.dataset.visualSection !== active || part !== activePart)) {
+                    switchSection(marker.dataset.visualSection, false, part);
+                }
             }, true);
             frameDocument.addEventListener('submit', event => event.preventDefault(), true);
+            renderFields();
             updateCanvasSelection();
         } catch {
             frameDocument = null;

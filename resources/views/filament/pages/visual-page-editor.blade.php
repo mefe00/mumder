@@ -54,7 +54,11 @@
                     <h2 data-selected-name>Bölüm ayarları</h2>
                 </div>
                 <fieldset data-editor-fields>
-                    <label class="visual-editor__check">
+                    <label data-part-control hidden>
+                        <span>Düzenlenecek öğe</span>
+                        <select data-editor-part></select>
+                    </label>
+                    <label class="visual-editor__check" data-section-only>
                         <input type="checkbox" data-field="hidden">
                         <span>Bölümü gizle</span>
                     </label>
@@ -68,7 +72,7 @@
                         <div class="visual-editor__field-grid">
                             @foreach (\App\Support\VisualSections::NUMERIC_FIELDS as $key => [$label, $min, $max])
                                 @continue($key === 'fontSize')
-                                <label>
+                                <label @if ($key !== 'width' && $key !== 'height') data-section-only @endif>
                                     <span>{{ $label }} (px)</span>
                                     <input type="number" min="{{ $min }}" max="{{ $max }}" step="1" placeholder="Varsayılan" data-style="{{ $key }}">
                                 </label>
@@ -76,7 +80,7 @@
                         </div>
                     </details>
 
-                    <details>
+                    <details data-section-only>
                         <summary>Yazı ve arka plan</summary>
                         <div class="visual-editor__field-grid">
                             @php
@@ -140,7 +144,7 @@
                         </label>
                     </details>
 
-                    <div class="visual-editor__section-actions">
+                    <div class="visual-editor__section-actions" data-section-only>
                         <button type="button" data-action="duplicate">Kopyala</button>
                         <button type="button" data-action="remove">Bölümü sil</button>
                     </div>

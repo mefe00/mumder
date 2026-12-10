@@ -1,17 +1,10 @@
 {{--
-    Fixed page, template "form": Burs Başvurusu, Burs Ver, Üye Ol, Destek Ol. The forms come in F6.
-    Data: $page, $body (cleaned HTML), $breadcrumbs, $sectionNav, $formType (?PageFormType), $bankAccounts (donation pages only; list of
-    {bank_name, branch, account_holder, iban, currency}).
-    Until F6 the form's place holds a sky card that says the form will be on this page (temporary wording). A bank account is a white card
-    with the IBAN grouped in fours, big, and the "IBAN'ı kopyala" button (copy-iban.js); the result is told in a polite status line.
-    Destek Ol (slug "destek-ol", SPEC §4): the first choice is a big card "Burs Ver" that goes to /burs/burs-ver; the other kinds of support
-    (the page text) and the accounts follow under it.
+    Forms and support pages. Bank accounts come from the panel's donation settings.
 --}}
 @php
     // $hasBody comes from PageData (false for an empty body or the seeder's stand-in text): no body box then.
     $hasBody = $hasBody ?? filled(trim(strip_tags($body)));
     $support = $page->slug === 'destek-ol';
-    $isDonation = $formType === \App\Enums\PageFormType::Donation;
 @endphp
 <x-page-shell :page="$page" :breadcrumbs="$breadcrumbs" :section-nav="$sectionNav">
     <div class="space-y-10 md:space-y-14">
@@ -49,27 +42,43 @@
             <section aria-labelledby="banka-hesaplari">
                 <h2 id="banka-hesaplari" class="mt-4 font-serif text-2xl text-navy">Banka Hesaplarımız</h2>
 
-                <ul role="list" class="mt-6 grid gap-6 xl:grid-cols-2">
+                <ul role="list" class="mt-6 grid max-w-5xl gap-6 lg:grid-cols-2">
                     @foreach ($bankAccounts as $account)
-                        <li x-data="copyIban" data-iban="{{ preg_replace('/\s+/', '', $account['iban']) }}" class="flex flex-col rounded-xl bg-white p-6 shadow-card ring-1 ring-line-cool md:p-8">
-                            <div class="flex flex-wrap items-start justify-between gap-3">
-                                <h3 class="font-serif text-xl font-semibold break-words text-navy">{{ $account['bank_name'] }}</h3>
+                        @php $iban = \App\Rules\Iban::normalize($account['iban']); @endphp
+                        <li x-data="copyIban" data-iban="{{ $iban }}" data-bank-account data-surface="dark"
+                            data-visual-part="bank-{{ substr(hash('sha256', $iban), 0, 16) }}" data-visual-label="{{ $account['bank_name'] }}"
+                            class="ground-deep flex min-w-0 flex-col rounded-xl p-5 text-white shadow-panel sm:p-8">
+                            <div class="mb-5 flex items-center justify-between gap-3">
+                                <span aria-hidden="true" class="flex h-8 w-11 shrink-0 items-center justify-center rounded-md bg-linear-to-br from-gold-light to-gold-deep">
+                                    <span class="h-4 w-6 rounded-sm border border-navy-deep/45"></span>
+                                </span>
                                 @if (filled($account['currency'] ?? null))
-                                    <span class="rounded-full bg-sand px-4 py-1 text-base font-semibold text-ink">{{ $account['currency'] }}</span>
+                                    <span class="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-white">{{ $account['currency'] }}</span>
                                 @endif
                             </div>
-                            @if (filled($account['account_holder'] ?? null))
-                                <p class="mt-2 text-base text-ink-muted">{{ $account['account_holder'] }}@if (filled($account['branch'] ?? null)) · {{ $account['branch'] }}@endif</p>
-                            @elseif (filled($account['branch'] ?? null))
-                                <p class="mt-2 text-base text-ink-muted">{{ $account['branch'] }}</p>
-                            @endif
 
-                            <p class="mt-5 text-base font-semibold text-gold-deep">IBAN</p>
-                            <p class="mt-1 rounded-md bg-paper px-3 py-3 font-mono text-base font-semibold break-words text-ink select-all ring-1 ring-line">{{ trim(chunk_split(preg_replace('/\s+/', '', $account['iban']), 4, ' ')) }}</p>
+                            <dl class="mb-5 space-y-4">
+                                <div>
+                                    <dt class="text-sm font-semibold text-gold-light">IBAN</dt>
+                                    <dd class="mt-1 font-mono text-lg leading-snug font-semibold break-words select-all sm:text-xl">{{ implode(' ', str_split($iban, 4)) }}</dd>
+                                </div>
+                                @if (filled($account['account_holder'] ?? null))
+                                    <div>
+                                        <dt class="text-sm font-semibold text-gold-light">Hesap adı</dt>
+                                        <dd class="mt-1 break-words">{{ $account['account_holder'] }}</dd>
+                                    </div>
+                                @endif
+                                <div>
+                                    <dt class="text-sm font-semibold text-gold-light">Banka</dt>
+                                    <dd class="mt-1 break-words">{{ $account['bank_name'] }}@if (filled($account['branch'] ?? null)) · {{ $account['branch'] }}@endif</dd>
+                                </div>
+                            </dl>
 
-                            <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-                                <x-button variant="outline" size="sm" x-bind="trigger">IBAN'ı kopyala</x-button>
-                                <p role="status" aria-live="polite" class="min-h-6 text-base font-semibold text-navy" x-bind="status"></p>
+                            <div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2">
+                                <x-button variant="gold" size="sm" x-bind="trigger">
+                                    <x-icon name="copy" class="size-4" /> IBAN’ı kopyala
+                                </x-button>
+                                <p role="status" aria-live="polite" class="text-sm font-semibold text-white" x-bind="status"></p>
                             </div>
                         </li>
                     @endforeach

@@ -39,7 +39,7 @@
         @continue
     @endif
 
-    @if ($previewMode || ! $native || ! $usesOriginal || filled($section['styles'] ?? []))
+    @if ($previewMode || ! $native || ! $usesOriginal || filled($section['styles'] ?? []) || filled($section['parts'] ?? []))
         <div data-visual-section="{{ $id }}" class="relative">
             @if ($usesOriginal)
                 {!! $markup !!}

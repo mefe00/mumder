@@ -142,7 +142,7 @@ class HomeContent
      * (same file size and pixel size, e.g. one photo kept in two galleries): the first one stays. To still reach
      * the limit, more candidates than the limit are read.
      *
-     * @return list<array{url: string, srcset: string|null, alt: string, galleryTitle: string, galleryUrl: string|null, ratio: float|null, poster: bool|null}>
+     * @return list<array{id: int, url: string, srcset: string|null, alt: string, galleryTitle: string, galleryUrl: string|null, ratio: float|null, poster: bool|null}>
      */
     public function galleryPhotos(int $limit = 12): array
     {
@@ -185,6 +185,7 @@ class HomeContent
                 }
 
                 $photos[] = [
+                    'id' => $item->id,
                     'url' => $url,
                     'srcset' => $item->responsiveSrcset('image'),
                     'alt' => filled($item->alt) ? $item->alt : $gallery->title,
@@ -219,7 +220,7 @@ class HomeContent
     /**
      * The first alumni (featured first, then the panel's order) whose person has a photo.
      *
-     * @return list<array{name: string, title: string|null, photoUrl: string, photoSrcset: string|null, photoAlt: string}>
+     * @return list<array{id: int, name: string, title: string|null, photoUrl: string, photoSrcset: string|null, photoAlt: string}>
      */
     public function alumni(int $limit = 6): array
     {
@@ -234,6 +235,7 @@ class HomeContent
             }
 
             $alumni[] = [
+                'id' => $alumnus->id,
                 'name' => $person->name,
                 'title' => filled($alumnus->current_position) ? $alumnus->current_position : ($person->title ?: null),
                 'photoUrl' => $photoUrl,
@@ -252,7 +254,7 @@ class HomeContent
     /**
      * Up to three upcoming published events; when there are none, the three most recent past ones.
      *
-     * @return list<array{title: string, url: string, startsAt: CarbonInterface, endsAt: CarbonInterface|null, location: string|null, imageUrl: string|null, imageSrcset: string|null, imageAlt: string, upcoming: bool, imageRatio: float|null, imagePoster: bool|null}>
+     * @return list<array{id: int, title: string, url: string, startsAt: CarbonInterface, endsAt: CarbonInterface|null, location: string|null, imageUrl: string|null, imageSrcset: string|null, imageAlt: string, upcoming: bool, imageRatio: float|null, imagePoster: bool|null}>
      */
     public function events(int $limit = 3): array
     {
@@ -261,6 +263,7 @@ class HomeContent
         $events = $isUpcoming ? $upcoming : Event::query()->past()->whereNull('possible_duplicate_of_id')->with('media')->limit($limit)->get();
 
         return $events->map(fn (Event $event): array => [
+            'id' => $event->id,
             'title' => $event->title,
             'url' => $event->url(),
             'startsAt' => $event->starts_at,
@@ -278,12 +281,13 @@ class HomeContent
     /**
      * Partner institutions whose benefit has not expired, in the panel's order.
      *
-     * @return list<array{name: string, logoUrl: string|null, logoAlt: string, url: string|null}>
+     * @return list<array{id: int, name: string, logoUrl: string|null, logoAlt: string, url: string|null}>
      */
     public function partners(): array
     {
         return PartnerInstitution::query()->active()->with('media')->ordered()->get()
             ->map(fn (PartnerInstitution $partner): array => [
+                'id' => $partner->id,
                 'name' => $partner->name,
                 'logoUrl' => $partner->logoUrl(),
                 'logoAlt' => filled($partner->logo_alt) ? $partner->logo_alt : $partner->name,
