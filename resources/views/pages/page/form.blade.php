@@ -40,44 +40,47 @@
 
         @if ($bankAccounts !== [])
             <section aria-labelledby="banka-hesaplari">
-                <h2 id="banka-hesaplari" class="mt-4 font-serif text-2xl text-navy">Banka Hesaplarımız</h2>
+                <h2 id="banka-hesaplari" class="mt-4 text-center font-serif text-2xl text-navy">Banka Hesaplarımız</h2>
 
-                <ul role="list" class="mt-6 grid max-w-5xl gap-6 lg:grid-cols-2">
+                <ul role="list" @class(['mx-auto mt-6 grid max-w-5xl justify-items-center gap-6', 'lg:grid-cols-2' => count($bankAccounts) > 1])>
                     @foreach ($bankAccounts as $account)
                         @php $iban = \App\Rules\Iban::normalize($account['iban']); @endphp
                         <li x-data="copyIban" data-iban="{{ $iban }}" data-bank-account data-surface="dark"
                             data-visual-part="bank-{{ substr(hash('sha256', $iban), 0, 16) }}" data-visual-label="{{ $account['bank_name'] }}"
-                            class="ground-deep flex min-w-0 flex-col rounded-xl p-5 text-white shadow-panel sm:p-8">
-                            <div class="mb-5 flex items-center justify-between gap-3">
-                                <span aria-hidden="true" class="flex h-8 w-11 shrink-0 items-center justify-center rounded-md bg-linear-to-br from-gold-light to-gold-deep">
-                                    <span class="h-4 w-6 rounded-sm border border-navy-deep/45"></span>
+                            class="bank-card flex w-full min-w-0 flex-col p-4 text-white sm:p-8">
+                            <div class="mb-5 flex items-start justify-between gap-3 sm:mb-8">
+                                <span aria-hidden="true" class="bank-card__chip flex shrink-0 items-center justify-center rounded-md bg-linear-to-br from-gold-light to-gold-deep">
+                                    <span class="h-4 w-7 rounded-sm border border-navy-deep/45"></span>
                                 </span>
-                                @if (filled($account['currency'] ?? null))
-                                    <span class="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-white">{{ $account['currency'] }}</span>
-                                @endif
+                                <div class="flex items-center gap-2 text-white/85">
+                                    @if (filled($account['currency'] ?? null))
+                                        <span class="text-xs font-semibold">{{ $account['currency'] }}</span>
+                                    @endif
+                                    <x-icon name="contactless" class="size-7" />
+                                </div>
                             </div>
 
-                            <dl class="mb-5 space-y-4">
-                                <div>
-                                    <dt class="text-sm font-semibold text-gold-light">IBAN</dt>
-                                    <dd class="mt-1 font-mono text-lg leading-snug font-semibold break-words select-all sm:text-xl">{{ implode(' ', str_split($iban, 4)) }}</dd>
-                                </div>
+                            <dl>
+                                <dt class="sr-only">IBAN</dt>
+                                <dd dir="ltr" class="bank-card__iban mb-4 font-mono leading-snug whitespace-nowrap select-all sm:mb-6">{{ implode(' ', str_split($iban, 4)) }}</dd>
+                            </dl>
+                            <dl class="mb-2 grid grid-cols-3 items-end gap-x-4">
                                 @if (filled($account['account_holder'] ?? null))
-                                    <div>
-                                        <dt class="text-sm font-semibold text-gold-light">Hesap adı</dt>
-                                        <dd class="mt-1 break-words">{{ $account['account_holder'] }}</dd>
+                                    <div class="col-span-2 min-w-0">
+                                        <dt class="text-xs text-white/85 uppercase">Hesap adı</dt>
+                                        <dd class="mt-1 text-sm font-semibold break-words sm:text-base">{{ $account['account_holder'] }}</dd>
                                     </div>
                                 @endif
-                                <div>
-                                    <dt class="text-sm font-semibold text-gold-light">Banka</dt>
-                                    <dd class="mt-1 break-words">{{ $account['bank_name'] }}@if (filled($account['branch'] ?? null)) · {{ $account['branch'] }}@endif</dd>
+                                <div class="col-start-3 min-w-0 text-right">
+                                    <dt class="text-xs text-white/85 uppercase">Banka</dt>
+                                    <dd class="mt-1 text-sm font-semibold break-words sm:text-base">{{ $account['bank_name'] }}@if (filled($account['branch'] ?? null)) · {{ $account['branch'] }}@endif</dd>
                                 </div>
                             </dl>
 
-                            <div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2">
-                                <x-button variant="gold" size="sm" x-bind="trigger">
+                            <div class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2">
+                                <button type="button" x-bind="trigger" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/20 px-3 text-sm font-semibold text-white transition-colors hover:bg-gold-light hover:text-navy-deep">
                                     <x-icon name="copy" class="size-4" /> IBAN’ı kopyala
-                                </x-button>
+                                </button>
                                 <p role="status" aria-live="polite" class="text-sm font-semibold text-white" x-bind="status"></p>
                             </div>
                         </li>
