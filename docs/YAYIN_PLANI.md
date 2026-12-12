@@ -65,7 +65,7 @@ Site yayındayken `Site health` akışı, aktif edilen ortamları yaklaşık 15 
 1. Eski sitede yayındaki haberleri, etkinlikleri, anlaşmalı kurumları, kurumsal sayfaları, kişi dizinlerini ve bunlara bağlı görselleri envanterle. Kişi ve görev kayıtlarını güncel kaynakla karşılaştır. Özel iletişim alanlarını ve eski başvuru verilerini demo kapsamının dışında tut.
 2. Demo veritabanını ve yüklemeleri yedekle. Önce demo yedeğinin bir kopyasında [eski site aktarımını](IMPORT.md) çalıştır. Eski kayıt eşlemelerini ve panelde önceden girilmiş içerikleri kontrol et. Var olan bir sayfa veya haberin çakışması halinde editörün düzenlemesini koru ve kaynak içeriği incelemeye ayır. Sonra aynı aktarımı demo ortamında çalıştır.
 3. Editör demo panelinde eksik fotoğrafları, olası tekrarları, proje taslaklarını, etkinlik bilgilerini ve başvuru bağlantılarını inceler. Kurumsal sayfaların eski metinleriyle yeni site için hazırlanan metinler farklıysa editör yayınlanacak metni seçer.
-4. Yayın için onaylı demo içeriklerini ve bağlı medyayı yeni üretim veritabanına ve medya alanına al. Galeri ve dosya ilişkilerini, eski kayıt eşlemelerini, sayfa adreslerini ve yönlendirmeleri koru. Demo kullanıcılarını, oturumları, test başvurularını, kuyruk kayıtlarını ve ortam ayarlarını kapsam dışında bırak. İlk kopyayı doğruladıktan sonra son editör değişikliklerini al; bunun için gerekirse son kopya süresince düzenlemeye kısa ara ver.
+4. Demo paneline girilmiş yayınlanmış ve taslak içeriklerin tamamını bağlı medyasıyla üretime al. Görsel düzenleyici sürüm geçmişini, menüleri, site ayarlarını, eski kayıt eşlemelerini ve yönlendirmeleri koru. Yetkili panel hesaplarını ve varsa gerçek başvuruları ayrıca doğrula. Açık oturumlar, sıfırlama anahtarları, önbellek ve bekleyen kuyruk işleri üretimde boş başlar. Aktarım sırasında demoda içerik düzenlemeye ara ver. İçerik tablolarının kesin satır sayılarını ve medya dosyalarının özetlerini karşılaştır.
 
 8 Aralık 2026 envanterinde eski sitede 22 haber, 2 etkinlik ve 9 anlaşmalı kurum bulundu. Haber ve etkinlikler güncel medya merkezi listesinden alındı. Yönetim kurulu için yedekten sonraki dört değişiklik ve yayından kalkan bir profil güncel listeye göre ele alındı. Başvuru bağlantısının güncelliğini, eksik profil görsellerini, proje taslaklarını ve yeni site için beklenen kurumsal metinleri editör incelemesine bırak.
 
@@ -73,7 +73,7 @@ Eski burs sayfasındaki aydınlatma metni yeni form metni hazırlanırken kaynak
 
 ## Üretime geçiş
 
-Son yayın görevi, müşteri revizyonları demoda doğrulandıktan sonra yürütülür. İlk sürümde formlar kapalı kalır. Kurum içeriklerini kendi panelinden girer. Üretim için temiz bir başlangıç hazırlanır. Kurumun korunmasını istediği kayıtlar varsa bunlar ayrıca seçilir.
+İlk sürümde formlar kapalı kalır. Üretim, demodan aktarılan mevcut içerikler ve medyayla açılır. Editörler daha sonraki içerik güncellemelerini üretim panelinden yapar. Kod güncellemeleri `main` dalından GitHub Actions üzerinden gelir.
 
 | Sınır | Demo | Üretim |
 | --- | --- | --- |
@@ -81,9 +81,11 @@ Son yayın görevi, müşteri revizyonları demoda doğrulandıktan sonra yürü
 | Sunucu adresi | Ayrı alt alan adı ve belge kökü | `mumder.org.tr` ve bağımsız belge kökü |
 | Kalıcı veriler | Demo veritabanı, kullanıcı, uygulama anahtarı ve medya alanı | Ayrı üretim veritabanı, kullanıcı, uygulama anahtarı ve medya alanı |
 
-1. Onaylanan sürümü ayrı veritabanı, medya alanı ve editör hesaplarıyla üretim ortamında hazırla. Ana adresten bağımsız provada panel oturumunu, içerik kaydetmeyi, dosya yüklemeyi ve formların kapalı olduğunu doğrula.
-2. Eski sitenin dosya ve veritabanı yedeğini al. TurHost’ta ana alan adının belge kökü için uygulanabilir geçiş yöntemini ve eski siteye dönüşü doğrula. [Ana alan adının belge kökü](https://docs.cpanel.net/cpanel/domains/domains/manage-the-domain/#new-document-root)
-3. Yayın onayıyla ana adresi geçir. HTTPS, ana sayfa, panel, medya, eski adreslerin yönlendirmeleri ve `/up` sonucunu kontrol et. Parola ve `noindex` korumasının demoda etkin, ana adreste devre dışı olduğunu doğrula.
+1. Eski sitenin dosyalarını ve veritabanını yedekle. Yedeği ayrı ortamda geri yükleyerek ve alt alan adlarının mevcut belge köklerini kaydederek TurHost geçişi ve geri dönüşünü hazırla. [Ana alan adının belge kökü](https://docs.cpanel.net/cpanel/domains/domains/manage-the-domain/#new-document-root)
+2. Ayrı üretim veritabanı, medya alanı ve uygulama anahtarı oluştur. [Demo içeriğini aktar](#içerik-aktarımı-ve-editör-incelemesi). Paylaşılan `.env` dosyasında `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://mumder.org.tr` ve `SESSION_SECURE_COOKIE=true` kullan.
+3. Yalnız üretim `inbox/` dizinine erişen FTPS hesabı, ayrı üretim imza anahtarı ve `release.sh <üretim-dizini> /opt/alt/php83/usr/bin/php production` çalıştıran cron hazırla. GitHub `production` ortamını `main` dalına bağla. Ortam değişkenleri `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_HEALTH_URL`, sırları ise `DEPLOY_USER`, `DEPLOY_FTP_PASSWORD` ve `DEPLOY_SIGNING_KEY`. Parola korumalı prova adresi kullanılıyorsa `PREVIEW_USERNAME` ve `PREVIEW_PASSWORD` da girilir. `PRODUCTION_DEPLOY_ENABLED=true` depo değişkenini ilk dağıtıma hazır olunca etkinleştir ve `main` üzerinden CI akışını elle başlat. Sonraki `main` güncellemeleri aynı akışı otomatik çalıştırır. [GitHub Actions akışı](../.github/workflows/ci.yml) · [Sunucu dağıtım betiği](../deploy/release.sh)
+4. Ana adresten bağımsız provada `/up` yanıtındaki commit’i, panel oturumunu, içerik kaydetmeyi, dosya yüklemeyi, eski adres yönlendirmelerini ve kapalı formları doğrula. Yayın onayıyla ana adresi geçir. HTTPS, ana sayfa, panel, medya, site haritası ve `/up` yanıtını kontrol et. Ana adresin genel erişimini, demonun parola korumasını ve Kariyer ile Marmara Okulu alt alan adlarını doğrula. Kritik kontrol başarısız olursa eski siteye dön.
+5. GitHub üretim sağlık adresini `https://mumder.org.tr/up` olarak ayarla. Geçici prova sırlarını kaldır ve `PRODUCTION_MONITOR_ENABLED=true` ile zamanlanmış izlemeyi aç. Sonraki kod güncellemesinde `/up` başlığının yeni `main` commit’ini verdiğini doğrula.
 
 ## Alternatiflerin durumu
 

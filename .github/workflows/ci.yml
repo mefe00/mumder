@@ -3,13 +3,14 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/staging' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/staging' && github.ref != 'refs/heads/main' }}
 
 jobs:
   quality:
@@ -117,8 +118,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
 
-  package-staging:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
+  package-release:
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/staging') ||
+      ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == 'refs/heads/main' && vars.PRODUCTION_DEPLOY_ENABLED == 'true')
     needs: [quality, secrets]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -142,14 +146,14 @@ jobs:
       - run: bash deploy/package.sh "$RUNNER_TEMP/release.tar.gz"
       - uses: actions/upload-artifact@v6
         with:
-          name: staging-release
+          name: ${{ github.ref_name }}-release
           path: ${{ runner.temp }}/release.tar.gz
           compression-level: 0
           retention-days: 7
 
   deploy-staging:
-    if: vars.STAGING_DEPLOY_ENABLED == 'true'
-    needs: package-staging
+    if: github.ref == 'refs/heads/staging' && vars.STAGING_DEPLOY_ENABLED == 'true'
+    needs: package-release
     runs-on: ubuntu-latest
     timeout-minutes: 18
     environment: staging
@@ -193,3 +197,42 @@ jobs:
             echo "Demo statik dosya erişim koruması doğrulanamadı (HTTP $access_code)." >&2
             exit 1
           fi
+
+  deploy-production:
+    if: github.ref == 'refs/heads/main' && vars.PRODUCTION_DEPLOY_ENABLED == 'true'
+    needs: package-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: main-release
+          path: ${{ runner.temp }}/production-release
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Deploy tested production revision
+        env:
+          DEPLOY_TRANSPORT: ftps
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+          DEPLOY_PATH: /
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_FTP_PASSWORD: ${{ secrets.DEPLOY_FTP_PASSWORD }}
+          DEPLOY_SIGNING_KEY: ${{ secrets.DEPLOY_SIGNING_KEY }}
+          HEALTH_URL: ${{ vars.DEPLOY_HEALTH_URL }}
+          HEALTH_USER: ${{ secrets.PREVIEW_USERNAME }}
+          HEALTH_PASSWORD: ${{ secrets.PREVIEW_PASSWORD }}
+        run: |
+          [[ "$HEALTH_URL" =~ ^https://[A-Za-z0-9.-]+/up$ ]]
+          [[ -z "$HEALTH_USER" && -z "$HEALTH_PASSWORD" || -n "$HEALTH_USER" && -n "$HEALTH_PASSWORD" ]]
+          bash deploy/send.sh "$RUNNER_TEMP/production-release/release.tar.gz" "$GITHUB_SHA"
+          bash deploy/check-health.sh "$HEALTH_URL" "$GITHUB_SHA"

@@ -2,12 +2,18 @@
 set -euo pipefail
 umask 027
 
-root=${1:?Usage: bash release.sh /absolute/deployment/root [php]}
+root=${1:?Usage: bash release.sh /absolute/deployment/root [php] [staging|production]}
 php_bin=${2:-php}
-[[ "$root" = /* && -f "$root/shared/.env" ]] || { echo 'Demo ortamının shared/.env dosyası eksik.' >&2; exit 1; }
-grep -Eq '^APP_ENV=staging[[:space:]]*$' "$root/shared/.env" || { echo 'Bu dağıtım betiğinin hedefi staging ortamı olmalıdır.' >&2; exit 1; }
+target=${3:-staging}
+[[ "$target" == staging || "$target" == production ]] || { echo 'Dağıtım hedefi staging veya production olmalıdır.' >&2; exit 1; }
+[[ "$root" = /* && -f "$root/shared/.env" ]] || { echo 'Dağıtım ortamının shared/.env dosyası eksik.' >&2; exit 1; }
+grep -Eq "^APP_ENV=$target[[:space:]]*$" "$root/shared/.env" || { echo "Dağıtım ortamı $target olmalıdır." >&2; exit 1; }
 [[ -r "$root/shared/deploy-signing-key" ]] || { echo 'Dağıtım imza anahtarı eksik.' >&2; exit 1; }
-[[ -s "$root/shared/preview.htaccess" || "${MUMDER_LOCAL_REHEARSAL:-}" = true ]] || { echo 'Demo statik dosya erişim koruması eksik.' >&2; exit 1; }
+if [[ "$target" == staging ]]; then
+    [[ -s "$root/shared/preview.htaccess" || "${MUMDER_LOCAL_REHEARSAL:-}" = true ]] || { echo 'Demo statik dosya erişim koruması eksik.' >&2; exit 1; }
+else
+    grep -Eq '^APP_DEBUG=false[[:space:]]*$' "$root/shared/.env" || { echo 'Üretim ortamında APP_DEBUG=false olmalıdır.' >&2; exit 1; }
+fi
 mkdir -p "$root/releases" "$root/inbox" "$root/shared/deployed" "$root/shared/storage/app/public" "$root/shared/storage/app/private" \
     "$root/shared/storage/framework/cache/data" "$root/shared/storage/framework/sessions" "$root/shared/storage/logs"
 # LiteSpeed needs to traverse the release and media paths to serve public files.
@@ -46,7 +52,7 @@ for marker in "${markers[@]}"; do
     tar --no-same-owner --no-same-permissions -xzf "$archive" -C "$temporary"
     [[ -f "$temporary/artisan" && -f "$temporary/public/build/manifest.json" && -f "$temporary/vendor/autoload.php" ]]
     printf '%s\n' "$revision" > "$temporary/.release-revision"
-    if [[ -e "$root/shared/preview.htaccess" ]]; then
+    if [[ "$target" == staging && -e "$root/shared/preview.htaccess" ]]; then
         cat "$root/shared/preview.htaccess" >> "$temporary/public/.htaccess"
     fi
     find "$temporary/public" -type d -exec chmod 0755 {} +
